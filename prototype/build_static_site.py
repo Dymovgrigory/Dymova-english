@@ -38,7 +38,10 @@ import json
 import os
 import re
 import shutil
+import xml.etree.ElementTree as ET
 from datetime import datetime
+from html.parser import HTMLParser
+from urllib.parse import urlparse
 
 from pages_wave12 import WAVE12_FIGURES
 
@@ -681,6 +684,62 @@ def wrap_page(alias: str, content: str, shapka: str, footer: str, meta: dict, no
     )
 
 
+class _PageSEOParser(HTMLParser):
+    """Collect the document title and canonical link from a built page."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.title = ""
+        self.canonical = ""
+        self._in_title = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() == "title":
+            self._in_title = True
+        elif tag.lower() == "link":
+            attributes = dict(attrs)
+            rel = (attributes.get("rel") or "").lower().split()
+            if "canonical" in rel:
+                self.canonical = (attributes.get("href") or "").strip()
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "title":
+            self._in_title = False
+
+    def handle_data(self, data: str) -> None:
+        if self._in_title:
+            self.title += data
+
+
+def validate_sitemap_seo(sitemap_path: str, out_dir: str) -> None:
+    """Fail the build when a sitemap URL has no title or canonical URL."""
+    namespace = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    root = ET.parse(sitemap_path).getroot()
+    errors = []
+
+    for node in root.findall("sm:url", namespace):
+        loc_node = node.find("sm:loc", namespace)
+        loc = (loc_node.text or "").strip() if loc_node is not None else ""
+        path = urlparse(loc).path.rstrip("/")
+        page_path = os.path.join(out_dir, "index.html") if not path else os.path.join(
+            out_dir, path.lstrip("/"), "index.html")
+        try:
+            with open(page_path, encoding="utf-8") as page_file:
+                parser = _PageSEOParser()
+                parser.feed(page_file.read())
+        except OSError:
+            errors.append(f"{loc}: не найден файл страницы {page_path}")
+            continue
+
+        if not parser.title.strip():
+            errors.append(f"{loc}: пустой title")
+        if not parser.canonical.strip():
+            errors.append(f"{loc}: пустой canonical")
+
+    if errors:
+        raise ValueError("SEO sitemap validation failed:\n- " + "\n- ".join(errors))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="dist")
@@ -748,8 +807,10 @@ def main() -> None:
                          f'</image:image>')
         urlset.append(f"  <url><loc>{loc}</loc><lastmod>{lastmod}</lastmod>{image_xml}</url>")
     urlset.append("</urlset>")
-    with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8") as f:
+    sitemap_path = os.path.join(out_dir, "sitemap.xml")
+    with open(sitemap_path, "w", encoding="utf-8") as f:
         f.write("\n".join(urlset) + "\n")
+    validate_sitemap_seo(sitemap_path, out_dir)
 
     # sitemap-video.xml: отдельная карта для видео-поиска. Google не выводит
     # ролики в видео-выдачу по одной VideoObject-разметке — карта видео даёт
