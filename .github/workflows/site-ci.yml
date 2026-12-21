@@ -1,0 +1,32 @@
+name: Static site verification
+on:
+  pull_request:
+    paths:
+      - 'prototype/**'
+      - 'media/generated/maps-products/feed/yandex-business-full.yml'
+      - '.github/workflows/site-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'prototype/**'
+      - 'media/generated/maps-products/feed/yandex-business-full.yml'
+      - '.github/workflows/site-ci.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            prototype
+            media/generated/maps-products/feed/yandex-business-full.yml
+            .github/workflows
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -B prototype/build_static_site.py --out "$RUNNER_TEMP/site"
+      - run: test -s "$RUNNER_TEMP/site/index.html" && test -s "$RUNNER_TEMP/site/sitemap.xml"
