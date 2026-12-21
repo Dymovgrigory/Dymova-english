@@ -140,19 +140,29 @@ CREATE INDEX IF NOT EXISTS idx_bookings_phone ON bookings(phone);
 """
 
 _local = threading.local()
+_init_lock = threading.Lock()
+_SQLITE_BUSY_TIMEOUT_SECONDS = 30
 
 
 def _db() -> sqlite3.Connection:
     conn = getattr(_local, "conn", None)
     if conn is None:
-        path = Path(settings.DB_PATH)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        conn = sqlite3.connect(str(path), check_same_thread=False)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.executescript(_SCHEMA)
-        _migrate_bookings(conn)
-        _local.conn = conn
+        # to_thread may start several worker threads at once. Keep first-open,
+        # WAL selection and schema migrations in one process-wide critical section.
+        with _init_lock:
+            conn = getattr(_local, "conn", None)
+            if conn is None:
+                path = Path(settings.DB_PATH)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                conn = sqlite3.connect(
+                    str(path), check_same_thread=False,
+                    timeout=_SQLITE_BUSY_TIMEOUT_SECONDS)
+                conn.row_factory = sqlite3.Row
+                conn.execute("PRAGMA busy_timeout=30000")
+                conn.execute("PRAGMA journal_mode=WAL")
+                conn.executescript(_SCHEMA)
+                _migrate_bookings(conn)
+                _local.conn = conn
     return conn
 
 
