@@ -45,3 +45,6 @@ world-pipeline/word-art/compare-*.png
 .DS_Store
 __pycache__/
 *.py[cod]
+
+# macOS Finder metadata
+.DS_Store
