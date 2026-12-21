@@ -49,6 +49,7 @@ class BuildStep:
 BUILD_STEPS = [
     BuildStep("course pages", "build_course_pages.py"),
     BuildStep("subpages", "build_subpages.py"),
+    BuildStep("static site and SEO validation", "build_static_site.py"),
 ]
 
 
