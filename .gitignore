@@ -37,3 +37,11 @@ world-pipeline/word-art/foxy/
 world-pipeline/word-art/diorama/
 world-pipeline/word-art/modules/
 world-pipeline/word-art/compare-*.png
+
+# Local environments and browser tool output
+.venv*/
+/.playwright-mcp/
+/.gstack/
+.DS_Store
+__pycache__/
+*.py[cod]
