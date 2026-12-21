@@ -18,6 +18,7 @@ import re
 import sqlite3
 import threading
 from datetime import date, datetime, timedelta, timezone
+from functools import wraps
 from pathlib import Path
 
 from app.config import settings
@@ -140,24 +141,44 @@ CREATE INDEX IF NOT EXISTS idx_bookings_phone ON bookings(phone);
 """
 
 _local = threading.local()
+_init_lock = threading.Lock()
+_write_lock = threading.RLock()
+
+
+def _serialized_write(fn):
+    """Keep each connection's write transaction atomic within this process."""
+    @wraps(fn)
+    def wrapped(*args, **kwargs):
+        with _write_lock:
+            return fn(*args, **kwargs)
+    return wrapped
 
 
 def _db() -> sqlite3.Connection:
     conn = getattr(_local, "conn", None)
     if conn is None:
-        path = Path(settings.DB_PATH)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        conn = sqlite3.connect(str(path), check_same_thread=False)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.executescript(_SCHEMA)
-        _migrate_bookings(conn)
-        _local.conn = conn
+        # to_thread workers each own a connection. Serialize first-open work so
+        # they cannot race through WAL setup and the same ALTER TABLE migration.
+        with _init_lock:
+            conn = getattr(_local, "conn", None)
+            if conn is None:
+                path = Path(settings.DB_PATH)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                conn = sqlite3.connect(str(path), timeout=30, check_same_thread=False)
+                conn.row_factory = sqlite3.Row
+                conn.execute("PRAGMA busy_timeout=30000")
+                conn.execute("PRAGMA journal_mode=WAL")
+                conn.executescript(_SCHEMA)
+                _migrate_bookings(conn)
+                _local.conn = conn
     return conn
 
 
 def _migrate_bookings(conn: sqlite3.Connection) -> None:
     """Платное пробное: колонки инвойса (CREATE TABLE не меняет существующие)."""
+    # Claim the SQLite writer slot before checking columns. This keeps the
+    # check-and-ALTER sequence safe even when separate app processes start up.
+    conn.execute("BEGIN IMMEDIATE")
     cols = {r["name"] for r in conn.execute("PRAGMA table_info(bookings)")}
     mcols = {r["name"] for r in conn.execute("PRAGMA table_info(bb_group_meta)")}
     if "for_events" not in mcols:
@@ -179,8 +200,10 @@ def _now() -> str:
 
 # --- upsert-ы read-model ---
 
+@_serialized_write
 def upsert_filial(item: dict) -> None:
-    _db().execute(
+    conn = _db()
+    conn.execute(
         "INSERT INTO bb_filials (id, caption, city, address, active, raw_json, synced_at)"
         " VALUES (?,?,?,?,?,?,?)"
         " ON CONFLICT(id) DO UPDATE SET caption=excluded.caption, city=excluded.city,"
@@ -189,9 +212,10 @@ def upsert_filial(item: dict) -> None:
         (item["id"], item.get("caption", ""), item.get("city", ""), item.get("address", ""),
          1 if item.get("active", True) else 0, json.dumps(item, ensure_ascii=False), _now()),
     )
-    _db().commit()
+    conn.commit()
 
 
+@_serialized_write
 def upsert_group(item: dict) -> None:
     filial = item.get("filial") or {}
     auditory = item.get("auditory") or {}
@@ -215,6 +239,7 @@ def upsert_group(item: dict) -> None:
     _db().commit()
 
 
+@_serialized_write
 def upsert_lesson(item: dict) -> None:
     group = item.get("group") or {}
     filial = item.get("filial") or {}
@@ -233,6 +258,7 @@ def upsert_lesson(item: dict) -> None:
     _db().commit()
 
 
+@_serialized_write
 def upsert_student(item: dict) -> None:
     _db().execute(
         "INSERT INTO bb_students (id, fio, phone, email, balance_kopecks, raw_json, synced_at)"
@@ -246,6 +272,7 @@ def upsert_student(item: dict) -> None:
     _db().commit()
 
 
+@_serialized_write
 def upsert_payment(item: dict) -> None:
     _db().execute(
         "INSERT INTO bb_payments (id, student_id, student_fio, group_id, amount_kopecks,"
@@ -486,13 +513,16 @@ def freshness() -> dict:
 
 # --- sync_runs ---
 
+@_serialized_write
 def sync_run_start(kind: str, mode: str) -> int:
-    cur = _db().execute(
+    conn = _db()
+    cur = conn.execute(
         "INSERT INTO sync_runs (kind, mode, started_at) VALUES (?,?,?)", (kind, mode, _now()))
-    _db().commit()
+    conn.commit()
     return int(cur.lastrowid)
 
 
+@_serialized_write
 def sync_run_finish(run_id: int, *, status: str, processed: int, failed: int = 0, error: str = "") -> None:
     _db().execute(
         "UPDATE sync_runs SET finished_at=?, status=?, processed=?, failed=?, error=? WHERE id=?",
@@ -506,6 +536,7 @@ def last_sync_runs(limit: int = 20) -> list[dict]:
 
 # --- webhook events ---
 
+@_serialized_write
 def record_webhook_event(event: str, account_id: int | None, payload: dict,
                          event_ts: str, dedup_key: str) -> tuple[int, bool]:
     """Возвращает (id, is_duplicate). Идемпотентно по dedup_key."""
@@ -521,6 +552,7 @@ def record_webhook_event(event: str, account_id: int | None, payload: dict,
         return int(row["id"]), True
 
 
+@_serialized_write
 def mark_webhook_processed(event_id: int, *, error: str = "") -> None:
     status = "failed" if error else "processed"
     _db().execute(
@@ -538,8 +570,10 @@ def failed_webhooks(limit: int = 50) -> list[dict]:
 
 # --- bookings ---
 
+@_serialized_write
 def _ensure_booking_columns(conn) -> None:
     """Миграции bookings: student_id (карточка ученика), child_birthdate."""
+    conn.execute("BEGIN IMMEDIATE")
     cols = {r[1] for r in conn.execute("PRAGMA table_info(bookings)")}
     if "student_id" not in cols:
         conn.execute("ALTER TABLE bookings ADD COLUMN student_id INTEGER")
@@ -551,6 +585,7 @@ def _ensure_booking_columns(conn) -> None:
     conn.commit()
 
 
+@_serialized_write
 def create_booking(*, parent_name: str, phone: str, child_name: str, child_age: str,
                    comment: str, source: str, group_id: int, lesson_id: int,
                    filial_id: int | None, idempotency_key: str,
@@ -609,6 +644,7 @@ def list_payments_by_student(student_id: int, limit: int = 50) -> list[dict]:
         (student_id, limit))
 
 
+@_serialized_write
 def upsert_group_meta(group_id: int, *, teacher: str = "", period_start: str = "",
                       period_end: str = "", monthly_payment: int | None = None,
                       for_events: bool = False, cost_per_event: int | None = None,
@@ -663,6 +699,7 @@ def booking_by_invoice(invoice_id: str) -> dict | None:
     return rows[0] if rows else None
 
 
+@_serialized_write
 def set_booking_awaiting_payment(booking_id: int, invoice_id: str,
                                  amount_kopecks: int) -> None:
     _db().execute(
@@ -672,6 +709,7 @@ def set_booking_awaiting_payment(booking_id: int, invoice_id: str,
     _db().commit()
 
 
+@_serialized_write
 def mark_booking_paid_unfulfilled(booking_id: int) -> None:
     """Деньги получены, но CRM-регистрация не выполнена (CRM недоступна).
     Отдельный статус, чтобы такие записи не потерялись и их можно было
@@ -685,6 +723,7 @@ def booking_by_id(booking_id: int) -> dict | None:
     return rows[0] if rows else None
 
 
+@_serialized_write
 def confirm_booking(booking_id: int, *, lead_id: int | None,
                     demo_lesson_id: int | None,
                     student_id: int | None = None) -> None:
@@ -697,6 +736,7 @@ def confirm_booking(booking_id: int, *, lead_id: int | None,
     conn.commit()
 
 
+@_serialized_write
 def fail_booking(booking_id: int, error: str) -> None:
     _db().execute(
         "UPDATE bookings SET status='failed', error=? WHERE id=?",
