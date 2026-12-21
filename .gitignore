@@ -48,3 +48,13 @@ __pycache__/
 
 # macOS Finder metadata
 .DS_Store
+
+# Private documents and local databases
+/*[Дд]оговор*
+/*[Сс]огласие*
+/dogovor*
+/bigbencrm_export_*
+/.swarm/memory.db
+/bot/data/*.db
+/keywords.sqlite
+/ruvector.db
