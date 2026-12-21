@@ -6,7 +6,7 @@ on:
       - 'media/generated/maps-products/feed/yandex-business-full.yml'
       - '.github/workflows/site-ci.yml'
   push:
-    branches: [main]
+    branches: [main, 'codex/pult-task-*']
     paths:
       - 'prototype/**'
       - 'media/generated/maps-products/feed/yandex-business-full.yml'
