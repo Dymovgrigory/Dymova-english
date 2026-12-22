@@ -7,6 +7,7 @@ sys.path.insert(0,str(SOURCE))
 import build_static_site as build
 import blog_check
 import seo_opportunities
+import seo_online_links
 class Head(HTMLParser):
     def __init__(self): super().__init__(); self.in_title=False;self.title="";self.desc=[];self.canon=[];self.robots=[]
     def handle_starttag(self,t,a):
@@ -49,4 +50,26 @@ class TestSEOOpportunities(unittest.TestCase):
         route=next(iter(seo_opportunities.PAGES));anchor,_=seo_opportunities.PAGES[route]
         with self.assertRaises(ValueError):seo_opportunities.inject(route,"missing anchor")
         with self.assertRaises(ValueError):seo_opportunities.inject(route,anchor+anchor)
+class TestOnlineLinks(unittest.TestCase):
+    def test_five_routes_and_contextual_links(self):
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        self.assertEqual(set(seo_online_links.PAGES), {
+            "blog-vpr-po-anglijskomu-4-klass", "blog-present-simple-detyam",
+            "spotlight-5-klass", "blog-kak-prohodit-urok-onlajn", "online-zanyatiya"})
+        for alias,(anchor,addition) in seo_online_links.PAGES.items():
+            source=seo_opportunities.inject(alias,build.read(aliases[alias]))
+            output=seo_online_links.inject(alias,source)
+            self.assertEqual(output.count(addition),1)
+            self.assertEqual(output.replace(anchor+"\n"+addition,anchor,1),source)
+            self.assertEqual(seo_online_links.inject(alias,output),output)
+            for href in re.findall(r'href="/([^"]+)"',addition):
+                self.assertIn(href,aliases)
+            self.assertNotIn("http",addition)
+            self.assertNotIn("data-fxb-zayavka",addition)
+    def test_guard_missing_or_duplicate_anchor(self):
+        for alias,(anchor,addition) in seo_online_links.PAGES.items():
+            with self.assertRaises(ValueError): seo_online_links.inject(alias,"missing")
+            with self.assertRaises(ValueError): seo_online_links.inject(alias,anchor+anchor)
+            with self.assertRaises(ValueError): seo_online_links.inject(alias,addition+addition)
+        self.assertEqual(seo_online_links.inject("other","unchanged"),"unchanged")
 if __name__=="__main__":unittest.main()
