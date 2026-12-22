@@ -8,6 +8,8 @@ import build_static_site as build
 import blog_check
 import seo_opportunities
 import seo_online_links
+import seo_online_events
+import tempfile, subprocess
 class Head(HTMLParser):
     def __init__(self): super().__init__(); self.in_title=False;self.title="";self.desc=[];self.canon=[];self.robots=[]
     def handle_starttag(self,t,a):
@@ -72,4 +74,45 @@ class TestOnlineLinks(unittest.TestCase):
             with self.assertRaises(ValueError): seo_online_links.inject(alias,anchor+anchor)
             with self.assertRaises(ValueError): seo_online_links.inject(alias,addition+addition)
         self.assertEqual(seo_online_links.inject("other","unchanged"),"unchanged")
+class TestOnlineForm(unittest.TestCase):
+    def test_all_14_routes_and_exactly_one_form(self):
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        footer=build.read("block_footer.html")
+        self.assertEqual(len(seo_online_events.ONLINE),14)
+        compact=0
+        for alias in seo_online_events.ONLINE:
+            c=build.read(aliases[alias])
+            c2,f2=seo_online_events.prepare(alias,c,footer)
+            out=c2+f2
+            self.assertEqual(out.count(seo_online_events.MODAL),1)
+            self.assertEqual(out.count(seo_online_events.FORM),1)
+            self.assertEqual(out.count("window.fxbTrackLead()"),1)
+            self.assertEqual(out.count("mark('form_open')"),1)
+            self.assertEqual(out.count("mark('lead_ok')"),1)
+            self.assertIn("if(fxbOnlineSending)return;",out)
+            self.assertIn("https://bot.dymova-english.ru/api/lead",out)
+            if seo_online_events.MODAL not in c:
+                compact+=1
+                self.assertIn(seo_online_events.AGE_NEW,f2)
+                self.assertNotIn(seo_online_events.AGE_OLD,f2)
+            else:
+                self.assertIn('name="ChildName"', c2)
+                self.assertIn('name="BirthDate"', c2)
+                self.assertNotIn(seo_online_events.MODAL, f2)
+        self.assertEqual(compact,4)
+        self.assertEqual(seo_online_events.prepare("kontakty","x",footer),("x",footer))
+        self.assertEqual(seo_online_events.snippet("kontakty"),"")
+    def test_mocked_runtime_no_network(self):
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        footer=build.read("block_footer.html")
+        fixtures={}
+        for name,alias in (("full","online-zanyatiya"),("compact","onlajn-anglijskij-7-10-let")):
+            c,f=seo_online_events.prepare(alias,build.read(aliases[alias]),footer)
+            scripts=[s for s in re.findall(r"<script[^>]*>(.*?)</script>",c+f,re.S) if "var fxbZopen=" in s]
+            self.assertEqual(len(scripts),1)
+            fixtures[name]=scripts[0]
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"fixtures.json";p.write_text(json.dumps(fixtures,ensure_ascii=False))
+            subprocess.run(["node",str(SOURCE/"tests/test_online_funnel_runtime.cjs"),str(p),
+                            str(SOURCE/"wow/foxi-online-funnel.js")],check=True)
 if __name__=="__main__":unittest.main()
