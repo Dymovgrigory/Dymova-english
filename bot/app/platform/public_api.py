@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Query, Request
@@ -50,6 +51,19 @@ def _is_individual(caption: str) -> bool:
     return booking.is_individual(caption)
 
 
+_ONLINE_TRIAL_URL = "https://dymova-english.ru/online-zanyatiya"
+_ONLINE_GROUP_LABEL = re.compile(r"(?<!\w)(?:онлайн|online)(?!\w)", re.IGNORECASE)
+
+
+def _online_trial_request(group: dict, meta: dict) -> bool:
+    """Use only server-owned group metadata. Ambiguous/mixed online labels
+    go to a manager, never grant a client-controlled free booking."""
+    if meta.get("for_events"):
+        return False
+    labels = (group.get("caption"), group.get("filial_caption"), meta.get("title"))
+    return any(_ONLINE_GROUP_LABEL.search(str(label or "")) for label in labels)
+
+
 def _group_card(g: dict, duration_min: int | None = None,
                 period: tuple[str, str] | None = None,
                 meta: dict | None = None) -> dict:
@@ -65,8 +79,9 @@ def _group_card(g: dict, duration_min: int | None = None,
     # мероприятия и консультации остаются бесплатной записью.
     is_event = bool((meta or {}).get("for_events"))
     event_price = (meta or {}).get("cost_per_event") if is_event else None
+    online_trial_request = _online_trial_request(g, meta or {})
     price = (booking.trial_price_rub(duration_min)
-             if settings.TRIAL_PAID and (course or level) and not is_event else None)
+             if settings.TRIAL_PAID and (course or level) and not is_event and not online_trial_request else None)
     return {
         "id": g["id"],
         "caption": public_caption(caption),
@@ -84,6 +99,7 @@ def _group_card(g: dict, duration_min: int | None = None,
         "teacher": booking.group_teacher(g["id"], caption),
         "duration_min": duration_min,
         "trial_price_rub": price,
+        "online_trial_request": online_trial_request,
         "monthly_payment_rub": _monthly_payment(meta),
         "is_event": is_event,
         "event_price_rub": event_price,
@@ -207,6 +223,18 @@ class BookingRequest(BaseModel):
 
 @router.post("/booking")
 async def create_booking(req: BookingRequest, request: Request) -> JSONResponse:
+    # The first free online trial needs human confirmation (eligibility and
+    # actual group/slot). Do not quote, create an invoice, book or notify here.
+    # Do not trust source/comment/kind from the browser as proof of modality.
+    if req.kind == "trial":
+        group = await asyncio.to_thread(bb_store.get_group, req.group_id)
+        meta = (await asyncio.to_thread(bb_store.group_meta_map)).get(req.group_id) or {}
+        if group and _online_trial_request(group, meta):
+            return JSONResponse({
+                "ok": False, "status": "online_trial_request",
+                "message": "Первый пробный онлайн-урок бесплатный. Оставьте заявку; администратор согласует формат и время.",
+                "request_url": _ONLINE_TRIAL_URL,
+            }, status_code=422)
     analytics.track("booking_started", source=req.source or "site",
                     meta={"group_id": req.group_id})
     if settings.TRIAL_PAID:

@@ -70,3 +70,14 @@ def test_live_documents_reset_the_weights():
     doc.title_tokens = set(_tokens("Новая акция"))
     kb.set_live_documents([doc])
     assert "сентябр" in kb._weights()
+
+
+def test_first_online_trial_offer_does_not_change_offline_price():
+    kb = KnowledgeBase()
+    docs = kb.search("Сколько стоит первое пробное занятие онлайн?", limit=3)
+    # Current price and the separate free diagnostic are in the same FAQ answer.
+    matching = [d for d in docs if d.category == "faq" and "Первый пробный онлайн-урок бесплатный" in d.text]
+    assert matching, [d.title for d in docs]
+    assert "1 125 ₽" in matching[0].text and "очный" in matching[0].text
+    assert "9 000 ₽" in matching[0].text
+    assert "администратор согласует" in matching[0].text
