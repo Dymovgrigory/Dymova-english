@@ -84,7 +84,7 @@ class TestFreeOnlineTrial(unittest.TestCase):
         active=(seo_online_events.ONLINE-{"podderzhivayushchie-online"}) | {"geo/"+c for c in cities}
         for alias in active:
             page=build.read(aliases[alias])
-            self.assertEqual(page.count(subject),1,alias)
+            self.assertEqual(page.count(subject),2 if alias=="online-zanyatiya" else 1,alias)
             self.assertIn("Записаться на первый бесплатный пробный онлайн-урок",page,alias)
             self.assertNotRegex(page,r"1[ \u00a0]?125\s*₽",alias)
         # Seasonal summer program has an offer, but no promise to reserve a slot now.
@@ -95,6 +95,26 @@ class TestFreeOnlineTrial(unittest.TestCase):
         hub=build.read(aliases["online-zanyatiya"])
         self.assertIn('data-fxb-subject="Онлайн-школа: диагностика (хаб)"',hub)
         self.assertIn("9 000 ₽",hub)
+    def test_redesigned_hub_structure_and_form(self):
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        raw=build.read(aliases["online-zanyatiya"])
+        self.assertIn('class="fxb-online foxi-hub-v2"',raw)
+        self.assertEqual(raw.count("<h1>"),1)
+        self.assertEqual(raw.count('class="fh-hero"'),1)
+        self.assertNotIn('class="fxb-hero"',raw)
+        self.assertEqual(raw.count(seo_online_events.MODAL),1)
+        self.assertIn('href="#fh-hero"',raw)
+        self.assertIn('class="fh-faq"',raw)
+        self.assertIn('class="fh-price-grid"',raw)
+        self.assertIn('class="fh-age"',raw)
+        self.assertIn('class="fh-video-main"',raw)
+        self.assertEqual(raw.count('"@type": "VideoObject"'),1)
+        self.assertEqual(raw.count('"@type": "FAQPage"'),1)
+        final=build.wrap_page("online-zanyatiya",seo_online_links.inject("online-zanyatiya",raw),
+                              build.read("block_shapka.html"),build.read("block_footer.html"),{},False)
+        self.assertNotIn("/wow/foxi-atmos.js",final)
+        self.assertEqual(final.count(seo_online_events.MODAL),1)
+        self.assertEqual(final.count("window.fxbTrackLead()"),1)
     def test_offline_prices_and_no_ambiguous_offer_schema(self):
         aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
         for alias in ("tseny","probnoe-zanyatie","standartnye-offline"):

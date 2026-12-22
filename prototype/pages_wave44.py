@@ -384,14 +384,12 @@ def after_write(out_dir):
     n = 0
     hub = os.path.join(out_dir, "page_online_zanyatiya.html")
     if os.path.exists(hub):
+        import website_online_hub
         s = open(hub, encoding="utf-8").read()
-        if 'class="fxo"' not in s:
-            i = s.find('</div></div></section>')
-            if i > 0:
-                i += len('</div></div></section>')
-                s = s[:i] + hub_block() + s[i:]
-                open(hub, "w", encoding="utf-8").write(s)
-                n += 1
+        redesigned = website_online_hub.render(s, AGES, STEPS, videos(["age-7-10", "age-11-14", "age-15-17"]))
+        if redesigned != s:
+            open(hub, "w", encoding="utf-8").write(redesigned)
+            n += 1
     for fname, slug in FILES.items():
         a = next(x for x in AGES if x["slug"] == slug)
         open(os.path.join(out_dir, fname), "w", encoding="utf-8").write(age_page(a))

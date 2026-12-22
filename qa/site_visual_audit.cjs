@@ -32,14 +32,15 @@ fs.mkdirSync(out,{recursive:true});
         await page.evaluate(async()=>{await document.fonts.ready;});
         await page.waitForTimeout(300);
         const stats=await page.evaluate(()=>{
-          const root=document.querySelector("#fxb-page") || document.body;
+          const root=document.querySelector("#fxb-page.foxi-hub-v2") || document.querySelector(".fxo") || document.querySelector("#fxb-page") || document.body;
           const visible=[...root.querySelectorAll("a,button,h1,h2,h3,p,article,section")].filter(e=>{
             const r=e.getBoundingClientRect(),s=getComputedStyle(e);
             return r.width>0&&r.height>0&&s.visibility!=="hidden"&&s.display!=="none";
           });
           const describe=e=>({tag:e.tagName,cls:String(e.className).slice(0,90),text:(e.textContent||"").trim().slice(0,95),right:Math.round(e.getBoundingClientRect().right),left:Math.round(e.getBoundingClientRect().left)});
           return {viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,
-            pageHeight:document.documentElement.scrollHeight,
+            pageHeight:document.documentElement.scrollHeight, contentHeight:Math.round(root.getBoundingClientRect().height),
+            redesigned:root.classList.contains("foxi-hub-v2"),
             sections:root.querySelectorAll("section").length,
             h1:root.querySelectorAll("h1").length,
             longParagraphs:visible.filter(e=>e.tagName==="P"&&e.textContent.trim().length>280).map(describe).slice(0,12),
@@ -65,7 +66,7 @@ fs.mkdirSync(out,{recursive:true});
   fs.writeFileSync(path.join(out,"layout-report.json"),JSON.stringify(rows,null,2));
   // Baseline reports deficiencies instead of pretending the old site is accepted.
   // Set SITE_VISUAL_STRICT=1 on subsequent release candidates.
-  if (process.env.SITE_VISUAL_STRICT==="1" && rows.some(r=>r.scrollWidth>r.viewport+4||r.h1!==1||r.trialButtons.some(x=>x.height<44))) {
+  if (rows.some(r=>(r.redesigned||process.env.SITE_VISUAL_STRICT==="1") && (r.scrollWidth>r.viewport+4||r.h1!==1||r.trialButtons.some(x=>x.height<44)))) {
     throw new Error("Visual geometric checks failed; inspect screenshots before release.");
   }
 })().catch(e=>{console.error(e);process.exitCode=1});

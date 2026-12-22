@@ -797,7 +797,7 @@ def wrap_page(alias: str, content: str, shapka: str, footer: str, meta: dict, no
     head = build_head(alias, title, description, canonical, noindex, extra_schema, og_type)
     # foxi-atmos (параллакс-атмосфера на подстраницах) — в <head>, а не в конце
     # body (аудит 85: stylesheet в body задерживал отрисовку и перестраивал стили)
-    if alias != "index" and not christmas_story:
+    if alias not in ("index", "online-zanyatiya") and not christmas_story:
         head += "\n" + ATMOS_SNIPPET
     if christmas_story or alias == "index":
         head += "\n" + christmas_campaign.STYLE
