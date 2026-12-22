@@ -86,6 +86,8 @@ class TestOnlineForm(unittest.TestCase):
             out=c2+f2
             self.assertEqual(out.count(seo_online_events.MODAL),1)
             self.assertEqual(out.count(seo_online_events.FORM),1)
+            self.assertEqual(out.count('ym-hide-content" id="fxb-zayavka-modal"'),1)
+            self.assertEqual(out.count('ym-disable-submit" id="fxbZform"'),1)
             self.assertEqual(out.count("window.fxbTrackLead()"),1)
             self.assertEqual(out.count("mark('form_open')"),1)
             self.assertEqual(out.count("mark('lead_ok')"),1)
