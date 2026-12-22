@@ -9,6 +9,7 @@ import blog_check
 import seo_opportunities
 import seo_online_links
 import seo_online_events
+import seo_diagnostic_bridge
 import tempfile, subprocess
 class Head(HTMLParser):
     def __init__(self): super().__init__(); self.in_title=False;self.title="";self.desc=[];self.canon=[];self.robots=[]
@@ -138,4 +139,19 @@ class TestOnlineForm(unittest.TestCase):
             self.assertEqual(seo_online_events.prepare_general(alias,"base",footer),("base",footer))
         self.assertEqual(seo_online_events.prepare_general("custom","base",footer,skip=True),("base",footer))
         self.assertEqual(seo_online_events.prepare_general("custom",seo_online_events.MODAL,footer),(seo_online_events.MODAL,footer))
+class TestDiagnosticBridge(unittest.TestCase):
+    def test_hide_home_and_internal_diagnostic_form_without_behavior_change(self):
+        home=build.read("main_combined_v7.html")
+        changed=seo_diagnostic_bridge.inject("index",home)
+        self.assertEqual(changed.count("window.fxbTrackLead()"),home.count("window.fxbTrackLead()"))
+        self.assertIn('ym-hide-content ym-disable-submit" id="fxbEnrollForm"',changed)
+        self.assertIn('ym-hide-content" id="fxb-zayavka-modal"',changed)
+        self.assertIn('ym-disable-submit" id="fxbZform"',changed)
+        diag=build.read("page_diagnostika.html")
+        output=seo_diagnostic_bridge.inject("diagnostika",diag)
+        self.assertEqual(output.count("window.fxbTrackLead()"),diag.count("window.fxbTrackLead()"))
+        self.assertEqual(output.count(seo_diagnostic_bridge.ONLINE_BRIDGE),1)
+        self.assertIn('ym-hide-content ym-disable-submit" id="fxd-form"',output)
+        self.assertEqual(seo_diagnostic_bridge.inject("other",diag),diag)
+        self.assertEqual(output.count("fetch("),diag.count("fetch("))
 if __name__=="__main__":unittest.main()
