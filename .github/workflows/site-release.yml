@@ -43,6 +43,10 @@ jobs:
         run: python -B deploy/github/test_site_gateway.py
       - name: Verify factual sitemap dates
         run: PYTHONPATH=prototype python -B prototype/tests/test_seo_lastmod.py
+      - name: Test content and local SEO
+        run: |
+          python -B prototype/tests/test_seo_opportunities.py
+          python -B prototype/tests/test_local_seo.py
       - name: Build and verify every public URL
         shell: bash
         run: |
