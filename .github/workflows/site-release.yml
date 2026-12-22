@@ -41,6 +41,8 @@ jobs:
           python-version: '3.12'
       - name: Verify deployment gateway
         run: python -B deploy/github/test_site_gateway.py
+      - name: Verify factual sitemap dates
+        run: PYTHONPATH=prototype python -B prototype/tests/test_seo_lastmod.py
       - name: Build and verify every public URL
         shell: bash
         run: |

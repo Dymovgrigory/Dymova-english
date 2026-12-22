@@ -33,6 +33,7 @@
 """
 from __future__ import annotations
 
+import seo_lastmod
 import blog_check
 import blog_rtb
 import christmas_campaign
@@ -893,23 +894,22 @@ def main() -> None:
         written.append((alias, f"/{alias}", src_path))
 
     # sitemap.xml + robots.txt
-    # <lastmod> — mtime исходного файла страницы (page_*.html / главная),
-    # если он недоступен — дата сборки.
-    build_date = datetime.now().date().isoformat()
+    # Only retain factual dates when the reviewed page fingerprint matches.
+    lastmod_manifest = seo_lastmod.load_manifest(os.path.join(DIR, "seo_lastmod.json"))
     urlset = ['<?xml version="1.0" encoding="UTF-8"?>',
               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
     for alias, path, src in written:
         loc = SITE + (path if path != "/" else "/")
-        try:
-            lastmod = datetime.fromtimestamp(os.path.getmtime(src)).date().isoformat()
-        except OSError:
-            lastmod = build_date
+        html_path = os.path.join(out_dir, "index.html") if alias == "index" else os.path.join(out_dir, alias, "index.html")
+        with open(html_path, encoding="utf-8") as html_file:
+            lastmod = seo_lastmod.lastmod_for(lastmod_manifest, alias, html_file.read())
+        lastmod_xml = f"<lastmod>{lastmod}</lastmod>" if lastmod else ""
         # Волна 12: image-sitemap для страниц с фирменной иллюстрацией
         image_xml = ""
         if alias in WAVE12_FIGURES:
             image_xml = (f'<image:image><image:loc>{SITE}/article-images/{alias}.webp</image:loc>'
                          f'</image:image>')
-        urlset.append(f"  <url><loc>{loc}</loc><lastmod>{lastmod}</lastmod>{image_xml}</url>")
+        urlset.append(f"  <url><loc>{loc}</loc>{lastmod_xml}{image_xml}</url>")
     urlset.append("</urlset>")
     with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write("\n".join(urlset) + "\n")
