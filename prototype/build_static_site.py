@@ -38,6 +38,7 @@ import blog_check
 import seo_opportunities
 import seo_online_links
 import seo_online_events
+import seo_diagnostic_bridge
 import blog_rtb
 import christmas_campaign
 import argparse
@@ -813,6 +814,7 @@ def wrap_page(alias: str, content: str, shapka: str, footer: str, meta: dict, no
             content = content.replace(
                 '<span class="fxb-eyebrow">',
                 crumbs_nav_html(crumbs) + '<span class="fxb-eyebrow">', 1)
+    content = seo_diagnostic_bridge.inject(alias, content)
     content, footer = seo_online_events.prepare(alias, content, footer)
     content, footer = seo_online_events.prepare_general(alias, content, footer, skip=noindex or christmas_story)
     body = content if alias == "index" else ((shapka if not christmas_story else "") + "\n" + content + "\n" + footer)
