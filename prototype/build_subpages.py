@@ -405,7 +405,6 @@ ENGLISH_TEACHERS = [
     {"name": "Анохин Роман", "role": "Педагог английского языка", "photo": "/team-media/anokhin.webp", "video": TEAM_MEDIA + "anokhin.mp4"},
     {"name": "Саляхова Алина", "role": "Педагог английского и немецкого языков", "photo": TEAM_MEDIA + "salyahova.webp", "video": TEAM_MEDIA + "salyahova.mp4", "lesson": TEAM_MEDIA + "salyahova_lesson.mp4"},
     {"name": "Спорыхина Анастасия", "role": "Педагог английского и испанского языков", "photo": TEAM_MEDIA + "sporyhina.webp", "video": TEAM_MEDIA + "sporyhina.mp4"},
-    {"name": "Прокудина Мария", "role": "Педагог английского языка", "photo": TEAM_MEDIA + "prokudina.webp", "video": TEAM_MEDIA + "prokudina.mp4"},
     {"name": "Виноградова Анна", "role": "Педагог английского языка", "photo": TEAM_MEDIA + "vinogradova.webp", "video": TEAM_MEDIA + "vinogradova.mp4"},
     {"name": "Кир Анджела", "role": "Педагог английского и немецкого языков", "photo": TEAM_MEDIA + "kir.webp"},
 ]
@@ -419,9 +418,7 @@ CHINESE_TEACHERS = [
 SPANISH_TEACHERS = [
     {"name": "Спорыхина Анастасия", "role": "Педагог английского и испанского языков", "photo": TEAM_MEDIA + "sporyhina.webp", "video": TEAM_MEDIA + "sporyhina.mp4"},
 ]
-PREP_TEACHERS = [
-    {"name": "Кальченко Анастасия", "role": "Педагог по подготовке к школе", "photo": TEAM_MEDIA + "kalchenko.webp", "video": TEAM_MEDIA + "kalchenko.mp4"},
-]
+PREP_TEACHERS = []
 
 
 def feature_card(icon, title, text, cta=None):

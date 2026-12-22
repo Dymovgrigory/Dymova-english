@@ -19,6 +19,7 @@ from typing import Any
 import yaml
 
 from app.config import settings
+from app.former_teachers import mentions_former
 
 _DEFAULT_PATH = Path(__file__).with_name("data.yaml")
 _WORD_RE = re.compile(r"[а-яёa-z0-9]+", re.IGNORECASE)
@@ -171,7 +172,8 @@ class KnowledgeBase:
         return self._db_documents
 
     def _all_documents(self) -> list[Document]:
-        return self.documents + self.live_documents + self._db_docs()
+        return [doc for doc in self.documents + self.live_documents + self._db_docs()
+                if not mentions_former(f"{doc.title} {doc.text}")]
 
     # ---------- загрузка ----------
     def load(self) -> None:
