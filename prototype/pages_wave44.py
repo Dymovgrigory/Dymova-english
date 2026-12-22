@@ -262,6 +262,10 @@ def zay(label, subject, cls="main"):
             % (cls, escape(subject, quote=True), label))
 
 
+def trial_cta():
+    return zay("Записаться на первый бесплатный пробный онлайн-урок", "Первое бесплатное пробное занятие онлайн")
+
+
 def jsonld(o):
     return '<script type="application/ld+json">%s</script>' % json.dumps(o, ensure_ascii=False)
 
@@ -302,7 +306,7 @@ def age_page(a):
          '<h1>%s</h1>' % escape(a["h1"]),
          '<p class="fxo-lead">%s</p>' % escape(a["lead"]),
          '<div class="fxo-price"><b>%s</b><span>в месяц · 2 урока в неделю по 60 минут · до 7 человек</span></div>' % PRICE,
-         '<div class="fxo-btns">%s<a class="fxo-btn ghost" href="#program">Программа</a></div>' % zay("Записаться на бесплатную диагностику", "Онлайн %s: диагностика" % a["range"]),
+         '<div class="fxo-btns">%s%s<a class="fxo-btn ghost" href="#program">Программа</a></div>' % (trial_cta(), zay("Бесплатная диагностика", "Онлайн %s: диагностика" % a["range"], "ghost")),
          '</div>%s</div></div></section>' % _artbox(img(a["art"], "Иллюстрация: учебный уголок для онлайн-занятий английским, %s" % a["range"], eager=True)),
          '<section class="fxo-sec" id="program"><div class="fxo-wrap fxo-two fxo-rv"><div class="fxo-txt"><h2>Как мы учим в %s</h2>%s</div>'
          '<div><h2 style="font-size:22px">Ступени программы</h2><div class="fxo-prog">%s</div></div></div></section>'
@@ -348,8 +352,8 @@ def hub_block():
         '<p class="fxo-sub">Живые уроки в Zoom с педагогами Фоксинбурга. Программа на несколько лет: Старт → My Level 1–4 → Get Involved до B2. '
         'В группе до 7 человек, 2 раза в неделю по 60 минут.</p>',
         '<div class="fxo-price" style="color:#241a36"><b style="color:#662d92">%s</b><span>в месяц за мини-группу</span></div>' % PRICE,
-        '<div class="fxo-btns">%s<a class="fxo-btn ghost" style="color:#392852;border-color:#d9cbe8" href="#fxo-ages">Выбрать возраст</a></div></div>'
-        % zay("Записаться на бесплатную диагностику", "Онлайн-школа: диагностика (хаб)"),
+        '<div class="fxo-btns">%s%s<a class="fxo-btn ghost" style="color:#392852;border-color:#d9cbe8" href="#fxo-ages">Выбрать возраст</a></div></div>'
+        % (trial_cta(), zay("Бесплатная диагностика", "Онлайн-школа: диагностика (хаб)", "ghost")),
         _artbox(img("hero", "Иллюстрация: домашний учебный уголок для онлайн-урока английского", eager=True)),
         '</div></section>',
         '<section class="fxo-sec alt" id="fxo-ages"><div class="fxo-wrap fxo-rv"><h2>Выберите возраст</h2>'
@@ -371,7 +375,7 @@ def apply(PAGES):
         p["eyebrow"] = "Онлайн-школа английского · вся Россия"
         p["h1"] = 'Английский онлайн <span class="fxb-accent">для детей 5–17 лет</span>'
         p["sub"] = ("Живые уроки в Zoom с педагогами школы Фоксинбург. Мини-группа до 7 человек, 2 раза в неделю по 60 минут. "
-                    "9 000 ₽ в месяц, диагностика бесплатно.")
+                    "9 000 ₽ в месяц. Первый пробный онлайн-урок и диагностика бесплатны.")
     return 1
 
 
