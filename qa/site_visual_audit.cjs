@@ -1,0 +1,71 @@
+"use strict";
+// Build QA only. The browser is isolated from all live analytics, forms and third parties.
+const { chromium } = require("playwright");
+const fs = require("node:fs");
+const path = require("node:path");
+const origin="http://127.0.0.1:8765";
+const out=process.argv[2] || "visual-audit";
+const pages=[
+  ["online-hub","/online-zanyatiya/"],
+  ["online-age","/onlajn-anglijskij-7-10-let/"],
+  ["online-single-age","/onlajn-anglijskij-dlya-detej-9-let/"],
+  ["online-city","/geo/moskva/"],
+  ["trial","/probnoe-zanyatie/"],
+  ["pricing","/tseny/"],
+  ["article","/blog-kak-vybrat-onlajn-shkolu-anglijskogo/"]
+];
+const widths=[360,390,768,1440];
+fs.mkdirSync(out,{recursive:true});
+(async()=>{
+  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN});
+  const rows=[];
+  try {
+    for (const width of widths) {
+      for (const [key,route] of pages) {
+        const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1,
+                                              isMobile:width<500,hasTouch:width<500,reducedMotion:"reduce"});
+        await context.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
+        await context.addInitScript(()=>localStorage.setItem("fxb_cookie_consent_v1",JSON.stringify({v:"decline",t:Date.now()})));
+        const page=await context.newPage();
+        const response=await page.goto(origin+route,{waitUntil:"domcontentloaded",timeout:30000});
+        if (!response || response.status()!==200) throw new Error(key+" HTTP "+response?.status());
+        await page.evaluate(async()=>{await document.fonts.ready;});
+        await page.waitForTimeout(300);
+        const stats=await page.evaluate(()=>{
+          const root=document.querySelector("#fxb-page") || document.body;
+          const visible=[...root.querySelectorAll("a,button,h1,h2,h3,p,article,section")].filter(e=>{
+            const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+            return r.width>0&&r.height>0&&s.visibility!=="hidden"&&s.display!=="none";
+          });
+          const describe=e=>({tag:e.tagName,cls:String(e.className).slice(0,90),text:(e.textContent||"").trim().slice(0,95),right:Math.round(e.getBoundingClientRect().right),left:Math.round(e.getBoundingClientRect().left)});
+          return {viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,
+            pageHeight:document.documentElement.scrollHeight,
+            sections:root.querySelectorAll("section").length,
+            h1:root.querySelectorAll("h1").length,
+            longParagraphs:visible.filter(e=>e.tagName==="P"&&e.textContent.trim().length>280).map(describe).slice(0,12),
+            overflowing:visible.filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+4||r.left< -4}).map(describe).slice(0,20),
+            trialButtons:visible.filter(e=>e.getAttribute("data-fxb-subject")==="Первое бесплатное пробное занятие онлайн").map(e=>({width:Math.round(e.getBoundingClientRect().width),height:Math.round(e.getBoundingClientRect().height),...describe(e)}))
+          };
+        });
+        // Capture actual top area, then scroll through the complete layout to trigger local lazy content.
+        await page.screenshot({path:path.join(out,`${key}-${width}-hero.png`),animations:"disabled"});
+        for (let y=800;y<stats.pageHeight;y+=800) {
+          await page.evaluate(y=>scrollTo(0,y),y);
+          await page.waitForTimeout(70);
+        }
+        await page.evaluate(()=>scrollTo(0,0));
+        await page.waitForTimeout(150);
+        await page.screenshot({path:path.join(out,`${key}-${width}-full.png`),fullPage:true,animations:"disabled"});
+        rows.push({key,route,width,...stats});
+        console.log(key,width,"overflow",stats.scrollWidth-stats.viewport,"height",stats.pageHeight,"sections",stats.sections);
+        await context.close();
+      }
+    }
+  } finally { await browser.close(); }
+  fs.writeFileSync(path.join(out,"layout-report.json"),JSON.stringify(rows,null,2));
+  // Baseline reports deficiencies instead of pretending the old site is accepted.
+  // Set SITE_VISUAL_STRICT=1 on subsequent release candidates.
+  if (process.env.SITE_VISUAL_STRICT==="1" && rows.some(r=>r.scrollWidth>r.viewport+4||r.h1!==1||r.trialButtons.some(x=>x.height<44))) {
+    throw new Error("Visual geometric checks failed; inspect screenshots before release.");
+  }
+})().catch(e=>{console.error(e);process.exitCode=1});
