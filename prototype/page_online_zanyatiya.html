@@ -34,7 +34,7 @@
 #fxb-page.foxi-hub-v2 .fh-button-secondary:hover{background:#f3edf8}
 #fxb-page.foxi-hub-v2 .fh-note{font-size:13px;line-height:1.5;margin-top:12px;color:var(--fh-muted)}
 #fxb-page.foxi-hub-v2 .fh-hero-art{min-width:0;position:relative;isolation:isolate;border-radius:26px;overflow:hidden;background:#f0e8dc;border:1px solid #ede3d5}
-#fxb-page.foxi-hub-v2 .fh-hero-art img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+#fxb-page.foxi-hub-v2 .fh-hero-art img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 #fxb-page.foxi-hub-v2 .fh-hero-art figcaption{position:relative;background:#fff;padding:14px 18px;border-top:1px solid #e8ddd0;font-size:13px;line-height:1.4;color:var(--fh-muted)}
 #fxb-page.foxi-hub-v2 .fh-grid{display:grid;gap:var(--fh-gap);align-items:stretch;grid-template-columns:repeat(4,minmax(0,1fr))}
 #fxb-page.foxi-hub-v2 .fh-age{display:flex;min-width:0;flex-direction:column;border:1px solid var(--fh-line);border-radius:var(--fh-radius);overflow:hidden;background:white;text-decoration:none;color:var(--fh-ink);transition:border-color .15s}
@@ -122,11 +122,11 @@
 #fxb-page.foxi-hub-v2 .fh-final .fh-actions{justify-content:flex-start}
 }
 @media(max-width:660px){
-body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-contacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px;padding:2px 0 10px}
+body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-contacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:2px 3px;padding:2px 0 10px}
 body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-contacts-group{width:100%;min-width:0}
 body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-contacts .fxb-addr,body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-hours{display:none}
 body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-tel{display:flex;align-items:center;min-height:34px;color:#fff;background:none;font-size:12px;padding:3px 5px;white-space:nowrap}
-body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-maxbot{grid-column:1/-1;justify-self:center;display:none}
+body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-maxbot{grid-column:auto;justify-self:end;display:inline-flex;align-items:center;min-height:34px;margin:0;padding:4px 9px;border-radius:8px;background:#f5ed75;color:#241a36;white-space:nowrap}
 body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-burger{min-width:44px;min-height:28px;padding:2px 5px}
 #fxb-page.foxi-hub-v2 .fh-hero-grid,#fxb-page.foxi-hub-v2 .fh-lesson,#fxb-page.foxi-hub-v2 .fh-video-grid,#fxb-page.foxi-hub-v2 .fh-free-box{grid-template-columns:1fr;gap:24px}
 #fxb-page.foxi-hub-v2 .fh-hero h1{font-size:clamp(34px,8.8vw,43px);line-height:1.08;margin-bottom:14px}
@@ -200,7 +200,7 @@ body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-burger{min-width:44px;min-heigh
   <div class="fh-head"><span class="fh-label">Настоящие уроки</span><h2>Посмотрите, как мы учим</h2><p>Фрагменты занятий Фоксинбурга, а не демонстрационные ролики.</p></div>
   <div class="fh-video-grid">
     <figure class="fh-video-main"><video controls playsinline preload="none" poster="/media/life/tg/2025-09-12/4294969278.poster.webp" aria-label="Онлайн-урок английского для подростков: описываем одежду"><source src="/media/life/tg/2025-09-12/4294969278.mp4" type="video/mp4"></video><figcaption>Онлайн-урок английского для подростков: описываем одежду<a href="/video/onlajn-urok-get-involved-a2-opisyvaem-odezhdu-cc801">Открыть видео отдельно</a></figcaption></figure>
-    <div class="fh-video-list"><a href="/video/onlajn-urok-mladshej-gruppy-zadaniya-na-interaktivnoj-2e325"><img src="/media/life/tg/2026-10-13/4294972841.poster.webp" alt="" loading="lazy" decoding="async"><span>Онлайн-урок английского для младших школьников: задания на доске</span></a><a href="/video/onlajn-urok-urovnya-b1-rabotaem-s-tekstom-316e9"><img src="/media/life/tg/2026-09-15/4294972684.poster.webp" alt="" loading="lazy" decoding="async"><span>Онлайн-урок английского уровня B1: читаем текст вместе</span></a><a href="/video/onlajn-urok-urovnya-b1-kartochki-na-interaktivnoj-aafda"><img src="/media/life/tg/2026-09-15/4294972683.poster.webp" alt="" loading="lazy" decoding="async"><span>Онлайн-урок английского B1: карточки на интерактивной доске</span></a><a class="fh-more-video" href="/video"><span>Все видео с уроков</span><span aria-hidden="true">→</span></a></div>
+    <div class="fh-video-list"><a href="/video/onlajn-urok-mladshej-gruppy-zadaniya-na-interaktivnoj-2e325"><img src="/media/life/tg/2026-10-13/4294972841.poster.webp" alt="" loading="lazy" decoding="async"><span>Онлайн-урок английского для младших школьников: задания на доске</span></a><a href="/video/onlajn-urok-urovnya-b1-rabotaem-s-tekstom-316e9"><img src="/media/life/tg/2026-09-15/4294972684.poster.webp" alt="" loading="lazy" decoding="async"><span>Онлайн-урок английского уровня B1: читаем текст вместе</span></a><a href="/video/onlajn-urok-urovnya-b1-kartochki-na-interaktivnoj-aafda"><img src="/media/life/tg/2026-09-15/4294972683.poster.webp" alt="" loading="lazy" decoding="async"><span>Онлайн-урок английского B1: карточки на интерактивной доске</span></a><a href="/video/onlajn-urok-super-minds-2-zadanie-s-ecae5"><img src="/media/life/tg/2025-09-12/4294969281.poster.webp" alt="" loading="lazy" decoding="async"><span>Онлайн-урок английского Super Minds 2: задание с картинками</span></a><a class="fh-more-video" href="/video"><span>Все видео с уроков</span><span aria-hidden="true">→</span></a></div>
   </div>
 </div></section>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Онлайн-урок английского для подростков: описываем одежду", "description": "Онлайн-урок английского для подростков: описываем одежду", "contentUrl": "https://dymova-english.ru/media/life/tg/2025-09-12/4294969278.mp4", "uploadDate": "2025-09-12", "inLanguage": "ru", "isFamilyFriendly": true, "thumbnailUrl": "https://dymova-english.ru/media/life/tg/2025-09-12/4294969278.poster.webp", "duration": "PT1M39S"}</script>

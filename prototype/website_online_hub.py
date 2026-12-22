@@ -48,7 +48,7 @@ CSS = r"""<style>
 #fxb-page.foxi-hub-v2 .fh-button-secondary:hover{background:#f3edf8}
 #fxb-page.foxi-hub-v2 .fh-note{font-size:13px;line-height:1.5;margin-top:12px;color:var(--fh-muted)}
 #fxb-page.foxi-hub-v2 .fh-hero-art{min-width:0;position:relative;isolation:isolate;border-radius:26px;overflow:hidden;background:#f0e8dc;border:1px solid #ede3d5}
-#fxb-page.foxi-hub-v2 .fh-hero-art img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+#fxb-page.foxi-hub-v2 .fh-hero-art img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 #fxb-page.foxi-hub-v2 .fh-hero-art figcaption{position:relative;background:#fff;padding:14px 18px;border-top:1px solid #e8ddd0;font-size:13px;line-height:1.4;color:var(--fh-muted)}
 #fxb-page.foxi-hub-v2 .fh-grid{display:grid;gap:var(--fh-gap);align-items:stretch;grid-template-columns:repeat(4,minmax(0,1fr))}
 #fxb-page.foxi-hub-v2 .fh-age{display:flex;min-width:0;flex-direction:column;border:1px solid var(--fh-line);border-radius:var(--fh-radius);overflow:hidden;background:white;text-decoration:none;color:var(--fh-ink);transition:border-color .15s}
@@ -136,11 +136,11 @@ CSS = r"""<style>
 #fxb-page.foxi-hub-v2 .fh-final .fh-actions{justify-content:flex-start}
 }
 @media(max-width:660px){
-body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-contacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px;padding:2px 0 10px}
+body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-contacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:2px 3px;padding:2px 0 10px}
 body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-contacts-group{width:100%;min-width:0}
 body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-contacts .fxb-addr,body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-hours{display:none}
 body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-tel{display:flex;align-items:center;min-height:34px;color:#fff;background:none;font-size:12px;padding:3px 5px;white-space:nowrap}
-body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-maxbot{grid-column:1/-1;justify-self:center;display:none}
+body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-maxbot{grid-column:auto;justify-self:end;display:inline-flex;align-items:center;min-height:34px;margin:0;padding:4px 9px;border-radius:8px;background:#f5ed75;color:#241a36;white-space:nowrap}
 body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-burger{min-width:44px;min-height:28px;padding:2px 5px}
 #fxb-page.foxi-hub-v2 .fh-hero-grid,#fxb-page.foxi-hub-v2 .fh-lesson,#fxb-page.foxi-hub-v2 .fh-video-grid,#fxb-page.foxi-hub-v2 .fh-free-box{grid-template-columns:1fr;gap:24px}
 #fxb-page.foxi-hub-v2 .fh-hero h1{font-size:clamp(34px,8.8vw,43px);line-height:1.08;margin-bottom:14px}
@@ -248,7 +248,7 @@ def render(legacy, ages, steps, videos):
     year_links = "".join(f'<li><a href="/onlajn-anglijskij-dlya-detej-{a}-let">{a} лет</a></li>' for a in range(5,13))
     video_links = "".join(
         f'<a href="/{esc(v["alias"])}"><img src="/media/{esc(v["it"]["poster"])}" alt="" loading="lazy" decoding="async"><span>{esc(v["title"])}</span></a>'
-        for v in videos[:3]
+        for v in videos[:4]
     )
     level_groups = [
         ("Старт · 5 лет", ("start",)),
