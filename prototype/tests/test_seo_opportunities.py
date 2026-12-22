@@ -75,6 +75,36 @@ class TestOnlineLinks(unittest.TestCase):
             with self.assertRaises(ValueError): seo_online_links.inject(alias,anchor+anchor)
             with self.assertRaises(ValueError): seo_online_links.inject(alias,addition+addition)
         self.assertEqual(seo_online_links.inject("other","unchanged"),"unchanged")
+class TestFreeOnlineTrial(unittest.TestCase):
+    def test_fixed_trial_cta_and_separate_diagnosis(self):
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        subject='data-fxb-subject="Первое бесплатное пробное занятие онлайн"'
+        cities=("moskva","sankt-peterburg","novosibirsk","ekaterinburg",
+                "kazan","nizhnij-novgorod","chelyabinsk","samara","omsk","rostov-na-donu")
+        active=(seo_online_events.ONLINE-{"podderzhivayushchie-online"}) | {"geo/"+c for c in cities}
+        for alias in active:
+            page=build.read(aliases[alias])
+            self.assertEqual(page.count(subject),1,alias)
+            self.assertIn("Записаться на первый бесплатный пробный онлайн-урок",page,alias)
+            self.assertNotRegex(page,r"1[ \u00a0]?125\s*₽",alias)
+        # Seasonal summer program has an offer, but no promise to reserve a slot now.
+        summer=build.read(aliases["podderzhivayushchie-online"])
+        self.assertIn("Первое пробное онлайн-занятие",summer)
+        self.assertNotRegex(summer,r"1[ \u00a0]?125\s*₽")
+        self.assertNotIn(subject,summer)
+        hub=build.read(aliases["online-zanyatiya"])
+        self.assertIn('data-fxb-subject="Онлайн-школа: диагностика (хаб)"',hub)
+        self.assertIn("9 000 ₽",hub)
+    def test_offline_prices_and_no_ambiguous_offer_schema(self):
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        for alias in ("tseny","probnoe-zanyatie","standartnye-offline"):
+            page=build.read(aliases[alias])
+            self.assertIn("1 125 ₽",page)
+        trial=build.read(aliases["probnoe-zanyatie"])
+        self.assertIn("Первое пробное онлайн-занятие",trial)
+        self.assertNotIn('"price": "1125"',trial)
+        self.assertIn('href="/online-zanyatiya">Записаться на первый бесплатный пробный онлайн-урок',trial)
+
 class TestOnlineForm(unittest.TestCase):
     def test_all_14_routes_and_exactly_one_form(self):
         aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}

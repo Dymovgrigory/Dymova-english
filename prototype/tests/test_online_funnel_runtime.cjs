@@ -82,7 +82,7 @@ async function runForm(fixture, responseOk, compact) {
   };
   const context={window,document,location:{pathname:"/online-zanyatiya"},fetch};
   vm.runInNewContext(fixture,context);
-  const z={getAttribute(key){return key==="data-fxb-subject"?"Онлайн mock":"mock";}};
+  const z={getAttribute(key){return key==="data-fxb-subject"?"Первое бесплатное пробное занятие онлайн":"mock";}};
   const e={target:{closest(s){return s==="[data-fxb-zayavka]"?z:null;}},preventDefault(){}};
   handlers.click[0](e);
   assert.deepEqual(marks,["form_open"]);
@@ -93,6 +93,9 @@ async function runForm(fixture, responseOk, compact) {
   assert.equal(leads,0,"must not count before response");
   assert.equal(calls[0].url,"https://bot.dymova-english.ru/api/lead");
   assert.equal(calls[0].body.fio_parent,"MOCK_Name");
+  assert.equal(calls[0].body.course,"Первое бесплатное пробное занятие онлайн");
+  assert(calls[0].body.source.includes("Первое бесплатное пробное занятие онлайн"));
+  assert(!("price" in calls[0].body));
   if(compact)assert.equal(calls[0].body.age,"MOCK_Age");
   else assert.equal(calls[0].body.birthday,"MOCK_BirthDate");
   response();
