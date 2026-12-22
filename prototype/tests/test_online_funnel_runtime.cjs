@@ -1,0 +1,111 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const fixtures = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const source = fs.readFileSync(process.argv[3], "utf8");
+function runMark(path, startingConsent) {
+  let consent = startingConsent;
+  const calls = [], handlers = {};
+  const window = {
+    location: {pathname:path},
+    localStorage: {getItem(){return consent === null ? null : JSON.stringify({v:consent});}},
+    ym(...args){calls.push(JSON.parse(JSON.stringify(args)));}
+  };
+  const document = {addEventListener(name, callback){handlers[name]=callback;}};
+  vm.runInNewContext(source,{window,document});
+  return {window,calls,handlers,setConsent(v){consent=v;}};
+}
+function linkClick(handler, href) {
+  handler({target:{closest(selector){assert.equal(selector,"[data-seo-online] a[href]");
+    return {getAttribute(name){assert.equal(name,"href");return href;}};}}});
+}
+const pilot=runMark("/blog-vpr-po-anglijskomu-4-klass","accept");
+linkClick(pilot.handlers.click,"/onlajn-anglijskij-7-10-let");
+linkClick(pilot.handlers.click,"/onlajn-anglijskij-7-10-let");
+linkClick(pilot.handlers.click,"/onlajn-anglijskij-7-10-let?private=not-sent");
+pilot.window.FXBOnlineFunnel.mark("form_open"); // outside online landings
+assert.deepEqual(pilot.calls, [[109945462,"params",{fxb_online_funnel_v1:"program_click"}]]);
+for(const initial of [null,"decline","accept"]){
+  const online=runMark("/online-zanyatiya",initial);
+  online.window.FXBOnlineFunnel.mark("form_open");
+  online.window.FXBOnlineFunnel.mark("form_open");
+  online.window.FXBOnlineFunnel.mark("arbitrary-data");
+  assert.equal(online.calls.length,initial==="accept"?1:0);
+  online.setConsent("decline");
+  online.window.FXBOnlineFunnel.mark("lead_ok");
+  assert.equal(online.calls.length,initial==="accept"?1:0);
+  online.setConsent("accept");
+  online.window.FXBOnlineFunnel.mark("lead_ok");
+  online.window.FXBOnlineFunnel.mark("lead_ok");
+  assert.equal(online.calls.length,initial==="accept"?2:1);
+  assert.deepEqual(online.calls.at(-1),[109945462,"params",{fxb_online_funnel_v1:"lead_ok"}]);
+}
+assert.equal(runMark("/not-online","accept").window.FXBOnlineFunnel,undefined);
+
+function fakeNode(value=""){
+  return {value,hidden:false,textContent:"",disabled:false,style:{},
+    classList:{add(){},remove(){}},closest(){return this;}};
+}
+async function runForm(fixture, responseOk, compact) {
+  const calls=[], marks=[], handlers={}, formHandlers={};
+  let leads=0, response;
+  const fq = {};
+  for (const key of ["Name","ChildName","BirthDate","Phone","Course","Experience","Child","Age","Предмет","Раздел","Страница","formname"]) {
+    fq['[name="'+key+'"]']=fakeNode("MOCK_"+key);
+  }
+  if(compact){delete fq['[name="ChildName"]'];delete fq['[name="BirthDate"]'];}
+  else {delete fq['[name="Child"]'];delete fq['[name="Age"]'];}
+  const button=fakeNode(), err=fakeNode(), view=fakeNode(), thanks=fakeNode(), title=fakeNode(), sub=fakeNode();
+  thanks.hidden=true;
+  const form = {
+    querySelector(s){return fq[s] || (s===".fxb-zsubmit"?button:s===".js-errorbox-all .js-rule-error-all"?err:null);},
+    addEventListener(name,callback){assert(!formHandlers[name]);formHandlers[name]=callback;},
+    insertBefore(){throw Error("Unexpected injected fields on already populated fixture");}
+  };
+  const modal = {
+    hidden:true,
+    querySelector(s){return {
+      ".fxb-zview--form":view,".fxb-zview--thanks":thanks,".fxb-ztitle":title,".fxb-zsub":sub,
+    }[s] || fq[s] || null;}
+  };
+  const document = {
+    title:"fixture",body:{style:{}},
+    querySelector(s){return s==="#fxb-zayavka-modal"?modal:s==="#fxbZform"?form:null;},
+    getElementById(id){return id==="fxb-zayavka-modal"?modal:null;},
+    addEventListener(n,cb){(handlers[n]||(handlers[n]=[])).push(cb);}
+  };
+  const window={fxbTrackLead(){leads++;},FXBOnlineFunnel:{mark(n){marks.push(n);}}};
+  const fetch=(url,req)=>{
+    calls.push({url,body:JSON.parse(req.body)});
+    return new Promise(resolve=>{response=()=>resolve({json:()=>Promise.resolve({ok:responseOk})});});
+  };
+  const context={window,document,location:{pathname:"/online-zanyatiya"},fetch};
+  vm.runInNewContext(fixture,context);
+  const z={getAttribute(key){return key==="data-fxb-subject"?"Онлайн mock":"mock";}};
+  const e={target:{closest(s){return s==="[data-fxb-zayavka]"?z:null;}},preventDefault(){}};
+  handlers.click[0](e);
+  assert.deepEqual(marks,["form_open"]);
+  assert.equal(modal.hidden,false);assert.equal(leads,0);
+  formHandlers.submit({preventDefault(){}});
+  formHandlers.submit({preventDefault(){}});
+  assert.equal(calls.length,1,"double-submit must be blocked");
+  assert.equal(leads,0,"must not count before response");
+  assert.equal(calls[0].url,"https://bot.dymova-english.ru/api/lead");
+  assert.equal(calls[0].body.fio_parent,"MOCK_Name");
+  if(compact)assert.equal(calls[0].body.age,"MOCK_Age");
+  else assert.equal(calls[0].body.birthday,"MOCK_BirthDate");
+  response();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(leads,responseOk?1:0);
+  assert.deepEqual(marks,responseOk?["form_open","lead_ok"]:["form_open"]);
+  assert.equal(thanks.hidden,!responseOk);
+  assert.equal(button.disabled,false);
+}
+(async()=>{
+ for(const [name,script] of Object.entries(fixtures)){
+  await runForm(script,true,name==="compact");
+  await runForm(script,false,name==="compact");
+ }
+ console.log("Consent gate, fixed payload, actual modal open, single mocked request and true/false response tests passed");
+})().catch(e=>{console.error(e);process.exitCode=1;});
