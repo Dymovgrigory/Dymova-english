@@ -908,7 +908,7 @@ def main() -> None:
         src = os.path.join(DIR, media_dir)
         if os.path.isdir(src):
             shutil.copytree(src, os.path.join(out_dir, media_dir), dirs_exist_ok=True,
-                            ignore=shutil.ignore_patterns("*.jpg", "*.jpeg", "*.png", "*.opt.mp4", "*-src.mp4", "wow-src"))
+                            ignore=shutil.ignore_patterns("*.jpg", "*.jpeg", "*.png", "*.opt.mp4", "*-src.mp4", "wow-src", "kalchenko*", "prokudina*"))
 
     # Иллюстрации к статьям (волна 12): в прод уходят только webp,
     # png-исходники 1792x1024 остаются в репозитории.

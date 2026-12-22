@@ -21,6 +21,7 @@ import uuid
 from dataclasses import dataclass
 
 from app.config import settings
+from app.former_teachers import is_former_name, public_teacher
 from app.platform import bb_store
 from app.platform.bigben_v2 import BigBenError, get_bigben_v2
 
@@ -58,7 +59,7 @@ def derive_teacher(caption: str) -> str:
             continue
         surname = full.split()[-1].lower()
         if surname and surname in cap:
-            return full
+            return public_teacher(full)
     return ""
 
 
@@ -96,7 +97,7 @@ def is_individual(caption: str) -> bool:
     (в CRM индивидуальные карточки часто названы именем педагога).
     """
     cap = (caption or "").strip().lower()
-    if "индивидуальн" in cap:
+    if "индивидуальн" in cap or is_former_name(cap):
         return True
     for full in settings.KNOWN_TEACHERS.split(","):
         if full.strip() and full.strip().lower() == cap:
@@ -118,7 +119,7 @@ def group_teacher(group_id: int, caption: str) -> str:
     from app.platform import bb_store as _st
     meta = _st.group_meta_map().get(group_id)
     if meta and meta.get("teacher"):
-        return short_teacher_name(meta["teacher"])
+        return public_teacher(short_teacher_name(meta["teacher"]))
     import json as _json
     raw = (settings.GROUP_TEACHER_MAP_JSON or "").strip()
     if raw:
@@ -129,7 +130,7 @@ def group_teacher(group_id: int, caption: str) -> str:
             table = {}
         hit = table.get(str(group_id))
         if hit:
-            return str(hit)
+            return public_teacher(str(hit))
     return derive_teacher(caption)
 
 

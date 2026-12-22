@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.config import settings
+from app.former_teachers import public_caption
 from app.platform import analytics, bb_store, booking, sync
 from app.platform.bigben_v2 import BigBenError
 
@@ -68,7 +69,7 @@ def _group_card(g: dict, duration_min: int | None = None,
              if settings.TRIAL_PAID and (course or level) and not is_event else None)
     return {
         "id": g["id"],
-        "caption": caption,
+        "caption": public_caption(caption),
         "filial": {"id": g.get("filial_id"), "caption": g.get("filial_caption", "")},
         "auditory": g.get("auditory_caption", ""),
         "capacity": g.get("capacity"),
@@ -174,7 +175,7 @@ async def schedule(
             "starts_at": les.get("starts_at"),
             "ends_at": les.get("ends_at"),
             "group_id": gid,
-            "group_caption": les.get("group_caption", ""),
+            "group_caption": public_caption(les.get("group_caption", "")),
             "filial": {"id": les.get("filial_id"), "caption": les.get("filial_caption", "")},
             "free_slots": card["free_slots"] if card else None,
             "low_availability": card["low_availability"] if card else False,
