@@ -3523,14 +3523,14 @@ TEST_UROVEN_SECTION = (
     '<p class="fxb-qz-start-text">Проверим грамматику и лексику от уровня A1 до B1+. По итогу покажем ваш уровень и подскажем, какая программа Фоксинбурга подойдёт именно вам.</p>'
     '<button type="button" class="fxb-btn-main fxb-qz-btn" id="fxb-qz-begin">Начать тест</button>'
     '</div>'
-    '<div class="fxb-qz-quiz" id="fxb-qz-quiz" hidden>'
+    '<div class="fxb-qz-quiz ym-hide-content" id="fxb-qz-quiz" hidden>'
     '<div class="fxb-qz-progress" role="progressbar" aria-label="Прогресс теста" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="fxb-qz-progress">'
     '<div class="fxb-qz-progress-bar" id="fxb-qz-bar"></div></div>'
     '<div class="fxb-qz-top"><p class="fxb-qz-counter" id="fxb-qz-counter" aria-live="polite"></p><p class="fxb-qz-pct" id="fxb-qz-pct" aria-hidden="true"></p></div>'
     '<p class="fxb-qz-question" id="fxb-qz-question"></p>'
     '<div class="fxb-qz-options" id="fxb-qz-options"></div>'
     '</div>'
-    '<div class="fxb-qz-result" id="fxb-qz-result" hidden aria-live="polite"></div>'
+    '<div class="fxb-qz-result ym-hide-content" id="fxb-qz-result" hidden aria-live="polite"></div>'
     '<noscript><p>Для прохождения теста нужен включённый JavaScript. Вы также можете определить уровень на бесплатной диагностике с педагогом — оставьте заявку ниже.</p></noscript>'
     '</div></div></section>'
 )
@@ -3596,7 +3596,7 @@ TEST_UROVEN_JS = """
   var qEl = document.getElementById('fxb-qz-question');
   var optsEl = document.getElementById('fxb-qz-options');
   if (!beginBtn || !qs.length) return;
-  var idx = 0, score = 0;
+  var idx = 0, score = 0, responses = [];
   var LETTERS = 'ABCDEFGH';
   function showQuestion(){
     var item = qs[idx];
@@ -3628,6 +3628,7 @@ TEST_UROVEN_JS = """
     if (first) first.focus();
   }
   function pick(btn, i){
+    if (optsEl.classList.contains('is-lock')) return;
     optsEl.classList.add('is-lock');
     btn.classList.add('is-sel');
     window.setTimeout(function(){
@@ -3636,7 +3637,9 @@ TEST_UROVEN_JS = """
     }, 220);
   }
   function answer(i){
-    if (i === qs[idx].answer) score++;
+    var correct = i === qs[idx].answer;
+    responses.push(correct ? 1 : 0);
+    if (correct) score++;
     idx++;
     if (idx < qs.length) showQuestion(); else showResult();
   }
@@ -3662,9 +3665,11 @@ TEST_UROVEN_JS = """
       + '<a role="button" tabindex="0" class="fxb-btn-main fxb-qz-btn" data-fxb-zayavka data-fxb-subject="Тест уровня английского" data-fxb-window="Результат онлайн-теста">Пройти бесплатную диагностику с педагогом</a>'
       + '<br><button type="button" class="fxb-qz-restart" id="fxb-qz-again">Пройти тест ещё раз</button>';
     result.innerHTML = html;
+    var diagnostic = result.querySelector('[data-fxb-zayavka]');
+    if (typeof window.fxbQuizFeedback === 'function') window.fxbQuizFeedback('english', responses, result);
     var again = document.getElementById('fxb-qz-again');
     if (again) again.addEventListener('click', function(){
-      idx = 0; score = 0;
+      idx = 0; score = 0; responses = [];
       result.hidden = true; result.innerHTML = '';
       quiz.hidden = false;
       showQuestion();
@@ -3706,6 +3711,7 @@ PAGES["page_test_uroven.html"] = {
     ],
     "extra_sections": [
         TEST_UROVEN_SECTION + TEST_UROVEN_CSS
+        + '<script src="/wow/foxi-quiz-feedback.js"></script>'
         + '<script>' + TEST_UROVEN_JS_DATA + '</script>'
         + TEST_UROVEN_JS,
         '<section class="fxb-section"><div class="fxb-wrap"><div class="fxb-article-body">'
@@ -3806,14 +3812,14 @@ GOTOV_SECTION = (
     '<p class="fxb-qz-start-text">На каждый вопрос три варианта: «Да» (2 балла), «Частично» (1) и «Пока нет» (0). По итогу покажем общую картину и подскажем, что развивать.</p>'
     '<button type="button" class="fxb-btn-main fxb-qz-btn" id="fxb-qz-begin">Начать тест</button>'
     '</div>'
-    '<div class="fxb-qz-quiz" id="fxb-qz-quiz" hidden>'
+    '<div class="fxb-qz-quiz ym-hide-content" id="fxb-qz-quiz" hidden>'
     '<div class="fxb-qz-progress" role="progressbar" aria-label="Прогресс теста" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" id="fxb-qz-progress">'
     '<div class="fxb-qz-progress-bar" id="fxb-qz-bar"></div></div>'
     '<div class="fxb-qz-top"><p class="fxb-qz-counter" id="fxb-qz-counter" aria-live="polite"></p><p class="fxb-qz-pct" id="fxb-qz-pct" aria-hidden="true"></p></div>'
     '<p class="fxb-qz-question" id="fxb-qz-question"></p>'
     '<div class="fxb-qz-options" id="fxb-qz-options"></div>'
     '</div>'
-    '<div class="fxb-qz-result" id="fxb-qz-result" hidden aria-live="polite"></div>'
+    '<div class="fxb-qz-result ym-hide-content" id="fxb-qz-result" hidden aria-live="polite"></div>'
     '<noscript><p>Для прохождения теста нужен включённый JavaScript. Вы также можете пройти бесплатную диагностику готовности к школе с педагогом — оставьте заявку ниже.</p></noscript>'
     '</div></div></section>'
 )
@@ -3835,7 +3841,7 @@ GOTOV_JS = """
   var qEl = document.getElementById('fxb-qz-question');
   var optsEl = document.getElementById('fxb-qz-options');
   if (!beginBtn || !qs.length) return;
-  var idx = 0, score = 0;
+  var idx = 0, score = 0, responses = [];
   var LETTERS = 'ABCDEFGH';
   function showQuestion(){
     counter.textContent = 'Вопрос ' + (idx + 1) + ' из ' + qs.length;
@@ -3866,6 +3872,7 @@ GOTOV_JS = """
     if (first) first.focus();
   }
   function pick(btn, points){
+    if (optsEl.classList.contains('is-lock')) return;
     optsEl.classList.add('is-lock');
     btn.classList.add('is-sel');
     window.setTimeout(function(){
@@ -3874,6 +3881,7 @@ GOTOV_JS = """
     }, 220);
   }
   function answer(points){
+    responses.push(points);
     score += points;
     idx++;
     if (idx < qs.length) showQuestion(); else showResult();
@@ -3900,9 +3908,11 @@ GOTOV_JS = """
       + '<a role="button" tabindex="0" class="fxb-btn-main fxb-qz-btn" data-fxb-zayavka data-fxb-subject="Диагностика готовности к школе" data-fxb-window="Результат теста готовности">Пройти бесплатную диагностику с педагогом</a>'
       + '<br><button type="button" class="fxb-qz-restart" id="fxb-qz-again">Пройти тест ещё раз</button>';
     result.innerHTML = html;
+    var diagnostic = result.querySelector('[data-fxb-zayavka]');
+    if (typeof window.fxbQuizFeedback === 'function') window.fxbQuizFeedback('readiness', responses, result);
     var again = document.getElementById('fxb-qz-again');
     if (again) again.addEventListener('click', function(){
-      idx = 0; score = 0;
+      idx = 0; score = 0; responses = [];
       result.hidden = true; result.innerHTML = '';
       quiz.hidden = false;
       showQuestion();
@@ -3944,6 +3954,7 @@ PAGES["page_test_gotov_k_shkole.html"] = {
     ],
     "extra_sections": [
         GOTOV_SECTION + TEST_UROVEN_CSS
+        + '<script src="/wow/foxi-quiz-feedback.js"></script>'
         + '<script>' + GOTOV_JS_DATA + '</script>'
         + GOTOV_JS,
         '<section class="fxb-section"><div class="fxb-wrap"><div class="fxb-article-body">'
@@ -4095,14 +4106,14 @@ FORMAT_SECTION = (
     '<p class="fxb-qz-start-text">Мини-группа очно, индивидуально, онлайн или интенсив? Ошибка в выборе формата стоит потерянного года и потухшего интереса. Потратьте 2 минуты — и выбирайте осознанно.</p>'
     '<button type="button" class="fxb-btn-main fxb-qz-btn" id="fxb-qz-begin">Подобрать формат</button>'
     '</div>'
-    '<div class="fxb-qz-quiz" id="fxb-qz-quiz" hidden>'
+    '<div class="fxb-qz-quiz ym-hide-content" id="fxb-qz-quiz" hidden>'
     '<div class="fxb-qz-progress" role="progressbar" aria-label="Прогресс квиза" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" id="fxb-qz-progress">'
     '<div class="fxb-qz-progress-bar" id="fxb-qz-bar"></div></div>'
     '<div class="fxb-qz-top"><p class="fxb-qz-counter" id="fxb-qz-counter" aria-live="polite"></p><p class="fxb-qz-pct" id="fxb-qz-pct" aria-hidden="true"></p></div>'
     '<p class="fxb-qz-question" id="fxb-qz-question"></p>'
     '<div class="fxb-qz-options" id="fxb-qz-options"></div>'
     '</div>'
-    '<div class="fxb-qz-result" id="fxb-qz-result" hidden aria-live="polite"></div>'
+    '<div class="fxb-qz-result ym-hide-content" id="fxb-qz-result" hidden aria-live="polite"></div>'
     '<noscript><p>Для прохождения квиза нужен включённый JavaScript. Подобрать формат можно и на бесплатной консультации — оставьте заявку ниже.</p></noscript>'
     '</div></div></section>'
 )
@@ -4162,6 +4173,7 @@ FORMAT_JS = """
     if (first) first.focus();
   }
   function pick(btn, opt){
+    if (optsEl.classList.contains('is-lock')) return;
     optsEl.classList.add('is-lock');
     btn.classList.add('is-sel');
     window.setTimeout(function(){
@@ -4201,6 +4213,7 @@ FORMAT_JS = """
       + '<a role="button" tabindex="0" class="fxb-btn-main fxb-qz-btn" data-fxb-zayavka data-fxb-subject="Подбор формата занятий" data-fxb-window="Результат теста формата">Проверить выбор на бесплатной диагностике</a>'
       + '<br><button type="button" class="fxb-qz-restart" id="fxb-qz-again">Пройти ещё раз</button>';
     result.innerHTML = html;
+    var diagnostic = result.querySelector('[data-fxb-zayavka]');
     var again = document.getElementById('fxb-qz-again');
     if (again) again.addEventListener('click', function(){
       reset();

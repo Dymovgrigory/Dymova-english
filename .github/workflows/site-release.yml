@@ -47,6 +47,8 @@ jobs:
         run: |
           python -B prototype/tests/test_seo_opportunities.py
           python -B prototype/tests/test_local_seo.py
+      - name: Test three local quiz runtimes
+        run: FOX_PROTOTYPE="$PWD/prototype" node prototype/tests/test_quiz_runtime.cjs
       - name: Build and verify every public URL
         shell: bash
         run: |
