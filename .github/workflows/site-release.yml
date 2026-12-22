@@ -41,12 +41,15 @@ jobs:
           python-version: '3.12'
       - name: Verify deployment gateway
         run: python -B deploy/github/test_site_gateway.py
+      - name: Verify factual sitemap dates
+        run: PYTHONPATH=prototype python -B prototype/tests/test_seo_lastmod.py
       - name: Build and verify every public URL
         shell: bash
         run: |
           set -euo pipefail
           python -B prototype/build_static_site.py --out "$RUNNER_TEMP/site"
           python -B prototype/tests/verify_public_urls.py "$RUNNER_TEMP/site"
+          python -B -c 'import sys,xml.etree.ElementTree as E; from pathlib import Path; r=E.parse(Path(sys.argv[1])/"sitemap.xml").getroot(); ns="{http://www.sitemaps.org/schemas/sitemap/0.9}"; pages=r.findall(ns+"url"); known=sum(p.find(ns+"lastmod") is not None for p in pages); print("Factual sitemap dates retained:",known,"of",len(pages)); assert known>0' "$RUNNER_TEMP/site"
           find "$RUNNER_TEMP/site" -name .DS_Store -type f -delete
           find "$RUNNER_TEMP/site/media" -maxdepth 1 -type f \( -name meshy_cache.json -o -name 'meshy_jobs*.json' \) -delete
           python -B -c 'import sys;from pathlib import Path;sys.path.insert(0,"deploy/github");import site_gateway as g;p=Path(sys.argv[1]);files=g.tree(p,candidate=True);print("Files",len(files),"URL paths",len(g.sitemap(p)));assert all(x in files for x in ("index.html","sitemap.xml","robots.txt",*g.PROTECTED))' "$RUNNER_TEMP/site"

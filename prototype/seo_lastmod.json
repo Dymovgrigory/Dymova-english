@@ -1,0 +1,2338 @@
+{
+  "about": {
+    "fingerprint": "7742b068c5422ec457eb36db613607cd71df83bd0921445e6698f5fbf3ceaf4f",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-a": {
+    "fingerprint": "298715de24c54ad762753475093045b02b2524864f9c23eb77ee5392f8626d5b",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-b": {
+    "fingerprint": "c741f2d54d2577be0fa76d2506cf2c276f40521628efda440b9039430585aded",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-c": {
+    "fingerprint": "224e95ffccc66b05ecb33ff1c00f6d4848178a272fa5a9cea399a74aec6bf2c7",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-d": {
+    "fingerprint": "2a29d4a22343a16e93e668733ffc65f4399a4eb588ef33931a4c24753aeada17",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-e": {
+    "fingerprint": "5893a48eeb15c02f35271c13f6cd9d0a65631dce5afe04b797c8a7766ca58cf2",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-f": {
+    "fingerprint": "9c2dce5a1f408d7e09690495850665f42e13328167c804aab922c1f1e47568d2",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-g": {
+    "fingerprint": "4d515f8873775cb0ae5e4a4f472a0b60d2fb59de8b8acc5dd4d4c72daf558c10",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-h": {
+    "fingerprint": "26fbd8a52ed6cfb32a2d4ec5f80e851ecc0962ca1919ebccb96941f3ee22355d",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-i": {
+    "fingerprint": "5e704e276ef86966cfd62fccf4e091c44bbb9350558520e95f0c2db0d7301f91",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-j": {
+    "fingerprint": "a7e00ae19ab5fb078d6b51c322bf6fa883591b2630a25158fdce9fb9825f7a3e",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-k": {
+    "fingerprint": "0edbb1892d913420ee18cffe779d55aeca05df57baa521f31e9e747cfcd04f0c",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-l": {
+    "fingerprint": "2030a8e65f82de1c6e0eb5bfd0c339b19f0c461631b472655681c2931e8dfb8b",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-m": {
+    "fingerprint": "00a92370df051539c8f8ee3637d113af5d4a1c4541febd292cc8311803840968",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-n": {
+    "fingerprint": "e5e6cbf5a372559b2e4fc88fd578ece2cb905c3d0ec83e22a5a62dafab091c66",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-o": {
+    "fingerprint": "51da332f201b90513f4607abf599ff7771bac7c95d01308a3a57d72a91642732",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-p": {
+    "fingerprint": "1e32456c3c655794b09b4b138953cfe2f0225b8583e83fdafa1461b9545e8dac",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-q": {
+    "fingerprint": "3f5cfeb19d393d9411b1d8aeaad4eabe35aba791f512e5b32924581da7725e60",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-r": {
+    "fingerprint": "02431c1f5f10ed13cc5f6e5e817cbb9153d4f30b27d42c0996de87bc8acc0cd7",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-s": {
+    "fingerprint": "2932a58b77320310222d4c4dde4d182432f67ca322c0b620d1efa4d9e9f6e991",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-t": {
+    "fingerprint": "1434718424aa94e2d09fff6af70d900e133971eb4a651760c5805924f9c1544f",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-u": {
+    "fingerprint": "745a0fa4e4e7d7f1f68c0f89ab81c046aec7bc63d4966afd730f02a977f510ae",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-v": {
+    "fingerprint": "014435abcc36740588edb5554e404bdd28ea5f2c6502ecc5a723590fdd00a221",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-w": {
+    "fingerprint": "c0edb70f346c418ee829694d05c78fe922bfd8da87ba0d210a5712cee57de0da",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-x": {
+    "fingerprint": "ad9eb18c8be18ab95bc16dec02afae2df57a3e3bed6743e18492a0df943336f0",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-y": {
+    "fingerprint": "e8f93d30a1e488c8663dc5a2327aaa9766268fecdad48a165fc78ee8dfee7b63",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-alfavit/bukva-z": {
+    "fingerprint": "8c982e7b3fe23ef19d5c2c1128888b5fa8eb5862d9360c31ab047e5c6b333f62",
+    "lastmod": "2026-11-02"
+  },
+  "anglijskij-dlya-vzroslyh": {
+    "fingerprint": "6ba2f938c790bf49a5e67c768b5e904b400533b14e7b1c5011fea59e41abf6c7",
+    "lastmod": "2026-11-02"
+  },
+  "blog": {
+    "fingerprint": "935773453566190f040b5bdf805e8f8692369c926b3517c9b3a5e7f13327d4f2",
+    "lastmod": "2026-11-02"
+  },
+  "blog-10-minut-v-den": {
+    "fingerprint": "32707f68069439f7e3ab96a963c0dfc5ff636cd972e4d6df13599c67a2bce401",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-alfavit-dlya-detej": {
+    "fingerprint": "ecd148d2f8eedd1095ce55c7e72238c445cedda4a5b02c467c56bb3ce693a991",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-cherez-igru": {
+    "fingerprint": "7325645b759f56050b9ad8dd4129398d46e1d6e03e5d33c316fdd9e1a8b8502a",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-dlya-detej-3-4-goda": {
+    "fingerprint": "8388894bed4a8bd6bb6c474f401a8c56c7be83d772adc1ac80d57d43fc47bd9e",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-dlya-pensionerov": {
+    "fingerprint": "7a6d857a1f0c79f4502fe23f01964a18835359eb714f0241e7d1996de6176104",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-dlya-postupleniya-v-gimnaziyu": {
+    "fingerprint": "c42171918f735ec69fad688679de5bef779d237f277f418d170e5b07e3474dff",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-dlya-puteshestvij": {
+    "fingerprint": "13a5f84a7104fb1885ade13b97de5cad36883fbaef0d27de689184ed3bc6c66c",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-dlya-raboty-i-pereezda": {
+    "fingerprint": "aa715ee962c0b05d641bba2367473e6e788ec05ad26e1a4c2f71644b85d0f86a",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-dlya-studentov": {
+    "fingerprint": "1bb1fd645f54eb4654e9a53deb1ab3143589325b8cd3ab8a0d768f34a13a75ea",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-letom-progress": {
+    "fingerprint": "8f19417725a4c98046f6c533f0a59aa849d76e910f6fcde81f12c6bbf25de0cc",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-na-kanikulah": {
+    "fingerprint": "fba689f7bf94a0fcd386ab75e88ee35bbed3c2d7593a68067ac814d572576701",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-pered-1-sentyabrya": {
+    "fingerprint": "cb6819658025b098946d51fcfd7c90855bb00877dbe434f78bde3e85d56b2814",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-po-vozrastam": {
+    "fingerprint": "4f8ac135c3ae076c65f6cea1a5e42360a5d829430f4542d508ac677b0f0ab24d",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-s-nositelem-kogda-nuzhen": {
+    "fingerprint": "dcdb1f49409d04eb6bcc62c006474ea0f6cf03444e1a945db27f4bc9f759a351",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-s-yanvarya-dlya-vzroslyh": {
+    "fingerprint": "affd8aebbb236cfb13187699f715726194a7d4623fe0154fae84fb2207ff712f",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-v-5-klasse-chto-zhdat": {
+    "fingerprint": "dbdd668bf4935a4a7ef06da3f915349d8c97f221243287949970cbdff50a3128",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-v-detskom-sadu": {
+    "fingerprint": "c55d03d5d3915844b67634d5f5f3c4edd3bf7550c24d4a74aef302b781f3b04c",
+    "lastmod": "2026-11-02"
+  },
+  "blog-anglijskij-vzroslomu-s-nulya": {
+    "fingerprint": "9b3d8b685183882b15ca5e4d8800c570c42abe940d711dcbfa158c04d87ccd91",
+    "lastmod": "2026-11-02"
+  },
+  "blog-audirovanie-ege": {
+    "fingerprint": "380fb0e189fc830a6cf372e761fdbbe93f58eb641f7493d2841301a48a9187f8",
+    "lastmod": "2026-11-02"
+  },
+  "blog-audirovanie-kak-nauchitsya-ponimat": {
+    "fingerprint": "05c9b91c53fe913770515b5a8c2cbfab61419934d5b850bacc3b261db6a3630c",
+    "lastmod": "2026-11-02"
+  },
+  "blog-bally-ege-anglijskij": {
+    "fingerprint": "2bc43dc04ea47dca073c650e3f61d738541875271582ed7cc48852721797943c",
+    "lastmod": "2026-11-02"
+  },
+  "blog-bally-oge-anglijskij": {
+    "fingerprint": "cff03a97fc3c4f596224ff3ff06954e714e73a5fccd4a6fa898bb419b3d11366",
+    "lastmod": "2026-11-02"
+  },
+  "blog-bilingvizm": {
+    "fingerprint": "3149491ae76b6143040401bed719a15f6f47b79b9f06dd37c9698fe7e1204dcf",
+    "lastmod": "2026-11-02"
+  },
+  "blog-chtenie-na-anglijskom-s-chego-nachat": {
+    "fingerprint": "c25d6c59caf1d716076572a72ba5d7d366eedceaeb3bd1cbf0d56fa4364302e4",
+    "lastmod": "2026-11-02"
+  },
+  "blog-chto-dolzhen-umet-rebenok-pered-1-klassom": {
+    "fingerprint": "f44de9b736b30b2a83d9b667ae95ddac36db7f3a95e7ea4b5871438ff02dc97a",
+    "lastmod": "2026-11-02"
+  },
+  "blog-chto-dolzhen-znat-pervoklassnik": {
+    "fingerprint": "4738c7f2ddaf09a54bf0e65930fbdc2b6772a19eb8670d5d491ed97dcae92d5a",
+    "lastmod": "2026-11-02"
+  },
+  "blog-chto-takoe-vpr": {
+    "fingerprint": "970e160c11271fcb0d5ad5b00074d2c3a25c7db199c05911e221ba1c5c3971ac",
+    "lastmod": "2026-11-02"
+  },
+  "blog-dni-nedeli-na-anglijskom": {
+    "fingerprint": "8d56aef67b178b44b868fc426e894250bafba11986f5e557d2a9be4229086e82",
+    "lastmod": "2026-11-02"
+  },
+  "blog-domashka-po-anglijskomu-roditel-bez-yazyka": {
+    "fingerprint": "8407b622987352cbe7112175b6495bc2d7b5bc8dd794805926c8f742d6f4101e",
+    "lastmod": "2026-11-02"
+  },
+  "blog-dvojka-po-anglijskomu": {
+    "fingerprint": "641890b2adc5feb67395d2f50f5fd53bd0c4b5262b1b63547b391966ffd9dcc1",
+    "lastmod": "2026-11-02"
+  },
+  "blog-effektivnost-onlajn": {
+    "fingerprint": "657a9f706d52458577ddb0d60ad9419e06627e00483896b90910fda07797d41e",
+    "lastmod": "2026-11-02"
+  },
+  "blog-ege-anglijskij-komu-nuzhen": {
+    "fingerprint": "21ad8a991406e4582f9f3b18defef78f1f4cfc7d6684f283bc2d8ecf12fc419b",
+    "lastmod": "2026-11-02"
+  },
+  "blog-ege-na-80-ballov": {
+    "fingerprint": "9739dc29ae2ed279620077f6c624e1c6ce3d50fddd19637067f16d002cdfa250",
+    "lastmod": "2026-11-02"
+  },
+  "blog-ege-po-anglijskomu-za-polgoda": {
+    "fingerprint": "521b0d0301412f9a9b4976510ba8340d87667d5838e4f3bd800261430f81f8cc",
+    "lastmod": "2026-11-02"
+  },
+  "blog-ege-za-god": {
+    "fingerprint": "ac97d2a184860169cfde904ed787bd4cf1b9b42fec64b1ca957b4f254c8da6b5",
+    "lastmod": "2026-11-02"
+  },
+  "blog-ekskursii-yu-klinika-pozharnaya-stanciya": {
+    "fingerprint": "dcdf73f38c6f52b2f08dc30277cd288b2f522c3289952154ca62c00ece6726aa",
+    "lastmod": "2026-11-02"
+  },
+  "blog-esse-ege-anglijskij": {
+    "fingerprint": "e54d9c27624af919e92caf9d001f3b4e5bab736873473b0e451ec5a54fadb133",
+    "lastmod": "2026-11-02"
+  },
+  "blog-frazy-na-anglijskom-dlya-detej": {
+    "fingerprint": "ee40c9d9f067f00e1ebe0ae42558fd5a006fe4388d83c424c130206b7f697f69",
+    "lastmod": "2026-11-02"
+  },
+  "blog-future-simple-detyam": {
+    "fingerprint": "deb5c0b0e759852ce9f4f361d2059bc8e0daa80594cea37e07f42f55c1833031",
+    "lastmod": "2026-11-02"
+  },
+  "blog-god-podgotovki-k-ege-plan": {
+    "fingerprint": "776ba9d0a5e41e3dac98060f75c4f6b5f43c98e1b66804a9a284b89fe378e2e6",
+    "lastmod": "2026-11-02"
+  },
+  "blog-gotov-li-rebenok-k-shkole": {
+    "fingerprint": "4995fb92441b4d7579048b0690a216c26355e8b47d01eb1d13cf22af74c8ec36",
+    "lastmod": "2026-11-02"
+  },
+  "blog-grammatika-prosto": {
+    "fingerprint": "18a328f8d2746431f3a0cbbc26fe6951e890218e6b7e70206da598fb6591116d",
+    "lastmod": "2026-11-02"
+  },
+  "blog-gruppa-ili-individualno": {
+    "fingerprint": "71eefaf80867bfa38e953add76ab1308c75c55e8e350a9591f6dff7e54634314",
+    "lastmod": "2026-11-02"
+  },
+  "blog-halloween-rozhdestvo-foxinburg": {
+    "fingerprint": "35154402f16dd017567a579fbc136e73705e53fadfe047f7769cc012b8418199",
+    "lastmod": "2026-11-02"
+  },
+  "blog-halloween-v-foxinburge-kak-eto-bylo": {
+    "fingerprint": "374da46a71b09722ff09feed22515a6a587d6242ac13496b67e2f794d91bcd20",
+    "lastmod": "2026-11-02"
+  },
+  "blog-hsk-ekzamen": {
+    "fingerprint": "0e3d6f630b60f91d4fe7a027f25bf14bbb795d12de489a31813dea998083eaa4",
+    "lastmod": "2026-11-02"
+  },
+  "blog-ispanskij-dlya-detej-s-chego-nachat": {
+    "fingerprint": "3cfe17ed7805feadf00e2b4d9a1b2ed4a5040ec9ca0976264cca673b384e1a46",
+    "lastmod": "2026-11-02"
+  },
+  "blog-ispanskij-dlya-puteshestvij": {
+    "fingerprint": "35b1e509e54165563b92768cac45d321f667e0bad95a9daf7b63b878a01600d0",
+    "lastmod": "2026-11-02"
+  },
+  "blog-ispanskij-ili-nemeckij-vtorym-yazykom": {
+    "fingerprint": "ad83d423d9ef01306807bb3a02ea4d7d88bfbc8f8157449d13f37f57da2fbea0",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-nauchit-rebenka-chitat-po-anglijski": {
+    "fingerprint": "f83c0484903b6244d22f060b5192b599dd2d0963726339ba48969763d55b3697",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-nauchit-rebenka-chitat-po-slogam": {
+    "fingerprint": "62786885be7382ec1de9e56b41aa69a2907b1494b651f08a9f1ae838b0a6e9af",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-ne-poteryat-anglijskij-v-techenie-goda": {
+    "fingerprint": "b59463a8608436845d6854dc9a64c338a3f489bcbbd6d5749b221cae09526e4a",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-podgotovit-k-vpr": {
+    "fingerprint": "f76f5ad3b18d348924981d44a8fcc6d101d0267f1e4dc75cf6877e3ecddfd195",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-priuchit-rebenka": {
+    "fingerprint": "0b9c478ec5f9dfc1a967063951297e3d8f68c634a3dcea552edcfee3e15125f9",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-prohodit-urok-onlajn": {
+    "fingerprint": "8cb5ac61004dd6e62f022f03098b3cb99f3c461c96404fea89f13aed8152606a",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-proverit-uroven": {
+    "fingerprint": "5ddc4c429ce73f91c5a5a14a9a8be7c0bac8460e5a197250440137674ac3f450",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-uchit-slova": {
+    "fingerprint": "36869ad9987fbb2ed73e3a4e4d74e0a09aa7786466d90945223ae21f76f668de",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-vybrat-kruzhok-rebenku": {
+    "fingerprint": "94d9e423f4c4ff999ff829cd2a003b5dc9fd2cf3951fc31dbee26a24b249074c",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-vybrat-kursy": {
+    "fingerprint": "0c0384e836ec4f95638f243fdd08e0cdf58bd6006308d5e419008d95169cb5d0",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-vybrat-onlajn-shkolu-anglijskogo": {
+    "fingerprint": "3c6e46cff30b4c8d82a6a2b1f115bcc76e98f6b6c1a1ecb99b0b49d99a02fe64",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-vybrat-posobie-po-anglijskomu": {
+    "fingerprint": "fe13e7f472f12805c8ae28892f51461c35c7b8b97c164b3b00118c3e56d42cc8",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-vybrat-repetitora": {
+    "fingerprint": "178349961572beb53a6d5b51b1dc870926a96ac5ebc10eafe44f11bc91b629ef",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-vybrat-shkolu-anglijskogo-v-dolgoprudnom": {
+    "fingerprint": "c88561fad7f46f9ecfa3ed03723c377998d0b8355bc8d868acee667a94388ba6",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-vyuchit-anglijskie-slova-bystro": {
+    "fingerprint": "2b7440fa81e82d6bc058de2077560aad5698e69aa1c05d9201ce8855296bcace",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-zagovorit-po-anglijski": {
+    "fingerprint": "1acbea902b250be7e6935a8f681703bd729dde69016f61c1b947fcde0a6d824d",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kak-zainteresovat-podrostka": {
+    "fingerprint": "7eae650b4984c7e9239602c446da8f98d636458b2a81cf3127c3978140c3c7db",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kanikuly-v-dolgoprudnom-noyabr-2026": {
+    "fingerprint": "ad6c2ea00927f9aee019b3d0c66e384a005da0c81d085c0a1354f6a8427177f1",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kartochki-anglijskij": {
+    "fingerprint": "e6451c6b2602394647dfe76c95200a7820186450cb1bd96e3b39ec5b673598dc",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kitajskij-dlya-detej": {
+    "fingerprint": "fe47bfe23cb8a974eb728c9d776f8d16674d4ee68d7132f5d071b0235b89303d",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kitajskij-dlya-vzroslyh": {
+    "fingerprint": "79a3c0fc2b112d017e3c1d4f3c274ca14e23333b0c043070a460e178f695c3f7",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kitajskij-ili-anglijskij": {
+    "fingerprint": "95f492c92c6f7c3b71f66e5383702028b0ef501d6b5c4cf073f879b107043663",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kitajskij-s-nulya-tony-i-ieroglify": {
+    "fingerprint": "b6db374e8162edfd32153ea45c1c991dd04f990225d0475fd44722b85dd4efe4",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kogda-nachinat-gotovitsya-k-oge": {
+    "fingerprint": "6dcdc86a65673965e77aeabcddf5b94eba9e5be165a7c879d0512eaec8cfab11",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kogda-vpr-2026": {
+    "fingerprint": "9f34a7690b81ffa42190dd0362fc12f2fb741cce5ef68e7f16d9904613b4fcdf",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kriterii-oge-anglijskij": {
+    "fingerprint": "72310d5d1390e33b52680f92dc1d703a8a515a969f4c9a72ed4c2576f29f9ac8",
+    "lastmod": "2026-11-02"
+  },
+  "blog-kruzhok-anglijskogo-dlya-doshkolnika": {
+    "fingerprint": "e542dc7705b43497d589594737d0017b4dfbc5644480e2140adeb8b2327d1f26",
+    "lastmod": "2026-11-02"
+  },
+  "blog-leksika-ege": {
+    "fingerprint": "1628cbffca84c2cb1aa4b2250e9d267486cf61f1f8fa34a6cdeddee74b04c3b8",
+    "lastmod": "2026-11-02"
+  },
+  "blog-letnij-intensiv-itogi-i-plany": {
+    "fingerprint": "37ed15dad371994bf63278da6f7e0a6512c5ffda58a1fc0bb531a58e7a1470e5",
+    "lastmod": "2026-11-02"
+  },
+  "blog-mesyacy-na-anglijskom": {
+    "fingerprint": "b771ee35f33d1d0f796a3edb948eb29377004f3854ce3eecb92e163c2a1ab77f",
+    "lastmod": "2026-11-02"
+  },
+  "blog-mne-10-let-na-anglijskom": {
+    "fingerprint": "94010520e9dd81433a606cf26bfb1cf93ff495c8338baed853467e0fdf3bcf81",
+    "lastmod": "2026-11-02"
+  },
+  "blog-motivaciya-rebenka": {
+    "fingerprint": "46e067c22bae69d1435edd444ed703a953c0f43e780569b3e6713e3e91944d17",
+    "lastmod": "2026-11-02"
+  },
+  "blog-multfilmy-na-anglijskom-po-vozrastam": {
+    "fingerprint": "0ecce5757dfb0008f0f438e1bd03a217920cb8b34f359a3df02bafe00d3d2b18",
+    "lastmod": "2026-11-02"
+  },
+  "blog-my-level-get-involved-onlajn": {
+    "fingerprint": "9e6cdbd11395e5b195e8f2b88e717c8921351aa396d588e74638ea6f9897d48b",
+    "lastmod": "2026-11-02"
+  },
+  "blog-my-level-uchebniki": {
+    "fingerprint": "499c5e24ed5c700c9ba3a2edc2534968048c5df37f8fabe4b8cba8a957d0930b",
+    "lastmod": "2026-11-02"
+  },
+  "blog-nauchit-rebenka-chitat": {
+    "fingerprint": "ef48aca8017df10d6bf6ca6186e775282f4023dc5e08f9c68bf4fa77d8c2c4a4",
+    "lastmod": "2026-11-02"
+  },
+  "blog-nemeckij-dlya-shkolnikov": {
+    "fingerprint": "cbeddec4a0a623fe5881e00217637620a237926c5c4b8acd4c60f67665b81804",
+    "lastmod": "2026-11-02"
+  },
+  "blog-nemeckij-ili-francuzskij": {
+    "fingerprint": "8bd72fd3d461566512480b23c4a75e96349269447be536470438f2facbab82e0",
+    "lastmod": "2026-11-02"
+  },
+  "blog-nemeckij-s-nulya": {
+    "fingerprint": "f23e53fc402940940356cb04dfece16b799f0356dcaed290a1ae9f405d82c26f",
+    "lastmod": "2026-11-02"
+  },
+  "blog-nositel-ili-ne-nositel": {
+    "fingerprint": "4bac37727e9f59e1343af4e90adba7c2c6ac6a46722cae4fa9bfae7c513b4157",
+    "lastmod": "2026-11-02"
+  },
+  "blog-novyj-god-2026-v-foxinburge": {
+    "fingerprint": "395a6f7100add1933b28272a100345b7a8087ff8a56812a93f813ea1622f7513",
+    "lastmod": "2026-11-02"
+  },
+  "blog-nuzhen-li-ege-anglijskij": {
+    "fingerprint": "0936a5b260f619f66a6eb7c3969097f7e96f00be16516f73c7c512a3f7dc91a6",
+    "lastmod": "2026-11-02"
+  },
+  "blog-nyanya-s-anglijskim": {
+    "fingerprint": "1d34c57d03a31ca3160da6b9d09c955a27a3b368b928ca3b6c5bef0e3c1d3626",
+    "lastmod": "2026-11-02"
+  },
+  "blog-oge-po-anglijskomu-za-polgoda": {
+    "fingerprint": "2053d4e70793e9116093ee7f7c843054d94f28b2473a96ce86506cb304a97539",
+    "lastmod": "2026-11-02"
+  },
+  "blog-oge-s-nulya": {
+    "fingerprint": "2b31e9dfa8ee542873a460d7d6ee1e2386887654c8c4c79eeee1ff57a2321c6a",
+    "lastmod": "2026-11-02"
+  },
+  "blog-oge-za-god": {
+    "fingerprint": "a68ec3843d3bf888282a8611a465e9ec9441dc418206b9c5f84b6c0e3101b6a2",
+    "lastmod": "2026-11-02"
+  },
+  "blog-onlajn-anglijskij-chasovye-poyasa": {
+    "fingerprint": "954feb7c7f3e3eb91e10348fdd37815ba29c74cab5f417243a6ef5d722827d82",
+    "lastmod": "2026-11-02"
+  },
+  "blog-onlajn-anglijskij-dlya-detej-s-5-let": {
+    "fingerprint": "0a47919f468bbafdbcfad2ba61ee5448bc92192d7fa99225ebc12d3fd6167761",
+    "lastmod": "2026-11-02"
+  },
+  "blog-onlajn-anglijskij-dlya-vzroslyh": {
+    "fingerprint": "cff1329b932585323b296961a705ae19b23932e5f3a43c82dee135d6e458d35c",
+    "lastmod": "2026-11-02"
+  },
+  "blog-onlajn-bezopasnost-rebenka": {
+    "fingerprint": "579d6c35ca8b09ad2d47a22709e62650aad18f773a9c4674927edeaf976380ea",
+    "lastmod": "2026-11-02"
+  },
+  "blog-onlajn-diagnostika-anglijskogo": {
+    "fingerprint": "8ce05f71b6ae44789deaa57239b2d4e3aff815bb4e37ba3be89552761cfb4f4e",
+    "lastmod": "2026-11-02"
+  },
+  "blog-onlajn-ekrannoe-vremya": {
+    "fingerprint": "dfbe5cfbd41df028f8d0b3362e16ff64ce3822a258b48ec1f7fc84b99c9cf6e9",
+    "lastmod": "2026-11-02"
+  },
+  "blog-onlajn-ili-oflajn-anglijskij": {
+    "fingerprint": "77b526d2a8f4b7635462d0a5e2a09c51469074906e451ef726604b955d8f7f90",
+    "lastmod": "2026-11-02"
+  },
+  "blog-onlajn-kitajskij-dlya-shkolnikov": {
+    "fingerprint": "9936c7c5d4c31629d24eecd2b021b02a8d2512cd5b31c58d210cd54d2c45d154",
+    "lastmod": "2026-11-02"
+  },
+  "blog-onlajn-letnij-intensiv-dlya-shkolnikov": {
+    "fingerprint": "3b2df3cde109601271e1e6d6f26dad0181db9664999729c05f625c4f698f67f4",
+    "lastmod": "2026-11-02"
+  },
+  "blog-onlajn-nemeckij-dlya-detej": {
+    "fingerprint": "76f538b3d1e630c05ba40b22331774a7e329e04c305b4f2602f78ccb25a5c384",
+    "lastmod": "2026-11-02"
+  },
+  "blog-onlajn-podgotovka-k-oge-anglijskij": {
+    "fingerprint": "05073a576c1e91c456dc9936fdcf291b357b50e3c665be106f7b02a87e052e4a",
+    "lastmod": "2026-11-02"
+  },
+  "blog-onlajn-repetitor-ili-onlajn-shkola": {
+    "fingerprint": "8015d76325ab37756c4fbfa97137a7787a402dee2ca8a20ec287acc3b253ee4f",
+    "lastmod": "2026-11-02"
+  },
+  "blog-onlajn-russkij-kak-inostrannyj": {
+    "fingerprint": "de666a9fb7e957a0d5f10bc4d75a01b83668dbfc1ac7761ba2d7fa1ef4b038c9",
+    "lastmod": "2026-11-02"
+  },
+  "blog-oshibki-oge": {
+    "fingerprint": "976c03cf60ec322d57e31ce4675fc3d8f920a8b8a2957b650f2bf54052e69980",
+    "lastmod": "2026-11-02"
+  },
+  "blog-oshibki-v-anglijskom-top-15": {
+    "fingerprint": "6c8f9f08b2d4d3b730f7c16b89dcb905e7e7cf7ea9303e5d9c15deb8016f7f7d",
+    "lastmod": "2026-11-02"
+  },
+  "blog-otzyvy-ob-onlajn-shkolah-anglijskogo": {
+    "fingerprint": "731ba4acb9beb9caeffc224b38c2a2256c947172d92da137b04ceb83225edd05",
+    "lastmod": "2026-11-02"
+  },
+  "blog-past-simple-detyam": {
+    "fingerprint": "057836278cefcc1c783db44727b181b88b87ae74e0b83ab298483fee57fba81a",
+    "lastmod": "2026-11-02"
+  },
+  "blog-pesni-na-anglijskom-dlya-detej": {
+    "fingerprint": "d361ca6f8d52958edf14956276fcd6748ed2aad065c195314a0fe482f49384be",
+    "lastmod": "2026-11-02"
+  },
+  "blog-pismo-dedu-morozu-na-anglijskom": {
+    "fingerprint": "eafcb8cb858d4267b138cb40f7b70f79633c14932c7a41613d8b34e55cf35701",
+    "lastmod": "2026-11-02"
+  },
+  "blog-podgotovka-k-shkole-matematika-i-gramota": {
+    "fingerprint": "e73b0e76a3cc19d34c226be321db2831789a202ebf50d795c74f9963974cb6ab",
+    "lastmod": "2026-11-02"
+  },
+  "blog-podgotovka-k-shkole-v-dolgoprudnom-obzor": {
+    "fingerprint": "8ad5369cc54685b6886860fb7725e4cb9f3227c95b9aeed5f295797b6fcfd0b6",
+    "lastmod": "2026-11-02"
+  },
+  "blog-podgotovka-ruki-k-pismu": {
+    "fingerprint": "2f468efc95887b0f48c7f06039e65ddc502a47f6eef3e90bab1a5dd48c6c0fcc",
+    "lastmod": "2026-11-02"
+  },
+  "blog-podrostok-ne-hochet-anglijskij": {
+    "fingerprint": "f9eeffba181b7a3d9a4038e29cf48a651835b8c59bcf51c9bc833e52f2c020b6",
+    "lastmod": "2026-11-02"
+  },
+  "blog-ponimayu-no-ne-govoryu": {
+    "fingerprint": "38f5f30f2d58c324b684fed62b3e14ff7245597b6e34f006eefe38afa5f20032",
+    "lastmod": "2026-11-02"
+  },
+  "blog-pozdno-li-uchit-anglijskij": {
+    "fingerprint": "1abab4bb46c5d25b63c650c9bfc7eb3644cc3eea886e4e0d0517a7be9189404d",
+    "lastmod": "2026-11-02"
+  },
+  "blog-pozdravleniya-s-novym-godom-na-anglijskom": {
+    "fingerprint": "edfb130b5073330912d559ad9f482829096d7f478d7ccdc3fa346244e489b651",
+    "lastmod": "2026-11-02"
+  },
+  "blog-present-continuous-detyam": {
+    "fingerprint": "497f042cc31964e1a552b81309b880d020af81ca4815faa556d2fc8bec3eb7ea",
+    "lastmod": "2026-11-02"
+  },
+  "blog-present-perfect-prostymi-slovami": {
+    "fingerprint": "4045b9144040706dc6cc3d234c452271cd685c8bbe67cc11ae2221e649bb68ad",
+    "lastmod": "2026-11-02"
+  },
+  "blog-present-simple-detyam": {
+    "fingerprint": "be3a3a9951dfdaebac23058dbc35fbbb5687a669736386e7893a68258d6199a7",
+    "lastmod": "2026-11-02"
+  },
+  "blog-present-simple-dlya-roditelej": {
+    "fingerprint": "cd39391fb7a51d5fc7127ad63881f686121bfe170ac5e4b63b64238958fd643d",
+    "lastmod": "2026-11-02"
+  },
+  "blog-probely-po-anglijskomu": {
+    "fingerprint": "84a43a8e40253b19ee2736819fd584660c41697003029ac662df81d7bb67def8",
+    "lastmod": "2026-11-02"
+  },
+  "blog-probely-po-anglijskomu-10-klass": {
+    "fingerprint": "8be16846ff33ab7be40551f95cd57f4758e912caea3b4781645413f590701c07",
+    "lastmod": "2026-11-02"
+  },
+  "blog-probely-po-anglijskomu-11-klass": {
+    "fingerprint": "a52bd9e5b0fcdffb5a54ca82f650b67d71838bd60b004c03643a047610b538a4",
+    "lastmod": "2026-11-02"
+  },
+  "blog-probely-po-anglijskomu-2-klass": {
+    "fingerprint": "cd02a1384a4d6e347d5aa8ae03ab1d3c86e53b8ac40d77611860de7d7297adcf",
+    "lastmod": "2026-11-02"
+  },
+  "blog-probely-po-anglijskomu-3-klass": {
+    "fingerprint": "4244e8c773c50454c90d7b98e0dc0e615b94dde3f229ec438fb28721e0e20f62",
+    "lastmod": "2026-11-02"
+  },
+  "blog-probely-po-anglijskomu-4-klass": {
+    "fingerprint": "5667347eddc0817b9c6932c72074f5a14a250eb48d716fb512e78f49874c2f56",
+    "lastmod": "2026-11-02"
+  },
+  "blog-probely-po-anglijskomu-5-klass": {
+    "fingerprint": "e621376cbc0f960af9fcfe87ef58740e5b1f0de284ecc145f5ab62e038db87a4",
+    "lastmod": "2026-11-02"
+  },
+  "blog-probely-po-anglijskomu-6-klass": {
+    "fingerprint": "2723ee82f8e21adc8e79395383f620be851c7d9598ede99be1514a2a62bb2601",
+    "lastmod": "2026-11-02"
+  },
+  "blog-probely-po-anglijskomu-7-klass": {
+    "fingerprint": "97437a41a61e01aed23ffe836062484ff57da0cd58d65d0f9f22d3187101e2dd",
+    "lastmod": "2026-11-02"
+  },
+  "blog-probely-po-anglijskomu-8-klass": {
+    "fingerprint": "c3f6f38ce4e16954b430863d6a251ab187885a08548f9fe61dc0f06c03d32fe9",
+    "lastmod": "2026-11-02"
+  },
+  "blog-probely-po-anglijskomu-9-klass": {
+    "fingerprint": "6e49877563c3c2d2263267f5dbdd78f855e1f244017bb08cda6e4eec0dbd8ae9",
+    "lastmod": "2026-11-02"
+  },
+  "blog-probely-po-russkomu-3-klass": {
+    "fingerprint": "072ee220f9f96fc184c253e8e0f38fb2c7091af24c87f280a5c8afefef82315f",
+    "lastmod": "2026-11-02"
+  },
+  "blog-probely-po-russkomu-4-klass": {
+    "fingerprint": "d596dc5d12408544582d004252160cf9f1cd652438f86be7d423af511f1a352b",
+    "lastmod": "2026-11-02"
+  },
+  "blog-psihologicheskaya-gotovnost-k-shkole": {
+    "fingerprint": "ebb722dc043a0d0ab2d371364ae1892de882c63e2182d343e47d191029d26928",
+    "lastmod": "2026-11-02"
+  },
+  "blog-razgovornyj-barjer-u-podrostka": {
+    "fingerprint": "c3b328d53e7c8eea7354d4b6bc6da690cd5d2431c121184f2c6f21490c17d198",
+    "lastmod": "2026-11-02"
+  },
+  "blog-razgovornyj-klub-anglijskij": {
+    "fingerprint": "7e81f54851c4ae6fbbe2362355344c5b775b74651bbb7aafb40e2971f9689188",
+    "lastmod": "2026-11-02"
+  },
+  "blog-razmer-gruppy": {
+    "fingerprint": "1e2e535fb88b34b59c3ed6cf9a061bd739741fed33db8eeada481c31cb6cfda7",
+    "lastmod": "2026-11-02"
+  },
+  "blog-razvitie-rechi-pered-shkoloj": {
+    "fingerprint": "491dd5a09911237b344e399622a2f043882508770c559e874c5398ed153ced78",
+    "lastmod": "2026-11-02"
+  },
+  "blog-rebenok-ne-ponimaet-anglijskij-v-shkole": {
+    "fingerprint": "5315c31055a6cabb3034f6e1f2767b51921902b0f9383149516a14baf1402e70",
+    "lastmod": "2026-11-02"
+  },
+  "blog-rebenok-stesnyaetsya": {
+    "fingerprint": "980a9699a214bbb5fb9e96ff6ad23eb06e135df3dcf773aebc6a59ca8faf8a13",
+    "lastmod": "2026-11-02"
+  },
+  "blog-repetitor-ili-gruppa": {
+    "fingerprint": "ca3eda305a6be8d8e919cdc93c87c1a31829ef43abb21e58e81d6b85cc457ba7",
+    "lastmod": "2026-11-02"
+  },
+  "blog-repetitor-ili-kursy": {
+    "fingerprint": "364a96f58c93975df6cacb49bdc3e6e9ae67a1bfa4956321c840f10ba8bab94e",
+    "lastmod": "2026-11-02"
+  },
+  "blog-repetitor-nachalnoj-shkoly-kogda-nuzhen": {
+    "fingerprint": "0c5e410dd47016f6216650a716c6f0e0ec7e293d0f395c4b624a78243452330b",
+    "lastmod": "2026-11-02"
+  },
+  "blog-rki-s-chego-nachat": {
+    "fingerprint": "477bd2baccd1b3d2bf7f97e6f4ca965c63c35cf869638e09ab61387effbb8dfa",
+    "lastmod": "2026-11-02"
+  },
+  "blog-rozhdestvo-na-anglijskom": {
+    "fingerprint": "56993327fd0f59a3e4d80d4996f3b54e8ad856b40e0a69530cf5ff61834ff321",
+    "lastmod": "2026-11-02"
+  },
+  "blog-samouchitel-detyam": {
+    "fingerprint": "1f5042b522445492ef4c637063df7646996f114cdd3b51b26dfb55f15651f73a",
+    "lastmod": "2026-11-02"
+  },
+  "blog-schet-do-20-kak-gotovit-doma": {
+    "fingerprint": "f891b5967e49da1f8a039dd9af4541f2d04970852f82054ab962c95435325649",
+    "lastmod": "2026-11-02"
+  },
+  "blog-schot-na-anglijskom": {
+    "fingerprint": "94cb2669c25a1e2608a5a2fa057720faaeec4828e1c1daa40b531ad0fd9448e3",
+    "lastmod": "2026-11-02"
+  },
+  "blog-shkola-ili-repetitor-otlichiya": {
+    "fingerprint": "7b7392a944adc43e78e1449c35a4888fd9e4be2296761a738a525625efc54281",
+    "lastmod": "2026-11-02"
+  },
+  "blog-skolko-slov-shkolniku": {
+    "fingerprint": "1a231e492616f6ae504dd21f5a84dd38ef26ada60d7a6e4a30e8807fdbed857a",
+    "lastmod": "2026-11-02"
+  },
+  "blog-skolko-stoit-anglijskij-dlya-rebenka": {
+    "fingerprint": "9349f762ab497333d24a2ccaf5b53fdf11f16d065eeb93e8d4eb59ad5241b358",
+    "lastmod": "2026-11-02"
+  },
+  "blog-skolko-stoyat-onlajn-zanyatiya-anglijskim": {
+    "fingerprint": "d7176a1406a28ea0875b73935c21297d788614cd7a30b40be1102357b632fd74",
+    "lastmod": "2026-11-02"
+  },
+  "blog-skolko-vremeni-uchit-anglijskij": {
+    "fingerprint": "3f505bd1f217adca3cd49330c9e7c22dca8ee7e554b9803a045aa8c7ef0cde6f",
+    "lastmod": "2026-11-02"
+  },
+  "blog-slova-po-temam": {
+    "fingerprint": "ea2574b932158d3bfff60f43205a32ddb33a39328e7fda68c59a760b593f29bc",
+    "lastmod": "2026-11-02"
+  },
+  "blog-slova-semya-5-7-klass": {
+    "fingerprint": "c670fd65f975e03acf8ce3c0852b3e8b8060eeafbaae729dc1edf19914b2414d",
+    "lastmod": "2026-11-02"
+  },
+  "blog-slozhno-li-kitajskij": {
+    "fingerprint": "54f772c927a646bb53413afa14eda0354f0accab2bf99056cc9660f83388831a",
+    "lastmod": "2026-11-02"
+  },
+  "blog-slozhno-li-sdat-oge": {
+    "fingerprint": "2348e0b450cdfaa40d6250923d75ac38c6e2b86e0344c3019c4a8d23e70d5129",
+    "lastmod": "2026-11-02"
+  },
+  "blog-so-skolki-let-anglijskij": {
+    "fingerprint": "32cb8bcecdc246be89626de3aadedeb56b6ca5471ee9c9afb1698ec77e653f2d",
+    "lastmod": "2026-11-02"
+  },
+  "blog-so-skolki-let-nemeckij-ili-kitajskij-vtoroj": {
+    "fingerprint": "88feb6565c1fb9672d231df3cf7bcb39396a4c627dc9642b3e6297372ceb4a4e",
+    "lastmod": "2026-11-02"
+  },
+  "blog-struktura-ege-anglijskij": {
+    "fingerprint": "e7cc39a4db1e973a70643d765118ec63cbe4978f57b78b4c2124d39d3b72194e",
+    "lastmod": "2026-11-02"
+  },
+  "blog-struktura-oge-anglijskij": {
+    "fingerprint": "b8e4d53f6181aeaa1fbf1f90aa14d0548e1f9eb1378d5aa3ffe1a0d408275d8e",
+    "lastmod": "2026-11-02"
+  },
+  "blog-struktura-oge-po-anglijskomu": {
+    "fingerprint": "96b5e4ff4a5a008e576c251eb3fe23fc1c894196e5ccd3b3a3588153287f9d93",
+    "lastmod": "2026-11-02"
+  },
+  "blog-struktura-vpr-anglijskij": {
+    "fingerprint": "f4517d587aef07a17d439dcd881342bce0cefcd39149f2d3d2486de7eff730af",
+    "lastmod": "2026-11-02"
+  },
+  "blog-test-gotovnosti-k-shkole-onlajn": {
+    "fingerprint": "b5e53e788170da5ae10e0e83ed6c88659eaf4c13cb6f31840873b057f9aa67c8",
+    "lastmod": "2026-11-02"
+  },
+  "blog-transkripciya-dlya-detej": {
+    "fingerprint": "536b5781f34d92678e4ba3db1d3f6876a8b624e9514b674732b245f470c5dfa4",
+    "lastmod": "2026-11-02"
+  },
+  "blog-urok-anglijskogo-dlya-malyshej-3-4-goda": {
+    "fingerprint": "0fc846236f165303176cbf671937c1a7095a4228c1932b34be578e9ba3fa22c7",
+    "lastmod": "2026-11-02"
+  },
+  "blog-ustnaya-chast-ege": {
+    "fingerprint": "9a2cbb22cc614dbfdf46cac886d16af3314fbf16fe47df94033291b870beaa06",
+    "lastmod": "2026-11-02"
+  },
+  "blog-ustnaya-chast-oge": {
+    "fingerprint": "fb704debf60e33d600924e2dabffc222e8d2a23609930c292a24781bdfde1852",
+    "lastmod": "2026-11-02"
+  },
+  "blog-v-kakom-klasse-prohodyat-present-simple": {
+    "fingerprint": "cf375b9b1d6020ea71513c0880b204eefd9c58b324fb09d504f646fb689c5b16",
+    "lastmod": "2026-11-02"
+  },
+  "blog-vesennyaya-akademiya-2026-kak-eto-bylo": {
+    "fingerprint": "3e96d4d2958674df2fdf58b828f3c9847cff8073a8563e2bea378fcec9036714",
+    "lastmod": "2026-11-02"
+  },
+  "blog-vozrast-na-anglijskom": {
+    "fingerprint": "a9ea1655c0d37ed4efcf3c87d58ae80f71c77ed03ae0968410c03c38a519b7a0",
+    "lastmod": "2026-11-02"
+  },
+  "blog-vpr-anglijskij-5-klass": {
+    "fingerprint": "12f2f11d35b251a4d13f44cd1837c5b7e1fb28c41ef01e637dc18e7ce9fd7e28",
+    "lastmod": "2026-11-02"
+  },
+  "blog-vpr-po-anglijskomu-4-klass": {
+    "fingerprint": "9e32441fc9f472a95d3c7107bbb1d87e623abdb06450cb5595b382c29ff146e2",
+    "lastmod": "2026-11-02"
+  },
+  "blog-vpr-zadaniya": {
+    "fingerprint": "e5550d0a4eb59592f70f3dc35d5cc7aab8523f736628d3d6f845a3b9afcac3fe",
+    "lastmod": "2026-11-02"
+  },
+  "blog-vremena-dlya-shkolnikov": {
+    "fingerprint": "ccc6cb5415f66b02d57998ab456bae77fd2ec4a7ba1a2e2deddd056ecd82eb67",
+    "lastmod": "2026-11-02"
+  },
+  "blog-vremena-goda-na-anglijskom": {
+    "fingerprint": "b62d7c04c5f9990e3a2dedda9a040a89d05e97fea847d9c3947ad18fae01bf45",
+    "lastmod": "2026-11-02"
+  },
+  "blog-vtoroj-inostrannyj-kogda-nachinat": {
+    "fingerprint": "738317d58a91e350257be26ac35b69146a06e61d1729f64795d21d9e6e796e70",
+    "lastmod": "2026-11-02"
+  },
+  "blog-yazykovoj-barer": {
+    "fingerprint": "726606c03d58192ed8da2f821c8b92394625057580efc67851e0e3377b66ed1a",
+    "lastmod": "2026-11-02"
+  },
+  "blog-zachem-uchit-nemeckij": {
+    "fingerprint": "41dad3771796e6b3c64c13fe3473bda218a3e6d49bbfd43a742d0ca544fade3d",
+    "lastmod": "2026-11-02"
+  },
+  "blog-zapis-cherez-gosuslugi-i-navigator": {
+    "fingerprint": "e86747ee7fdbe164b7d0b59de887e0b977bffa84c6a70842c9a6816853acc5da",
+    "lastmod": "2026-11-02"
+  },
+  "blog-zimnie-slova-na-anglijskom": {
+    "fingerprint": "2cca16c62ff584daf83a618c1a1c4d42f1daec1a02a815f6dc272481ad6ba6d8",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/0": {
+    "fingerprint": "d400650ea5602bdedd69acb4a290fac04b3be061fa2947b93011847fd55b6740",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/1": {
+    "fingerprint": "2c3b8dd33393c61c4e90a8f7bbf0ff2f6657f8a6386c745c12a6dade60674315",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/10": {
+    "fingerprint": "2f363e6b4de8227b7059d869545c9b4ba1ea8baf541cb1685e35aeff9f8a2fcf",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/100": {
+    "fingerprint": "fcc66f32f4e99e657b9920a1e89c5b0da6fb22522b9c6ccf9b6fe418b99c20cd",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/11": {
+    "fingerprint": "381785544d7a708f1e421cb73e6e39007b8817f1b1e0e677fc6acdfdd1d5c25c",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/12": {
+    "fingerprint": "89330b34e53ce46239640291051f24c3dc5a6afb21b50c107c810dee5c097c8e",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/13": {
+    "fingerprint": "b2d59616fca21a6a6233fb8bab014c6ecf77f2023899f0f2db5516bc3e36ee01",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/14": {
+    "fingerprint": "369672fcbc1198932b991a85cca0309485f1e0160fd113b38011ca5dc83ac083",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/15": {
+    "fingerprint": "8260f07cb7996eaccd7ffe19fece3461a08b5c179a73ab12aa6b5da00652eca7",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/16": {
+    "fingerprint": "bb983521004b8630fda09a137e3dd60278221f1d002a0601e6f74e74b0d7e12f",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/17": {
+    "fingerprint": "5602d25f913761c2f008ee684d89c7323747aab742df7fa8583d93604d84c117",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/18": {
+    "fingerprint": "0d6ba44066543529bdddebe3012e1da639a81ea812fbc605356449eff2d9517e",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/19": {
+    "fingerprint": "80f750a6e2798692d8f9207482a6452a4f573d70feebffb2a268a90d92eeaa7d",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/2": {
+    "fingerprint": "326e2c0f718d6468f72022acb44aa275d288b74f5ae5d04c27388af9d016fb1b",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/20": {
+    "fingerprint": "aca5bfba645cc88108ab429f9395f23f5e7d90cd1cc87a41491f73281a476d54",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/21": {
+    "fingerprint": "daf87a7db6cdeed26c9e836a080aedd8584557a9c24357cf4cc9d6d85fb1ab14",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/22": {
+    "fingerprint": "a72d21b740b69f90865ad8cc21ea4a7b8a6190fafeb04b660ff4a60e7953e5fc",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/23": {
+    "fingerprint": "50f589466e36fbfd7831fe2225a8c8f5e7ec529d4fc6e9557a723085600e4f6e",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/24": {
+    "fingerprint": "1215e09b2887b7d1745abe29752d193786a332a7833e196875e5faeac0fca019",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/25": {
+    "fingerprint": "1ac8a0a0aed051eed22d3b67469171eca82540f17d7b4e72af665dd6c8eeee0f",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/26": {
+    "fingerprint": "90f5c504fb783fc15ea237f82e272670f60c1ad828d1c0c0a2fb94525d017629",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/27": {
+    "fingerprint": "a23e348f9be42f33a2e258e40773a2b6d33aaddcb40cb8092560bec39779e161",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/28": {
+    "fingerprint": "52f9d4af3cc218c663475fa7fe87facf2c36ca2fed04923490a3a8d87c3a6a3e",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/29": {
+    "fingerprint": "56f856449b84fbc761e7834969a3eabdcb7f03056558e894be2f373bde37daad",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/3": {
+    "fingerprint": "13e3712403d4b0d831b8e701e02672adf3aa9a53b6c648397c1fbfe7af6710d7",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/30": {
+    "fingerprint": "7801e14356309cabeedff521583113202239498b129aa1baa0040478e2127c2d",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/31": {
+    "fingerprint": "d96b5c8f5ff3177c1a2886e48dda502b96db67cdee1b8313729af7d724eba39f",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/32": {
+    "fingerprint": "1211263515417b5110c8fcf1b06b32db0cb9bcc375e6e43e768db260d5479985",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/33": {
+    "fingerprint": "326560274a5230c688473538819572a9d02e54827f45d94d6e837a3e44066007",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/34": {
+    "fingerprint": "47e87b05de5acf7991d42eac380f38cf2073febf734ebe3bbaa23615ea9ae04a",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/35": {
+    "fingerprint": "6ccfa8a4b9718207b8ae631da7d81d94af4ddeaa64ffd0d4561b1f9afcd8f4ed",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/36": {
+    "fingerprint": "5a9a881df004a14641dd3b5137c7f9d20120672df244f74387ad4feb7afdbf71",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/37": {
+    "fingerprint": "9bc0b17a664ccf104a13e9155d06fc46f9a3240635dd4d764d4b3c58cd2aa63e",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/38": {
+    "fingerprint": "7911353b152d347d2408fda42134686b9faab2a2720f61c0c65447ec1ad0f884",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/39": {
+    "fingerprint": "bb824cc1e6e592a9d088f3a7562e83a9d69ac07878d60cb07581e42706c08f77",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/4": {
+    "fingerprint": "b301d08bf33faf739d7cd1c0acf4c7f7689de33476d988e872d3f5b62a8723a2",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/40": {
+    "fingerprint": "ae2ad805f0988bccec50e4adbd6d35473e6566ad6bcd30a20d31a2f811da60cc",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/41": {
+    "fingerprint": "8b452fa4fab086fc9814fafa7f92b3d0cd6a62615e7b8ff04f108cc4c2cf817a",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/42": {
+    "fingerprint": "f0700511c233f93673659f335a02283f148e3fee1aac116a8a874485765acb73",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/43": {
+    "fingerprint": "30bbbdbd44af3a5e6e573cf61c18db26f96bdeb2088294c4e269ac70219889f4",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/44": {
+    "fingerprint": "717431dfd55b59aab05a424881374111e43a0e2a36fb78fbed8c606c2127e23a",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/45": {
+    "fingerprint": "ae4277a42d0e372a7eb1d5fb1258c46f1e6ee95ce826ce889a9028935f53f795",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/46": {
+    "fingerprint": "c7dce73b3d61737df19a4c315c9853e847128a2dc19d98f1ef2a328002bb04b2",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/47": {
+    "fingerprint": "8b5e62088255a2df9408ea6837568bf70134d4d010f26abe4aac6d7e21970650",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/48": {
+    "fingerprint": "1d47ccd534042a881ac57d57e14c33bd8fd4db0b70f378b5352c4c4f008471de",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/49": {
+    "fingerprint": "81e39ee9749af6b51e8dc08ea9d477c33c2950fdfd01fb5c3db679e2affa8c91",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/5": {
+    "fingerprint": "501ef8498d57db08e07926a7082365adce08a9b64c6ba145ce3472da03395b4f",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/50": {
+    "fingerprint": "4fc6585f352abee17b94482e0abebd7d9f88f0c789e939e3950e193741563905",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/51": {
+    "fingerprint": "9a5c6649f142d72a5c34c38e20265d83ed1afdab7561141e3f6eee3ca91306f6",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/52": {
+    "fingerprint": "9dd5224199b219082004d830199069f762b6affbecfd4c30396015594d1d458d",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/53": {
+    "fingerprint": "825db6d012fb3d83e393619ab739a17f37df17135c07759b6e420b017fff92e6",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/54": {
+    "fingerprint": "ef5bddce26fcee9901972ad85a2b27a8f7e252b7c2c8f02f875ad4b2d7b146e0",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/55": {
+    "fingerprint": "7ccd1bd770160818eff3597fa225089fc254c760b90829e0baa8f4afca5e72c4",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/56": {
+    "fingerprint": "4507f2a84671d3997ef0554cfbcb55a91e16f2993b23aa408a2315c9da4a5cc1",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/57": {
+    "fingerprint": "de3fc82816ef7df2dbb7bfb14af3b02fa6c7db6560781a39e9361b985a902f39",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/58": {
+    "fingerprint": "eecb756664baa522e51ab586b4dc9c7d94bf6dfc768ac70bb863d51154e46525",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/59": {
+    "fingerprint": "ba1c01a3c3e24c989e057b938f1d0f3278bc29d56d0d5db1df795219154dd728",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/6": {
+    "fingerprint": "6c5a64086f1d1a4b0fbf471e2f7d5b61d69f92d39f980ad0e81c36570a8a96b5",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/60": {
+    "fingerprint": "b48f89402be0d8a69803cdcf1a14c2497166fe58708d957629a14289cc974e0c",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/61": {
+    "fingerprint": "849a38ac2b10f2945c098794532c1a52c02ccffc9504ce14bc00bf644c54aeeb",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/62": {
+    "fingerprint": "531b4add63ad15897f33b64ebfb32347bbce87f8d9062c45c43be1ab7a1fc686",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/63": {
+    "fingerprint": "4f9a06c915779a0287c2306fad06cae8ced53698f9a1305f0008377f5490f2a6",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/64": {
+    "fingerprint": "bd3e3619cff64d0cb0bae4b2d493962ede6b7d9a689c0924ca1cc6774e796eae",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/65": {
+    "fingerprint": "cb3f7bb548441e4165166b0cd0359926629714acf29be7de52a8a84003cb0c7e",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/66": {
+    "fingerprint": "4a6514ee4bd779469b8188302b77130c6bde19d8b38f5c276dabde1c45f62ae3",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/67": {
+    "fingerprint": "34abe28b27853454dc154239b193465ea0fbcb6124db1c7839ad77d5a5cd6757",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/68": {
+    "fingerprint": "07b78221a99ce3b006d0f1db1e3565b63acee15b6ec44ce1107897c1c3e2bed7",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/69": {
+    "fingerprint": "9a57df4729a9d90585be8cb05bb19fc4b92d3a681fc5e2b6d285267b9032d4d3",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/7": {
+    "fingerprint": "9942256b44728f4a6440888ee11f723ab72fa822a4d183681752af7b15f17ff2",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/70": {
+    "fingerprint": "0744499d09040feb2c9f5e5e371f583fbf418b57157eac98be6d65f1e1812809",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/71": {
+    "fingerprint": "e9c5ef700a0af5075dad0efd842ae50ebff1bb338936b8efb674c506fe364d2e",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/72": {
+    "fingerprint": "3f0d4dbcd3a4d28e9afe7c7c289aff5d24e14859c52a33120a0bb65bb2043075",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/73": {
+    "fingerprint": "8b4d1dbe1a44b692bcb64ce5efe3aab159ce75712202ef2dd9818d0f5e85a5cc",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/74": {
+    "fingerprint": "b77a3efa985b1903639850733f887ccbad8eec9aa59edf09880ba729f5a803b3",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/75": {
+    "fingerprint": "874f544f9663ee7a87d8974e478466c7444fbedd286abc4e3064735f6c456bd4",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/76": {
+    "fingerprint": "e22295daad71f4c25c2b2c25d33fb6751f67ddd1988426932a843218863f7c6e",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/77": {
+    "fingerprint": "618be90f5360af4ec4b712f7089c215279f94d2bf4d84e97852cf289a2cdd285",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/78": {
+    "fingerprint": "5452508d14f234196ce92b471889a3f3e58064a4c2259246fceda2393bfaacd7",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/79": {
+    "fingerprint": "f7c7d2f7cb00c18dd68af1fcc315610ced4778b9c06b9cd62f3f66b65cc6f8f5",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/8": {
+    "fingerprint": "ce7d716230f11b5e1540971e14bd7318f24cc8192dc17bded738250a5fd08de6",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/80": {
+    "fingerprint": "3faa0dad213edf6f36d7cd586d9a87a4a015e5271657794c663ef0f64db764c2",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/81": {
+    "fingerprint": "baa6d6ebec42ada30641c2679aa5ac70b22112d85ed77f1e38c08ff43f1cc6e5",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/82": {
+    "fingerprint": "47c78c67436900c03249dca887d33c7f83a24dba8fc37ed3ef55218cfeea8d72",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/83": {
+    "fingerprint": "723d2e4f1a25302b0395e913226c67c24ef803f9b9551a582bea61c373c5b8e3",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/84": {
+    "fingerprint": "93ab2ebd3483f9be0af8469fe3e8833b5469722d7a9fdc1b95e07bc22f64b024",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/85": {
+    "fingerprint": "b8769f8cefba569eb425a89dc80a17288284f9a69df348096108da4824e375fd",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/86": {
+    "fingerprint": "888bb470732e95e6dd23691fa3c0bebf6a43d7bcae02f2f0fbe42bffea634b8b",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/87": {
+    "fingerprint": "625550fa9540037740e0f3bf0c55c5d8e2a8c5915223c990aaa68ae7330c13e8",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/88": {
+    "fingerprint": "2401536ade5f847215d6b96585b93c873ca548bf2efefeb3ce1dfecfb722cb5c",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/89": {
+    "fingerprint": "b4e39b63a09dd013063a4ddb6fe85a4e6cc38b243961cd77d6746eaa1984abe3",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/9": {
+    "fingerprint": "f0f6b7802ad1787f873a1e458b8a4611dfe0434b63003f28d02455278304d815",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/90": {
+    "fingerprint": "620e315e1843a452f89b7055a3160955c3bcbd43691a2cabb84a9e20516a69a1",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/91": {
+    "fingerprint": "a90bb0d31b694675720ff4c1d36ca29c358eb23a8990f54458dac295192cd9f9",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/92": {
+    "fingerprint": "88a8837986fa01f75f43801af7f06e46615c729ff649816849442b0d72f8608a",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/93": {
+    "fingerprint": "85ed73b81df2fd1f930415456b1527e6290c2aa8979b382004995032718e2305",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/94": {
+    "fingerprint": "b373bbaedeaa1928a1411028369b0d05de1efcaa1400f0714c513bdd30dd9192",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/95": {
+    "fingerprint": "67fd8233c54acaaac9d3d9fa1570bbae2acd61af97da77c15c06d20bdcad305d",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/96": {
+    "fingerprint": "eab9a52360169672eff7f2c8b0590d60b6b270f15f5580107d14a14666931d70",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/97": {
+    "fingerprint": "a6f6acc945988f4695c4a63111b3df7ddfc735dd881a5860c9ca50548a7c9f3c",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/98": {
+    "fingerprint": "21e5305ca90e7d57262e0847547ce830fe9381461d562f2909087ae84a1c495c",
+    "lastmod": "2026-11-02"
+  },
+  "chisla/99": {
+    "fingerprint": "422cd177f7c1ce33779be20c5c26a9e375ccca09b8ccc80ef3d9b5b2ce16398e",
+    "lastmod": "2026-11-02"
+  },
+  "diagnostika": {
+    "fingerprint": "21af75ae42a112a103288ff672583bf7b519a33182e835d67cac6b82acb8d474",
+    "lastmod": "2026-08-28"
+  },
+  "doshkolniki": {
+    "fingerprint": "60889e42d90b9c9983be53f1fda4aaa12c95e0d38b3c715fe17a729a6e59a872",
+    "lastmod": "2026-11-02"
+  },
+  "ege-anglijskij": {
+    "fingerprint": "fe0ef2f5564e859c10c8692c846b170fced2ffcd32a8d918359aa6e01cd84d4d",
+    "lastmod": "2026-11-02"
+  },
+  "ekskursii": {
+    "fingerprint": "6ed778002b9ddce11071d9c30593d02884e10ca0e3a0223ee7d38d2385aea45c",
+    "lastmod": "2026-11-02"
+  },
+  "english-words": {
+    "fingerprint": "175e4ec04d56aaf7dee1fdf771ec4e0e303923b0c501dbada15a80ad37a0896f",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/dom": {
+    "fingerprint": "3a2fcfc9e220f96fafa245741153092f67f8914e01226eddd712a26b1c1344b1",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/eda": {
+    "fingerprint": "9638e38d25aa87071d06e6789b88d81476c1f5bc5b40ed722b7bc37f0641ebf4",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/hobbi": {
+    "fingerprint": "03d495edd3863249b9a06057186c731860b580e01da21e8fbc12712f3ddb4e86",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/odezhda": {
+    "fingerprint": "7e26cb997e02181827d0c705e8790ae5601125b49594cb94aa49893cbd6d1174",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/pogoda": {
+    "fingerprint": "1d418f9d9b9111bbe6f922e09646782f78638a729f1e845efa95272a03ecbe1b",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/prazdniki": {
+    "fingerprint": "317d5886653262c8f21901498be1a9d96b7c498dc2ceba2c7ea5b696408e98b0",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/priroda": {
+    "fingerprint": "4af8e74d9e4984af4890f751c1d479fe6e393f6f4dfd204034f115b1b6575314",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/professii": {
+    "fingerprint": "edf1a0e13d95287f9219016e185ae71785cad361d36585e5d9dcfc1df2b8c009",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/puteshestviya": {
+    "fingerprint": "93e07332814eac758951885ae209a909f326f4d74c8a2048a72e93d6b746efb2",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/semya": {
+    "fingerprint": "f19363326d871ec430494fa1894d0ca0787842bf52ceae794b72c2f406411487",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/shkola": {
+    "fingerprint": "9bec8998bf8ba7394f5aa7d77a98a3fc78e7ddff583bb333c9feea8b38c28769",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/sport": {
+    "fingerprint": "1dd5b61aed95376407c6bd4edb5e5a7fb046a27a396cfee6520cdbdabeccc1e0",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/transport": {
+    "fingerprint": "2b9026c021b5c89efb9bf0352052cb2d6538ca0756869955a44540ef044fe1b7",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/tsveta": {
+    "fingerprint": "4254861784a65cab89db03ea8af483ff9fc805b766142f3ba7f3477ab0b1a2ff",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/vremya-i-chisla": {
+    "fingerprint": "787336688662fdf0197a9ebb1db6064c0a2a03e31d9d152c006b828c52ba67fe",
+    "lastmod": "2026-11-02"
+  },
+  "english-words/zhivotnye": {
+    "fingerprint": "e37f6e56d1e363094c2ebf597e59c794267d9dc572ccd26c6596429ad6e0e4ef",
+    "lastmod": "2026-11-02"
+  },
+  "geo/centralnyj": {
+    "fingerprint": "171c9f962afaa11f865fa55b1e8483c50e4e371dccca78d6914e00ac659bed0c",
+    "lastmod": "2026-11-02"
+  },
+  "geo/chelyabinsk": {
+    "fingerprint": "5cb51acb11517fdd6bdff6870a3eb62053edb371ed57a4c1effbb08d9d012994",
+    "lastmod": "2026-11-02"
+  },
+  "geo/ekaterinburg": {
+    "fingerprint": "054d8b0227ce872ef8388571eb7c26575f6440ed590b1d61d0bb937bab12af2e",
+    "lastmod": "2026-11-02"
+  },
+  "geo/granitnyj": {
+    "fingerprint": "1882e9cf6721b9bb7c03a7ed9d300a0f6a5bb70c412a86bd10ad6d56b8bfe084",
+    "lastmod": "2026-11-02"
+  },
+  "geo/himki": {
+    "fingerprint": "666d2af08f1440bf40cd8a9c896869193b1106553201f1a68afa26ec071a3713",
+    "lastmod": "2026-11-02"
+  },
+  "geo/hlebnikovo": {
+    "fingerprint": "a40e953ba19a8e77ad85c33175af45fae6ac60869ec6360718d43d76991b9d8e",
+    "lastmod": "2026-11-02"
+  },
+  "geo/hovrino": {
+    "fingerprint": "74884b2a4cd23522af1179095d853d5790e82c25198473ce8d3fa0b49d2fb948",
+    "lastmod": "2026-11-02"
+  },
+  "geo/kazan": {
+    "fingerprint": "89c90de9e3f88c439cc7259bae913d696acf8265c7308e4247d2ef754bb2bc7c",
+    "lastmod": "2026-11-02"
+  },
+  "geo/kotovo": {
+    "fingerprint": "796adb7340686b0d0bdf2cb4872124eb1b046a326ff63e2f536d58cb5082999c",
+    "lastmod": "2026-11-02"
+  },
+  "geo/lihachevo": {
+    "fingerprint": "8ecbcade6a7af5a059e248642d8820a8c4c59e092c6283f615237ca73f4c964a",
+    "lastmod": "2026-11-02"
+  },
+  "geo/lobnya": {
+    "fingerprint": "62c2fd31efb4395e258b4881916380ab6d468f6599dc5553d4980ecfa882429e",
+    "lastmod": "2026-11-02"
+  },
+  "geo/moskva": {
+    "fingerprint": "e900ba3465e0abad07d4e386580e38fb0bc687d6623f7201bf46968f57df6cf6",
+    "lastmod": "2026-11-02"
+  },
+  "geo/moskva-sao": {
+    "fingerprint": "d22411f7f7bc23fa4bc9291579d6853bea17ad360bea7fcb51bf036880306745",
+    "lastmod": "2026-11-02"
+  },
+  "geo/mytishchi": {
+    "fingerprint": "8c7e06af20db77d06c9b90f7fd674aba664aeb80bf0b60c919ca9fc6af84b323",
+    "lastmod": "2026-11-02"
+  },
+  "geo/nizhnij-novgorod": {
+    "fingerprint": "10b36ab42c5b7a3d7f62cc2bb59fd8e959ac1adf1047dd9a3deb78b08ae12bf5",
+    "lastmod": "2026-11-02"
+  },
+  "geo/novaya-dacha": {
+    "fingerprint": "261441b470240a6025fbe0c3d68103868a9ba1fa10df489a73419ec0f847e51c",
+    "lastmod": "2026-11-02"
+  },
+  "geo/novosibirsk": {
+    "fingerprint": "ad3c2675adae536c53cc02de221e24c4b1ea2e64a11df04351b43532fc96ca0c",
+    "lastmod": "2026-11-02"
+  },
+  "geo/omsk": {
+    "fingerprint": "072831b1bc3513ff5016eca9b6d72198ea8a92d223afa4ef8d49b04f89ce2c9f",
+    "lastmod": "2026-11-02"
+  },
+  "geo/pavelcevo": {
+    "fingerprint": "7241ce959ac8fc07f7113c71406636b1e7c7195bf1306bbe774a15b2d288ed0f",
+    "lastmod": "2026-11-02"
+  },
+  "geo/rostov-na-donu": {
+    "fingerprint": "a49945d20232261ea68587ff71957e9b8b3e01c446f3822bbfa12db4bc71076f",
+    "lastmod": "2026-11-02"
+  },
+  "geo/samara": {
+    "fingerprint": "29f2a0d62f9b3896695ce9d7299a643158f99cc4d0ab0cdaeb546757e52e0db2",
+    "lastmod": "2026-11-02"
+  },
+  "geo/sankt-peterburg": {
+    "fingerprint": "069a2a28f0a07c06b35319d54c1ef43ecaa9511eaaba0a0db8640ae8e59e98a1",
+    "lastmod": "2026-11-02"
+  },
+  "geo/sheremetevskij": {
+    "fingerprint": "b24bb0a28ad9c3d4529386f91c4dc6f1e6344f7bb999b44ff5654219030965ac",
+    "lastmod": "2026-11-02"
+  },
+  "geo/vinogradovo": {
+    "fingerprint": "8fe70e667dab45d72b801c737accb55d02fce40674737c4229472416b7c1cc33",
+    "lastmod": "2026-11-02"
+  },
+  "geo/vodniki": {
+    "fingerprint": "a373b14e5234aa339ec7cdb41ce0de89de16e06ebf5952e5351bb6814cc61dfd",
+    "lastmod": "2026-11-02"
+  },
+  "grammar": {
+    "fingerprint": "e7fe90a79ec317c9ad35a64600fe5d51d0fd7e2a8cd86409140157dd2ba2f6ff",
+    "lastmod": "2026-11-02"
+  },
+  "index": {
+    "fingerprint": "dff506fae2009ee46be53d6ce225d58d8602f8252458e31f2e1de969121492e8",
+    "lastmod": "2026-11-17"
+  },
+  "ispanskij-yazyk": {
+    "fingerprint": "e27362d9bc3b7f95dc16d47d7832dbe9ee02deed0bb753f355651039a741bb2b",
+    "lastmod": "2026-11-02"
+  },
+  "kitajskij-yazyk": {
+    "fingerprint": "74129b0e8c29ced2110fb476f9641bdc1fbd3b2e7b40d1c0114b901adc07e6cb",
+    "lastmod": "2026-11-02"
+  },
+  "kontakty": {
+    "fingerprint": "2e190490302846f9088b619e941c3987939dcb7754c0c1f0441bd742eed6c14d",
+    "lastmod": "2026-08-17"
+  },
+  "kursy-anglijskogo-dlya-detej": {
+    "fingerprint": "8a7f3e01df60e23f5100280ba1d53e8976d15e6ac890030c13d0ddd5d1bcc19d",
+    "lastmod": "2026-11-02"
+  },
+  "kursy-v-dolgoprudnom": {
+    "fingerprint": "82f337f08aaea215778af5b6854e392dd2af83e027f009ca7845b974f5adc7b2",
+    "lastmod": "2026-11-02"
+  },
+  "letnyaya-akademiya": {
+    "fingerprint": "878641dfa0180d399d0ee752f59722a892bb76bf94ce50e51d9511ef289c5520",
+    "lastmod": "2026-11-02"
+  },
+  "meropriyatiya": {
+    "fingerprint": "01f7067a217372becc4773d16f69ffc0765b4a9090ac5c2e52031c32317c26b4",
+    "lastmod": "2026-11-02"
+  },
+  "mladshie-shkolniki": {
+    "fingerprint": "d95a4f089db92e75bebd48ccc0f339e5d40bd496fcf1bf2004eca5a312ac85ad",
+    "lastmod": "2026-11-02"
+  },
+  "mne-10-let-na-anglijskom": {
+    "fingerprint": "9890aaa5361dd4c1584d462c1b2e83d8062c7df4d3bf980cdbb837820ca99b91",
+    "lastmod": "2026-11-02"
+  },
+  "mne-11-let-na-anglijskom": {
+    "fingerprint": "1d57cc8fbf4f3a885e27e174229ba1ae4bce9830d35d5e8e1e2bf1bb5ff33e1b",
+    "lastmod": "2026-11-02"
+  },
+  "mne-12-let-na-anglijskom": {
+    "fingerprint": "d65fe19c95c070808ece5144007f6dd457d2849d425731827040ba4efc76e626",
+    "lastmod": "2026-11-02"
+  },
+  "mne-13-let-na-anglijskom": {
+    "fingerprint": "d24f59eb54326242af4bddef4b280fb6526210d882c22d28621cbb1b5b1df3f5",
+    "lastmod": "2026-11-02"
+  },
+  "mne-14-let-na-anglijskom": {
+    "fingerprint": "3c4c94a786205d9699aaae8a00a64944d7d60d28d0fe4f2df1751c5ae0792660",
+    "lastmod": "2026-11-02"
+  },
+  "mne-15-let-na-anglijskom": {
+    "fingerprint": "677fa88afd89e25090fb85ad88a166a42097d103e79b3ec48ff719493e0b0adc",
+    "lastmod": "2026-11-02"
+  },
+  "mne-16-let-na-anglijskom": {
+    "fingerprint": "8911c0e938194371c9fd7c08ce028833fea657afda7e5fe5c5b99363bef03bc9",
+    "lastmod": "2026-11-02"
+  },
+  "mne-17-let-na-anglijskom": {
+    "fingerprint": "1700b2c27631577b070179eec5a11e3d4f8f1b3676fb398b25c834ecf7503ce8",
+    "lastmod": "2026-11-02"
+  },
+  "mne-18-let-na-anglijskom": {
+    "fingerprint": "3c468c310c1fbdac08d94614e50d779daffece1c8064bee6b4af1951f8d4ca58",
+    "lastmod": "2026-11-02"
+  },
+  "mne-3-goda-na-anglijskom": {
+    "fingerprint": "6828235db8d036a8e398dc2586474a1c93a1bac3cc2b0a46122e089807baac7d",
+    "lastmod": "2026-11-02"
+  },
+  "mne-4-goda-na-anglijskom": {
+    "fingerprint": "d711c1dc02d1b20fdf2d3ffe34d9bbe10a0f36fb144f170803ecaf826f3ea1b7",
+    "lastmod": "2026-11-02"
+  },
+  "mne-5-let-na-anglijskom": {
+    "fingerprint": "a386d18afb1a92e3f1d249ef120d4eac0b8dae039dcbb65508cf561a7c8e11d9",
+    "lastmod": "2026-11-02"
+  },
+  "mne-6-let-na-anglijskom": {
+    "fingerprint": "5024dd25b7401e773b39040ddb3471bf2d78e4287279133e16b2434077ed655e",
+    "lastmod": "2026-11-02"
+  },
+  "mne-7-let-na-anglijskom": {
+    "fingerprint": "69c3669845b4d430cbe6370a45baffb35a1885694aa356ec50cf059b421b0bf0",
+    "lastmod": "2026-11-02"
+  },
+  "mne-8-let-na-anglijskom": {
+    "fingerprint": "6beccd964321d45ad723169599a4b7d65706a570243e782bf09961d8d4545880",
+    "lastmod": "2026-11-02"
+  },
+  "mne-9-let-na-anglijskom": {
+    "fingerprint": "c2aa4176e1512275117cc73b4cc783478818039cd222d09dcd8b278c4c68c697",
+    "lastmod": "2026-11-02"
+  },
+  "nedelya-znakomstva": {
+    "fingerprint": "8e0bf9cb84184ae2898b3494da7bc0ff8462de14e741232fe054fae30f6e0fb7",
+    "lastmod": "2026-11-02"
+  },
+  "nemeckij-yazyk": {
+    "fingerprint": "4baaebe6dfcb189463963259bf533f16ede55af08541132e49413f59ebcced93",
+    "lastmod": "2026-11-02"
+  },
+  "nositel-yazyka": {
+    "fingerprint": "3f6d7018d2e8917d54e3bf826b8cec468f20296d438233bde40322b9df6f6035",
+    "lastmod": "2026-11-02"
+  },
+  "novogodnie-vecherinki": {
+    "fingerprint": "155c038ba009b49e573b85e513eca28c9c38d5997309b5e1d73c21cfd43e1003",
+    "lastmod": "2026-11-12"
+  },
+  "novogodnie-vecherinki/posledniy-snegopad": {
+    "fingerprint": "4a4c74827b3e960cdf36fda3758d9cb4ed3dd18b322e0f2feb98be7b6175ff1e",
+    "lastmod": "2026-11-19"
+  },
+  "novogodnie-vecherinki/reindeer-party": {
+    "fingerprint": "6726afc782eb009e67771189cffa50ff8938393ae0a2b3e3a737729f7a361fbb",
+    "lastmod": "2026-11-19"
+  },
+  "novogodnie-vecherinki/santa-vs-grinch": {
+    "fingerprint": "882dfa6db875b3c92be541deec74f3eab828823c2dcb4a325f1c1126b649ceae",
+    "lastmod": "2026-11-19"
+  },
+  "novosti": {
+    "fingerprint": "37b6ef47c3cffcc0476ebeb16b799df1d6fe955a6d54f196ff27a482a98b963e",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-1-sentyabrya-v-parke-2026": {
+    "fingerprint": "490f054d782a2d1b02c7292fcc50191f0aeb7ca34b6aa8aee6d6172110b9a167",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-akciya-privedi-druga": {
+    "fingerprint": "32fcf52c4d2811fa9100fe310e3f23fa285f222243ab7d37d4fc1042dceb6648",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-anglijskij-dlya-vzroslyh-s-nulya-s-chego-nachat": {
+    "fingerprint": "09c1b6ff2f935ac1113a72dc827e446b4c692cfa7092181b56b395d820577ecc",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-anglijskij-letom-kak-ne-poteryat-navyk": {
+    "fingerprint": "478d8cfb01b655492bf333df61a5b06d74f7bcece03c8dae71a5e0b1ffb67a11",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-chleny-tpp-moskovskoj-oblasti": {
+    "fingerprint": "7e6596aa1a0268e84515ada6651c0788eeab5969df9877318ac63b918923e646",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-den-otkrytyh-dverej-sentyabr-2026": {
+    "fingerprint": "17226ac75381be8ec147919d3bcb477fab1d7b7713a5cc8d1c827a353f5555dd",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-dognat-programmu-posle-leta": {
+    "fingerprint": "a3b425477099b0e7f18dbd86281cf0e32080231be74e1611d71bd3f9c62553fc",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-itogi-oge-ege-2026": {
+    "fingerprint": "6fa1ed37361b403479f8b9efe304e2e7cb1f551a57d45655556d409c765c6a35",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-kak-podgotovitsya-k-oge-anglijskij": {
+    "fingerprint": "f14d63e9ea273c2f38f61548f1ae70da826d4366665bfa8f4006d1756502bc92",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-kak-ponyat-uroven-rebenka-pered-uchebnym-godom": {
+    "fingerprint": "5e0a70b6026e855f4b614bdd7aebc64076b8f957f777a768d23496c98f19bd65",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-kak-prohodyat-smeny-letnej-akademii": {
+    "fingerprint": "246cb84b059e8448fa28b1cf19f7e1ea98e17562999256526e132388ea4d2ef0",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-kak-vybrat-programmu-anglijskogo-dlya-rebenka": {
+    "fingerprint": "181660b4943aa2a97d746262975151d6f677cb5b4bd76b75fb7bba563b165d1f",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-komu-nuzhen-repetitor-po-anglijskomu-5-priznakov": {
+    "fingerprint": "3cd9aa280f810f1e16ec134062018a67700ad4b8ea65cea7dc5962c7d5523c39",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-lozhnye-druzya-perevodchika-slova-kotorye-obmanyvayut": {
+    "fingerprint": "51521063db98583bc0ec651f68eeccf30329ba021089d0c6df36f325c1047d07",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-nabor-2026-2027": {
+    "fingerprint": "8e6aea03c1e6fb02b90888b411969d604f609cd2e4bab7f5758faad4c21bad34",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-nabor-onlajn-anglijskij-rossiya": {
+    "fingerprint": "bd06c950529f151f35a1ec06cf461c47acfda5afac48c90e9395ebe918fa845c",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-novye-gruppy-2026": {
+    "fingerprint": "a23fa51a16fa825c4fc6af53f95fe30c5f4f3387c23cdb70de110cb310e9f89b",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-otkryt-nabor-na-novyj-uchebnyj-god-2026": {
+    "fingerprint": "1c05a4e1d8c0ee3d85042791b4c850ebd7f9de00ee3de518bc640f851d449cdc",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-podgotovka-k-novomu-uchebnomu-godu-anglijskij": {
+    "fingerprint": "1e47467da0f9fbbd4de93bbdab95b18229cb364d5e9d15a5e728506ac0e35725",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-programma-v-navigatore-i-zapis-cherez-gosuslugi": {
+    "fingerprint": "f72dd2a9c8d8f7558aa9d9ce52ae92011afe7606d65fb2001e20e78b45ad8b7d",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-raspisanie-na-sentyabr-2026": {
+    "fingerprint": "410ad2691fe037b09de65c707b3a6fda9033cac07b33ba5f74f724124989d616",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-raspisanie-osen-2026": {
+    "fingerprint": "6316b1a2f55a83bdeea197b86bb322988d8dcf17869f3a20de2b3eaf5b853272",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-rki-russkij-kak-inostrannyj": {
+    "fingerprint": "977ff896798c53f9cfdb16a5769e8dfd72da78db2424c020c94ffb1dfc8f1b4a",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-so-skolki-let-uchit-anglijskij": {
+    "fingerprint": "5f7c29f373c9b5f0a90da0015d10c6861c06ac8c2dd441c1f925d5deab817df8",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-start-novogo-uchebnogo-goda-2026": {
+    "fingerprint": "17f2b20eaabec12162f233ad190c1110bee20cda4b39d776fabeec3a9f0f355e",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-vtoroj-inostrannyj-yazyk-nemeckij-ili-kitajskij": {
+    "fingerprint": "be7c0ebc96a83c6c72cd06186910f6f589c7b38d4a57e867c909d804a92639cf",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-yazykovaya-shkola-ili-repetitor-kak-vybrat": {
+    "fingerprint": "c237d0b5178a0a8c005e3fa2592c457609cbd2f78bb4beda173c227c73df7845",
+    "lastmod": "2026-11-02"
+  },
+  "novosti-zapis-na-novyj-uchebnyj-god-anglijskij-nemeckij-kitajskij": {
+    "fingerprint": "501c62c94b297e4b75950e2576f0932718daee2dbfc5d01c56b520e15fa65e5a",
+    "lastmod": "2026-11-02"
+  },
+  "oge-anglijskij": {
+    "fingerprint": "cb704e39b4bc3ce8edbd34de68a008c06f5ce3839eae6f2cd6d9ecf751b96c24",
+    "lastmod": "2026-11-02"
+  },
+  "onlajn-anglijskij-11-14-let": {
+    "fingerprint": "89c7924c642546b21657b5cf06dd5fb068a7064b4fe9f7fb9ef12f86611275f2",
+    "lastmod": "2026-11-02"
+  },
+  "onlajn-anglijskij-15-17-let": {
+    "fingerprint": "c6e24e5e035842cc2926c80134449a67ba949635dcd4ade16db88bf7cc15ec85",
+    "lastmod": "2026-11-02"
+  },
+  "onlajn-anglijskij-5-6-let": {
+    "fingerprint": "823e2c79748b42b0f8ab613a43b4e74f7363a309a37ba96f2fa8c410da7d2112",
+    "lastmod": "2026-11-02"
+  },
+  "onlajn-anglijskij-7-10-let": {
+    "fingerprint": "228848567d7a6eba147ecfecbb4aa54a85ffb9c452340396841d11d08d5be874",
+    "lastmod": "2026-11-02"
+  },
+  "onlajn-anglijskij-dlya-detej-10-let": {
+    "fingerprint": "c2ef8b84b553b139c2a3a4a176d1a3514523325bbde52bcbb6483911b86ac199",
+    "lastmod": "2026-11-02"
+  },
+  "onlajn-anglijskij-dlya-detej-11-let": {
+    "fingerprint": "bf7382dad3a8b3e46166746bb1fc7abd80498d879638ccc9fa48a1a4bd9bd47d",
+    "lastmod": "2026-11-02"
+  },
+  "onlajn-anglijskij-dlya-detej-12-let": {
+    "fingerprint": "40e39c6a7f494afede849939c35c554e752bd5b82d6e0450447d1ebd62f971ae",
+    "lastmod": "2026-11-02"
+  },
+  "onlajn-anglijskij-dlya-detej-5-let": {
+    "fingerprint": "87376ac74217fe0e6bbf2d5e3c418d78556f192043e019f6ed9ea8527875209d",
+    "lastmod": "2026-11-02"
+  },
+  "onlajn-anglijskij-dlya-detej-6-let": {
+    "fingerprint": "1c5b95af3215b46c8da496da8101550e21a02ceeb6f0b04f58f838a60b8c8bed",
+    "lastmod": "2026-11-02"
+  },
+  "onlajn-anglijskij-dlya-detej-7-let": {
+    "fingerprint": "6f2972a03f8d57cd40696ed6dc6145b9a8e4813e89acf6c0af63a18f8c8e18c0",
+    "lastmod": "2026-11-02"
+  },
+  "onlajn-anglijskij-dlya-detej-8-let": {
+    "fingerprint": "9ce62aea6e217853d8e14ac52f30506fb26d8ceb87fde3f35296712879ee4331",
+    "lastmod": "2026-11-02"
+  },
+  "onlajn-anglijskij-dlya-detej-9-let": {
+    "fingerprint": "73cf4d1026f45a09733f8c291f8f0870ea7dbc71d6169bb0a53ee614b5d053c4",
+    "lastmod": "2026-11-02"
+  },
+  "online-zanyatiya": {
+    "fingerprint": "d39313b0632a76b520c4b4cb5b3a6f1ce6202ef984b938db6a34a4cd32671497",
+    "lastmod": "2026-11-02"
+  },
+  "otzyvy": {
+    "fingerprint": "f43ed77b0df65213d7637b8e26bfb4f369fda7f8858278d902efee31a607e155",
+    "lastmod": "2026-11-02"
+  },
+  "podarochnyj-sertifikat": {
+    "fingerprint": "ef6fe49f6ae8a0e0b201b597481eb38e5919b8ac8147fcc86c50642387a57b06",
+    "lastmod": "2026-11-02"
+  },
+  "podderzhivayushchie-online": {
+    "fingerprint": "9e12c027adbd0bcafddeeebec5c31fc027e89372081c194b1bdf7506b824d125",
+    "lastmod": "2026-11-02"
+  },
+  "podrostki": {
+    "fingerprint": "e58ec6ea00c5980b50ee7d6625c8a081e1ef45ad5523fc349f35ffdb9b393a5d",
+    "lastmod": "2026-11-02"
+  },
+  "policy": {
+    "fingerprint": "6667e73b92abc7000a3f0818f0490c44857f396b0a1f1ab1af02b0d8c697a490",
+    "lastmod": "2026-09-12"
+  },
+  "prazdniki": {
+    "fingerprint": "100b619f7cabb0b536f0fd0e88564b79f36083e9b0530b07000a38d05e862272",
+    "lastmod": "2026-11-02"
+  },
+  "preparation": {
+    "fingerprint": "f38ba228eb80b0d0832d66539fee62b788ac7aaa0404b7049482f0570d6fe5d2",
+    "lastmod": "2026-11-02"
+  },
+  "probnoe-zanyatie": {
+    "fingerprint": "1d9dc0c5adf05485ae63c00841387d83f880c3a2e8048a10706f7dc000fc9502",
+    "lastmod": "2026-11-02"
+  },
+  "raspisanie": {
+    "fingerprint": "8a813137b9e7fa318f60706b512912c91996bef93e280b1db63bfcaaebbf1a46",
+    "lastmod": "2026-08-30"
+  },
+  "razgovornyj-anglijskij": {
+    "fingerprint": "f35c5d5c2a73997594f250bfcf0bcd7bd0acfb25d4931f043edf0adf41269505",
+    "lastmod": "2026-11-02"
+  },
+  "reading": {
+    "fingerprint": "a421a9d0cd086f9917b0be68c1373610482b392638feb322d2edad5937d27726",
+    "lastmod": "2026-11-02"
+  },
+  "repetitor": {
+    "fingerprint": "83e6bea82bd797febcc6e147eafa78e3f5a8891164fd4a0b97246744dea2174f",
+    "lastmod": "2026-11-02"
+  },
+  "repetitor-nachalnaya-shkola": {
+    "fingerprint": "d1f9416f890803a8a3f53f5fa44e1ad6394443ddffed90dbe303721d00223d01",
+    "lastmod": "2026-11-02"
+  },
+  "russkij-i-matematika": {
+    "fingerprint": "d73f5cadeaf3093dbe0e1e96e02c38c69327b1ad9d1de67efaa4529e44ea88b5",
+    "lastmod": "2026-11-02"
+  },
+  "russkij-kak-inostrannyj": {
+    "fingerprint": "db1f5074bcff466ec6baf82c0f0dbad8a181c07284025f15331c64a96a4d2841",
+    "lastmod": "2026-11-02"
+  },
+  "spotlight-2-klass": {
+    "fingerprint": "02205f13a75139a0191f010a4016f403632167cdb27a67d1260f2cef25d9828e",
+    "lastmod": "2026-11-02"
+  },
+  "spotlight-3-klass": {
+    "fingerprint": "d90f2002231f951f47b1c49ea9e7effd19a4f2bb8075998e9023c901e6aee79c",
+    "lastmod": "2026-11-02"
+  },
+  "spotlight-4-klass": {
+    "fingerprint": "ea4d45ce8f55e685a08749cbd36918ceb66ce9942f2ec632679c59ea4af6aac5",
+    "lastmod": "2026-11-02"
+  },
+  "spotlight-5-klass": {
+    "fingerprint": "4ed0c0ec93eedc46fad46d5f873ada25b3c8fb8e1de33833c5fb91c021c70637",
+    "lastmod": "2026-11-02"
+  },
+  "standartnye-offline": {
+    "fingerprint": "dfa571448529bbfa657d323de6d2a86e70dd0ede1a58e9fbdf143c846553ec6a",
+    "lastmod": "2026-11-02"
+  },
+  "test-format": {
+    "fingerprint": "da0bcd67c50042d0afd63bbe7db019a92f1721b54cca8292d659d0f72356e1a9",
+    "lastmod": "2026-11-02"
+  },
+  "test-gotov-k-shkole": {
+    "fingerprint": "cb13ec3ccdf21e4e4e6f0c73bd24654709dd68653b6c6333f9880b931e9fd41c",
+    "lastmod": "2026-11-02"
+  },
+  "test-uroven": {
+    "fingerprint": "b90249f722b6f55344a494c575c5dd5f1fb22880652cb6846c0ff8a5df62e4e5",
+    "lastmod": "2026-11-02"
+  },
+  "tseny": {
+    "fingerprint": "3c858736e74705a5628ed6251077a20ec2a2fc983115671ecad6353af6f2a39d",
+    "lastmod": "2026-11-02"
+  },
+  "vakansii": {
+    "fingerprint": "840870bc5a75d5143f6bb4ce1a8563a31c2ad75188ac7d31ab8df789ea45e776",
+    "lastmod": "2026-09-30"
+  },
+  "vesennyaya-akademiya-2026": {
+    "fingerprint": "5c7a52e78bb66bc666781b767b17df9bb29a2a9ab0607f852b7d17f1b4cd6c76",
+    "lastmod": "2026-11-02"
+  },
+  "video": {
+    "fingerprint": "4df3f202e82412b8a565e552cd3cb5cc16a2ee43252b4e817fd2cd0263e2ae91",
+    "lastmod": "2026-11-19"
+  },
+  "video/deti-igrayut-v-kartochnuyu-igru-so-slovami-993c4": {
+    "fingerprint": "50c84a44713442545680ac8159f210f2c6b3d662da749e5aa20e1630e7d2d286",
+    "lastmod": "2026-11-19"
+  },
+  "video/deti-igrayut-v-podvizhnuyu-igru-na-anglijskom-9d2bd": {
+    "fingerprint": "9e251babef10c2de357c5c6b207f8ea99c91811122b3f554399b2225df01e073",
+    "lastmod": "2026-11-19"
+  },
+  "video/deti-podnimayut-ruki-chtoby-otvetit-na-vopros-fef8e": {
+    "fingerprint": "34ca92c86d379771fb87147e90485a34f33d2f8f0f74156317d8b664617e1f4b",
+    "lastmod": "2026-11-19"
+  },
+  "video/deti-rasskazyvayut-vyuchennyj-tekst-na-anglijskom-pered-a356e": {
+    "fingerprint": "ffabc1b7dec2cf969e6231eb4b57381a6d1535d17b28caac8eb2d45ca86ef20a",
+    "lastmod": "2026-11-19"
+  },
+  "video/deti-vypolnyayut-zadanie-u-doski-ba215": {
+    "fingerprint": "04b41d3a1224e8a90aa099c3e13a3eb4699c33e44eed0a7a97f0c59ac0ae0b9a",
+    "lastmod": "2026-11-19"
+  },
+  "video/deti-vystroilis-v-liniyu-dlya-igry-na-4d196": {
+    "fingerprint": "427d726e90e2b780d792ab35790f41e1030944fa7958e9c367e8a7f41b8ebf03",
+    "lastmod": "2026-11-19"
+  },
+  "video/devochka-5-6-let-vypolnyaet-zadanie-v-904b2": {
+    "fingerprint": "4a13f4c2cb8211e8c4dce647e8c5bbcc8a65e94134c2132266d6024e014cb586",
+    "lastmod": "2026-11-19"
+  },
+  "video/devochka-raskrashivaet-zadanie-na-uroke-dlya-doshkolnikov-353e6": {
+    "fingerprint": "090c23a8d94104b4184ece53b752927bb39c95cdc64fbbc5e8057fb5f61ebda3",
+    "lastmod": "2026-11-19"
+  },
+  "video/devochka-rasskazyvaet-o-svoem-risunke-na-anglijskom-79bc5": {
+    "fingerprint": "95128498186b32e60e70a7afbffa0f9a00f505341f0096528a77e44f5d8f3a93",
+    "lastmod": "2026-11-19"
+  },
+  "video/devochka-vykladyvaet-kartochki-s-bukvami-na-kovre-dc8f3": {
+    "fingerprint": "381956ea7243251cae905bb0bb1c1a5e7cd75305e7d09df386fa5ac9873c7be6",
+    "lastmod": "2026-11-19"
+  },
+  "video/doshkolnica-rabotaet-s-kartochkoj-010d7": {
+    "fingerprint": "d0a19c50e6ca642caffad87551f7c126f1b2b7dc9c7acd9dcbd280570b55b7e4",
+    "lastmod": "2026-11-19"
+  },
+  "video/doshkolnica-raskladyvaet-figurki-na-zadanii-fa980": {
+    "fingerprint": "5a3a19283eb45bb5852f3b8e4546aaa5b56cc41ad937946c38efd2526ead5c99",
+    "lastmod": "2026-11-19"
+  },
+  "video/doshkolnik-otvechaet-na-anglijskom-u-razvivayushchego-kovra-08c83": {
+    "fingerprint": "bd6e54b46e9fd22652754bf7ddcceb676743d9afd1025c89c988434b74529d10",
+    "lastmod": "2026-11-19"
+  },
+  "video/doshkolniki-igrayut-na-kovre-s-kartochkami-a3a31": {
+    "fingerprint": "dc420d6b8a52a68257b187baf93fa1d97746853bf62c0de265afc4beefed9dfd",
+    "lastmod": "2026-11-19"
+  },
+  "video/doshkolniki-na-razvivayushchem-kovre-na-uroke-0aabe": {
+    "fingerprint": "753aefcb4db73d445edfe35fa3ea58e7b9bca38557efd85b5e2b784921631671",
+    "lastmod": "2026-11-19"
+  },
+  "video/doshkolniki-sidyat-polukrugom-na-zanyatii-ccf49": {
+    "fingerprint": "c9c3940a03718574940d888c71b1f160f7cf4e1ef48a0f42b83258364966997c",
+    "lastmod": "2026-11-19"
+  },
+  "video/dve-uchenicy-chitayut-knigi-na-anglijskom-f008d": {
+    "fingerprint": "980d71471d50f94ed59f16be0e79acdcb83db44f05e51736d0ed37f855c909a3",
+    "lastmod": "2026-11-19"
+  },
+  "video/dve-uchenicy-predstavlyayut-plakat-proekt-na-anglijskom-1e48a": {
+    "fingerprint": "97f9c08ee5146a72bd516e49a8cf8b806b5e28d188bc20521aea7af685199fbc",
+    "lastmod": "2026-11-19"
+  },
+  "video/dve-uchenicy-vypolnyayut-zadanie-v-pare-8ce9d": {
+    "fingerprint": "295291a703788c711afbef5f8562a90d47161e07d154188e61022ee3d26f2043",
+    "lastmod": "2026-11-19"
+  },
+  "video/eshche-odin-fragment-uroka-anglijskogo-v-mini-f38f7": {
+    "fingerprint": "a047798d7f139544937b095c4078ab174b7198d41dd9794414606eaf3ebff608",
+    "lastmod": "2026-11-19"
+  },
+  "video/fragment-uroka-anglijskogo-v-mini-gruppe-79c5b": {
+    "fingerprint": "892f31ec1662aef57daaef10451a4913dda2ede1f54f67364919207046e901f6",
+    "lastmod": "2026-11-19"
+  },
+  "video/gruppa-detej-otvechaet-na-anglijskom-v-igre-89c62": {
+    "fingerprint": "7da4afe46a9f633915ac11e735bd66dbf42e0f5e3fb1091df02a800397fba8eb",
+    "lastmod": "2026-11-19"
+  },
+  "video/gruppa-kursa-chteniya-za-stolom-7a33c": {
+    "fingerprint": "8e403708edb22fe1170adf40f78409304ba1a1e694bf8e16eef6d84885f20da6",
+    "lastmod": "2026-11-19"
+  },
+  "video/hellouin-v-foksinburge-kostyumy-i-igry-na-25bff": {
+    "fingerprint": "b3333823466264d50677baeaf2d0e30a374e307d91b8ea4839cd9372010e8327",
+    "lastmod": "2026-11-19"
+  },
+  "video/hellouin-v-foksinburge-kostyumy-i-igry-na-e98d2": {
+    "fingerprint": "e3bb1d16734b8e63cf23909f7e7553c416a12955210d5ac374165bf4e0e0c79b",
+    "lastmod": "2026-11-19"
+  },
+  "video/igra-describe-and-guess-opisyvaem-zhivotnoe-po-a649c": {
+    "fingerprint": "53c7acf4737191e0d7c189a3ee2ef63f7bacc66ab06a294dda6db63dd2aa7aff",
+    "lastmod": "2026-11-19"
+  },
+  "video/igra-flashlight-nazyvaem-slovo-na-kartochke-f2744": {
+    "fingerprint": "5354f8617648732c8920e96845e0cf5361e391c7f6d5a447d373f85f40ad8b03",
+    "lastmod": "2026-11-19"
+  },
+  "video/igra-na-chtenie-deti-vytyagivayut-kartochki-so-b7b0a": {
+    "fingerprint": "f63f247807072055ec9701f90f7fe4ada9eebdb1cc362cd9968cf4203a35d4f2",
+    "lastmod": "2026-11-19"
+  },
+  "video/igra-na-uroke-devochka-vybiraet-kartochku-795e4": {
+    "fingerprint": "e7e0fdd7d930a525fca44430974cf8fa15772249eb582085a809f243d7ef3be6",
+    "lastmod": "2026-11-19"
+  },
+  "video/igra-s-kartochkami-na-uroke-nemeckogo-baa37": {
+    "fingerprint": "248d386ae143431c877a8e5e99b142824ab119a1909538740e79e26920f0f2fa",
+    "lastmod": "2026-11-19"
+  },
+  "video/igra-s-kubikom-na-uroke-anglijskogo-9e4f2": {
+    "fingerprint": "c545b5050c0a12e45c3173c24871610304f96d49cf2086a6bd7fd49e2faeb39d",
+    "lastmod": "2026-11-19"
+  },
+  "video/igra-spell-and-guess-deti-diktuyut-slovo-22bb6": {
+    "fingerprint": "4bd4a52019a57d63f15a983f920eb329a890b0a4ae5de4c7f7788286c599520c",
+    "lastmod": "2026-11-19"
+  },
+  "video/kurs-chteniya-uchenica-rabotaet-s-posobiem-03b26": {
+    "fingerprint": "1112d328bb135f61b8ff93664e0445a0e6ae60e7653fd90fb2b11ba54a30b448",
+    "lastmod": "2026-11-19"
+  },
+  "video/kurs-chteniya-uchenik-chitaet-po-posobiyu-f18d3": {
+    "fingerprint": "c9cf943cb459f10a2b892c054a5c3252781c615840856c505f7fa83d4c837658",
+    "lastmod": "2026-11-19"
+  },
+  "video/letnyaya-akademiya-foksinburga-2025-raspredelenie-po-gruppam-0fca4": {
+    "fingerprint": "693f769d973d513b12c2e3addd61927eff542d87bccd7097f1a565207eb5ddd6",
+    "lastmod": "2026-11-19"
+  },
+  "video/letnyaya-akademiya-igry-na-ulice-a3f2c": {
+    "fingerprint": "4dd870053ea90da0d444d15667b3c0a9617aa29f83a1787ea3f61c2c0a1d58c7",
+    "lastmod": "2026-11-19"
+  },
+  "video/letnyaya-akademiya-tvorcheskoe-zadanie-za-stolom-c444a": {
+    "fingerprint": "d0bf9f0582f8945bf0972a7e53c0bb6e0b342815b0432d39a4a13dca30bcbf81",
+    "lastmod": "2026-11-19"
+  },
+  "video/malchik-5-6-let-vypolnyaet-zadanie-c42cd": {
+    "fingerprint": "3422a8322cb88e4dbb376cd89b31b91450f3487558e5f4119c09735359c8e516",
+    "lastmod": "2026-11-19"
+  },
+  "video/malysh-igraet-s-cvetnymi-myachikami-i-korzinoj-11b07": {
+    "fingerprint": "013927d6d5105c66aeaca71e667aea0b8de66a5a4d005c423aa822c3c11476c0",
+    "lastmod": "2026-11-19"
+  },
+  "video/malysh-igraet-u-krasnoj-telefonnoj-budki-v-6c250": {
+    "fingerprint": "018c1a2b70c6b91a6a415079c0466ff7733ef65850ad90dde6fb6a1055bf4041",
+    "lastmod": "2026-11-19"
+  },
+  "video/malyshi-igrayut-na-kovre-na-zanyatii-anglijskim-10853": {
+    "fingerprint": "6558a69b7c658385b1ddeb74e29e3171ebfedd4ce474853e9a9d550634c33adc",
+    "lastmod": "2026-11-19"
+  },
+  "video/malyshi-rassmatrivayut-knizhku-na-zanyatii-anglijskim-6b342": {
+    "fingerprint": "2fcdcb0415033c3036be7b8430f0bc9f70dd87e2cf0871e431a392f020ee91db",
+    "lastmod": "2026-11-19"
+  },
+  "video/malyshi-vypolnyayut-zadanie-na-polu-vmeste-s-0e899": {
+    "fingerprint": "710835553ecd823fd94c581e445023b5071ae2ce5f15041e43a21060d1a93e71",
+    "lastmod": "2026-11-19"
+  },
+  "video/malyshka-pokazyvaet-svoyu-rabotu-4c10e": {
+    "fingerprint": "3064848523858667c2f3bfe08a84cf658308a70133b1e260ef555e5813dd854b",
+    "lastmod": "2026-11-19"
+  },
+  "video/malyshka-rasskazyvaet-stishok-na-anglijskom-3bea4": {
+    "fingerprint": "929320ca6409ec0a0cf915368ec783e71d624d47ed6896c677066a757b106fa5",
+    "lastmod": "2026-11-19"
+  },
+  "video/mini-gruppa-rabotaet-s-uchebnikom-za-obshchim-60779": {
+    "fingerprint": "90d8c55473a862957179f3cb21b940a2329f58b53cf9e1fd003e50fece892d92",
+    "lastmod": "2026-11-19"
+  },
+  "video/mini-gruppa-vypolnyaet-pismennoe-zadanie-za-stolom-70191": {
+    "fingerprint": "0eeea0f90cca46c7b3ef4053f9d14b54d29dccecd1c6937371021b1cf6bbeb06",
+    "lastmod": "2026-11-19"
+  },
+  "video/mini-gruppa-za-stolom-s-pedagogom-na-6c846": {
+    "fingerprint": "d0ad6841006412c8fa4b03714d6440c4af79eac9950efc0808e955be06786b42",
+    "lastmod": "2026-11-19"
+  },
+  "video/novogodnij-prazdnik-deti-tancuyut-v-ukrashennom-zale-140b3": {
+    "fingerprint": "80f8636643d1b30642cdfd649b37ee48a57daa06e670ea4c64b079442f2264a2",
+    "lastmod": "2026-11-19"
+  },
+  "video/novogodnij-prazdnik-v-foksinburge-79d28": {
+    "fingerprint": "3c250b3ba85100689b96652a5ae4551cc9ceb9e5976148057157fa47c69e4343",
+    "lastmod": "2026-11-19"
+  },
+  "video/novogodnij-prazdnik-v-foksinburge-deti-i-ded-694ec": {
+    "fingerprint": "4fc7bbece9bb92a20708e8534a774670f21578e8a41db08792845debea8f12ce",
+    "lastmod": "2026-11-19"
+  },
+  "video/novogodnij-prazdnik-v-foksinburge-deti-i-ded-8a3af": {
+    "fingerprint": "a2b27393cd39017192534a6a0ba0075861fc345f39a65cc55ec68a09fbe2a6e4",
+    "lastmod": "2026-11-19"
+  },
+  "video/novogodnij-prazdnik-v-foksinburge-igry-i-podarki-53fef": {
+    "fingerprint": "b4e08253994fdb54b2c83a7da45363b906527e11b8d1ceb8e7cf5999b3bce47d",
+    "lastmod": "2026-11-19"
+  },
+  "video/novogodnij-prazdnik-v-foksinburge-igry-i-podarki-e29f9": {
+    "fingerprint": "99e15730c65c8124d13db58931a906ef172117312b97c2f53b4a4d2e40cb822c",
+    "lastmod": "2026-11-19"
+  },
+  "video/onlajn-urok-get-involved-a1-flagi-i-e2e45": {
+    "fingerprint": "968dfff38b36c99c666f61d86c0d94e4b124d59c31e9f0cdc5fd1b3dc8759ad8",
+    "lastmod": "2026-11-19"
+  },
+  "video/onlajn-urok-get-involved-a1-risuem-i-58202": {
+    "fingerprint": "88dc2083b9208df6d99b09a9a3a364b25913fb1081e95ed74dc9e58c3032bc64",
+    "lastmod": "2026-11-19"
+  },
+  "video/onlajn-urok-get-involved-a2-opisyvaem-odezhdu-cc801": {
+    "fingerprint": "4ccba4b37a23ce7ce7427f345c484d4566ab443bb9972021a272572a84c8a426",
+    "lastmod": "2026-11-19"
+  },
+  "video/onlajn-urok-kitajskogo-igra-s-kartochkami-monstrami-e1a42": {
+    "fingerprint": "9858108f81593bfcf712d68089967f4c8faa582ab81e6ae1fa5c89d688069b95",
+    "lastmod": "2026-11-19"
+  },
+  "video/onlajn-urok-kitajskogo-opisyvaem-monstra-ce35c": {
+    "fingerprint": "b7ea24ede7731920c9920e5685965f14304fadc7198d7172dd00e65eeddb6b4f",
+    "lastmod": "2026-11-19"
+  },
+  "video/onlajn-urok-kitajskogo-otvechaem-pedagogu-po-kartochke-845b8": {
+    "fingerprint": "8e62159b49d4839d98ab9c9ca4c4a85668a2be68a8ca938e94a82ae99d27d384",
+    "lastmod": "2026-11-19"
+  },
+  "video/onlajn-urok-mladshej-gruppy-zadaniya-na-interaktivnoj-2e325": {
+    "fingerprint": "ff08596e1746d9e24a505e75c59837ec7cc4f34a49aec0cc56be07334b486364",
+    "lastmod": "2026-11-19"
+  },
+  "video/onlajn-urok-na-ekrane-kartochka-personazh-i-a2765": {
+    "fingerprint": "b8919b6bd57c1d2a7940a8e718e7057580d28785efc7425b6829d23c4c39104c",
+    "lastmod": "2026-11-19"
+  },
+  "video/onlajn-urok-super-minds-2-zadanie-s-ecae5": {
+    "fingerprint": "39ed95b47bc619133c04eb5c7ac5fc05ed1d771edecc9180e334ee21e5202d29",
+    "lastmod": "2026-11-19"
+  },
+  "video/onlajn-urok-super-minds-3-uprazhnenie-na-3eb5d": {
+    "fingerprint": "fca498c54d1521a4018a4435b2faf08118a33f31d280385c258488a204515078",
+    "lastmod": "2026-11-19"
+  },
+  "video/onlajn-urok-urovnya-b1-kartochki-na-interaktivnoj-aafda": {
+    "fingerprint": "549178f8b8ca623e5da3781996b2ae054107e9799ef1101442d9d4614657970c",
+    "lastmod": "2026-11-19"
+  },
+  "video/onlajn-urok-urovnya-b1-rabotaem-s-tekstom-316e9": {
+    "fingerprint": "697fcdfe3c8de17059762bdade71f0c08554928d0ec31956752c053bd5f42e44",
+    "lastmod": "2026-11-19"
+  },
+  "video/otrabatyvaem-anglijskie-frazy-v-dialoge-977dd": {
+    "fingerprint": "a6115de5d7d31a6adca3bc06487b869959582a284f1a9b87f3f7d551324f205c",
+    "lastmod": "2026-11-19"
+  },
+  "video/pedagog-igraet-s-malyshami-na-myagkom-kovre-2fadd": {
+    "fingerprint": "bb3484a9b505be688976fc40c002391389d6bdc2c148c62a4dcceab6cbd12a34",
+    "lastmod": "2026-11-19"
+  },
+  "video/pedagog-vedet-urok-anglijskogo-v-mini-gruppe-e5f32": {
+    "fingerprint": "947d882df91de429147b441b2253061e0faf480fd19ca99d8d27df76806ea064",
+    "lastmod": "2026-11-19"
+  },
+  "video/pedagog-zanimaetsya-s-malyshami-za-stolom-64099": {
+    "fingerprint": "ecb3fbc840e17cb8c5c23635dec00232c33721c1579def46e95c5f80955e78f7",
+    "lastmod": "2026-11-19"
+  },
+  "video/podrostki-rabotayut-v-mini-gruppe-za-stolom-d2e01": {
+    "fingerprint": "316480ccd6e79b94c681d8c3bf5e1c00c07358c8b6dbb64994ae3f19c8b1811a",
+    "lastmod": "2026-11-19"
+  },
+  "video/podrostkovaya-gruppa-na-zanyatii-e5238": {
+    "fingerprint": "b1f74ae0559fec87490e44d7b9bc7f5818d1e844cf0f1f87d4b524b6318b5d47",
+    "lastmod": "2026-11-19"
+  },
+  "video/podrostok-razbiraet-grammatiku-na-doske-db843": {
+    "fingerprint": "fd56568153ee05a629ae31943bcc378fea111cbfcde593ae1f939eb2af8f7829",
+    "lastmod": "2026-11-19"
+  },
+  "video/podrostok-vystupaet-u-doski-na-anglijskom-55821": {
+    "fingerprint": "9db33166083d445e452171938e3b3bdfe1288ef4ce06a8d5b6e0de1b4c836bd9",
+    "lastmod": "2026-11-19"
+  },
+  "video/rabota-v-parah-voprosy-i-otvety-na-2d102": {
+    "fingerprint": "9079da79a3edb8538f9ba62438c1cb7dd23d4da7f5a948f1418ab34f7d0fc1ed",
+    "lastmod": "2026-11-19"
+  },
+  "video/rebenok-nazyvaet-odezhdu-po-anglijski-u-doski-e1fd2": {
+    "fingerprint": "6b66e36e92583c4eded830c2f02e9f1ecbe3a13bcac744a48c94bfb6c4430dd1",
+    "lastmod": "2026-11-19"
+  },
+  "video/rebenok-vykladyvaet-kartochki-na-razvivayushchem-kovre-f937e": {
+    "fingerprint": "0af6e2c32553254af96d28b21e6b5e3f8e937f1c16fd76b69b4e87149f69f353",
+    "lastmod": "2026-11-19"
+  },
+  "video/rebenok-vypolnyaet-interaktivnoe-zadanie-na-noutbuke-3892a": {
+    "fingerprint": "9d0cef68b6b6a6a236af33c82c2b935f9821d340edd5d05abbcbc28c44019d93",
+    "lastmod": "2026-11-19"
+  },
+  "video/roditel-uchenika-foksinburga-delitsya-otzyvom-o-shkole-d18d8": {
+    "fingerprint": "1587ed12a37e5ce0f27681be331bd5020c787ff32dc1798a7ad1834d3c000fab",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenica-chitaet-yarkij-uchebnik-27d71": {
+    "fingerprint": "c022978c5b75d6af3e91a176900296cbc085d86b1c3adf20f279a97ee1101cfd",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenica-otvechaet-na-uroke-kitajskogo-7f1e5": {
+    "fingerprint": "4152615ea098eaa3db0761e8b2e6a04ca53a88f9ac2727bb406ee4fa21f4dda3",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenica-otvechaet-na-uroke-nemeckogo-d31e3": {
+    "fingerprint": "315e34c9ee14472ddb438875c497a500e8d3560256993e3216377665cdb4e2a5",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenica-pishet-na-doske-frazy-play-tennis-3e643": {
+    "fingerprint": "14b8f9bea3dbf424e3f99f754473cedbd8c169671b7d9ae2c3e1f0ac2aba37fe",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenica-pishet-slovo-na-doske-na-uroke-d6bc5": {
+    "fingerprint": "12517e6a60c643a2e730a8e74ff3806894457c9dcc76f3f7ebddd80a7b2d3127",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenica-rabotaet-s-uchebnikom-i-tetradyu-506b4": {
+    "fingerprint": "8dc50b86f3df94e0c1b61135d17018a7c0d7e38c21e42bbb6fa4494202f89764",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenica-rasskazyvaet-monolog-na-anglijskom-f44ad": {
+    "fingerprint": "5a02f7d28290a203a98932dcda047d231f05b22000da29f87ba9344d70539f5b",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenica-sostavlyaet-predlozheniya-na-doske-69de7": {
+    "fingerprint": "a1fd7ce78df6a60b2085109cde4476884808ab3a4fdd5ba782a5f3e6b3fda826",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenica-vypolnyaet-pismennoe-zadanie-4a00a": {
+    "fingerprint": "69b4f0cab21d5c657ccbfd7b7a7917aa6b344afd181b8e3b57cb84bb5f78f9c3",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenica-vypolnyaet-zadanie-po-kitajskomu-yazyku-68338": {
+    "fingerprint": "83e2a118776020bd9a7955d6e9353c959e0e07452abc042cee3d36ddea8382a8",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenica-zanimaetsya-anglijskim-s-noutbukom-504d4": {
+    "fingerprint": "5e777b6a393e8e740bcd88fedfe04c5c91417d9f9a0adc2bf3c6e9a2cf4fb1fd",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenik-chitaet-po-uchebniku-starters-96aea": {
+    "fingerprint": "26d5da59314b1fbf54f55f0bb6cdddf9ce591d53f93767a4ff9f7dce2f1d808a",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenik-chitaet-tekst-v-uchebnike-22e1f": {
+    "fingerprint": "2c994816f766023fc54f1d724d6c6482bbb9ee1e8b215e357519ebf96dd6841c",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenik-govorit-monolog-na-anglijskom-kak-v-6e02d": {
+    "fingerprint": "fdc47cb3bb09ff76e124061f1063e63337a7c51a080be59b1ab40a965b587f42",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenik-otvechaet-na-voprosy-na-anglijskom-b9df9": {
+    "fingerprint": "12d8ef4559c3352bd409623d36fd3206218b663d0641da3d88dd125fef981f7c",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenik-otvechaet-u-doski-14421": {
+    "fingerprint": "0a66611d0c5844a6d1067b32d1e3ba7d71499a5f1f2f058f4e181beb76777753",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenik-otvechaet-u-doski-s-zapisyami-08c20": {
+    "fingerprint": "72d9a6c959432a4b453e55c8b23ad878b2bcf0c8f8474bffa05b6d809be18072",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenik-pishet-slova-na-doske-90071": {
+    "fingerprint": "ff6e9050a86809a403a8734e1806523b44a16633d5136a95f26f6a5464a3fb10",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenik-vedet-palcem-po-strochke-chitaya-po-341ef": {
+    "fingerprint": "67a58cf3e2d50d8db9f2e96ece360aeb1e7d882cf2ea92eae6b990b02da518ae",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenik-vypolnyaet-pismennoe-zadanie-3b023": {
+    "fingerprint": "92a11728be0b7dbde4d32d6b6996fd2eec8f28cd9e055411aec9b8f924ead27f",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenik-vystupaet-s-mikrofonom-u-doski-be891": {
+    "fingerprint": "25608c0702f71a3c6dc136f3af67b8ec05b39b2aee68e518872cfa0332dffc69",
+    "lastmod": "2026-11-19"
+  },
+  "video/uchenik-zashchishchaet-proekt-na-anglijskom-u-doski-73908": {
+    "fingerprint": "0019f1e3cdcbad7e2415c494b9dbb5ca38f7b2de3900054fb47a0f432e9332aa",
+    "lastmod": "2026-11-19"
+  },
+  "video/ucheniki-foksinburga-na-scene-na-otchetnom-prazdnike-682b9": {
+    "fingerprint": "d6dc7f0da9622c0a9b4eba39b2c0f96c4c4093bae4c1a12ddc185cd58d76c37d",
+    "lastmod": "2026-11-19"
+  },
+  "video/ucheniki-kursa-kitajskogo-yazyka-v-foksinburge-12c33": {
+    "fingerprint": "efb0fd731e8c3b8d180757a084bb5b92db04e3841dabd34e79bdf6bbe5648a6b",
+    "lastmod": "2026-11-19"
+  },
+  "video/ucheniki-na-uroke-nemeckogo-yazyka-82935": {
+    "fingerprint": "1a06ce179116853b5e2cdb82fad62c33e8c2cde870df6432c15beb55c620f119",
+    "lastmod": "2026-11-19"
+  },
+  "video/ucheniki-snimayut-scenku-na-anglijskom-s-hlopushkoj-6f2fa": {
+    "fingerprint": "8a4548313b53fedcd0db144eaa39dc562e4d3facea3ef67514291ee7ac612ffa",
+    "lastmod": "2026-11-19"
+  },
+  "video/ucheniki-vystupayut-na-scene-na-vypusknom-96ba3": {
+    "fingerprint": "5aa5d5a3332c8921cd21de871c84141c6092e72e9d698d1793fc3cb7a1100e55",
+    "lastmod": "2026-11-19"
+  },
+  "video/urok-anglijskogo-dlya-podrostkov-v-klasse-78883": {
+    "fingerprint": "82b580bb80b592cfe7e4cf18b55bffd40f3990fd209d258e005f5d2d4316976a",
+    "lastmod": "2026-11-19"
+  },
+  "video/urok-anglijskogo-v-mini-gruppe-foksinburga-e846e": {
+    "fingerprint": "b0caafdee59d558ff84f927cdf6dc77f442a078cba963a45956053b1098d656b",
+    "lastmod": "2026-11-19"
+  },
+  "video/urok-kitajskogo-uchenica-rabotaet-s-uchebnikom-dc3ad": {
+    "fingerprint": "fc9fd3fedf1a02a412abc8a36660f5415ba712ebd5dd2443c30e1323b35c7f51",
+    "lastmod": "2026-11-19"
+  },
+  "video/urok-nemeckogo-igra-s-kubikom-156c7": {
+    "fingerprint": "a5248fba3f0616f9801818af71db0c25a62483f3c3a1c59ecdcc7664482cd01a",
+    "lastmod": "2026-11-19"
+  },
+  "video/urok-v-klasse-deti-rabotayut-v-tetradyah-67ad1": {
+    "fingerprint": "74c43611abe7f1d3636d02dc6e559f020e1acd622ab705f85cb00d04cfc1e4fa",
+    "lastmod": "2026-11-19"
+  },
+  "video/vesennyaya-akademiya-foksinburga-2026-052d1": {
+    "fingerprint": "5c228928a3a34f7514ebc9b327b63891d5354c0316a67b246a4a11a4273cca8f",
+    "lastmod": "2026-11-19"
+  },
+  "video/vypusknoj-foksinburga-na-scene-vruchenie-nagrad-c1b31": {
+    "fingerprint": "dc83b711a93646595c9ab628f011484c8047027ec01a08d9964b6188fbaa39cd",
+    "lastmod": "2026-11-19"
+  },
+  "video/vypusknoj-shkoly-foksinburg-2025-c31a7": {
+    "fingerprint": "65c959675c6b4ef2125491ba3af6163388fdfd05bc8265ad23cd7ffa105486ff",
+    "lastmod": "2026-11-19"
+  },
+  "video/vypusknoj-shkoly-foksinburg-2025-prazdnik-i-nagrazhdenie-b6e03": {
+    "fingerprint": "5c3379b9aa427e92f51b3bc43403d3ea17179a9465fff62d55b1b9522f9f1946",
+    "lastmod": "2026-11-19"
+  },
+  "video/vystuplenie-uchenikov-na-scene-na-vypusknom-3967e": {
+    "fingerprint": "afc3e2ed32c84cac203d090d0381c81e3b9e29a2d5f911c5fba3be4fb440b2e1",
+    "lastmod": "2026-11-19"
+  },
+  "vpr-anglijskij": {
+    "fingerprint": "3031784b1580410bd3a592061aefb5bc175fdb14e4fa8a55603aa02e9e2f5d22",
+    "lastmod": "2026-11-02"
+  },
+  "vypusknoj-2026": {
+    "fingerprint": "835b3e1bb75dccccb3a4452ca13cae2b6d7f96b3364d414005281a0ef696dbc8",
+    "lastmod": "2026-11-02"
+  },
+  "zhizn-shkoly": {
+    "fingerprint": "1a8591fbf7ee620593866889608a440b74aeda76cdc18aa3d86353bfc53c7d06",
+    "lastmod": "2026-11-02"
+  }
+}
