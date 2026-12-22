@@ -814,6 +814,7 @@ def wrap_page(alias: str, content: str, shapka: str, footer: str, meta: dict, no
                 '<span class="fxb-eyebrow">',
                 crumbs_nav_html(crumbs) + '<span class="fxb-eyebrow">', 1)
     content, footer = seo_online_events.prepare(alias, content, footer)
+    content, footer = seo_online_events.prepare_general(alias, content, footer, skip=noindex or christmas_story)
     body = content if alias == "index" else ((shapka if not christmas_story else "") + "\n" + content + "\n" + footer)
     return (
         "<!DOCTYPE html>\n"
