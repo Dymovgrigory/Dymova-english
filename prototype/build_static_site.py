@@ -36,6 +36,7 @@ from __future__ import annotations
 import seo_lastmod
 import blog_check
 import seo_opportunities
+import seo_online_links
 import blog_rtb
 import christmas_campaign
 import argparse
@@ -875,6 +876,7 @@ def main() -> None:
                 content += read("block_christmas_party_form.html")
         # Мини-проверка + онлайн-диагностика в топовых статьях (blog_check.py)
         content = seo_opportunities.inject(alias, content)
+        content = seo_online_links.inject(alias, content)
         content = blog_check.inject(alias, content)
         meta = dict(seo_meta.get(alias, {}))
         if not meta.get("title") or not meta.get("description"):
