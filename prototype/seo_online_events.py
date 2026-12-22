@@ -49,10 +49,10 @@ def _remove_footer_modal(footer):
         raise ValueError("Unexpected footer script")
     return text[:start] + text[end:]
 
-def _patch_form(fragment, *, compact):
+def _patch_form(fragment, *, compact, online=True):
     if fragment.count(MODAL) != 1 or fragment.count(FORM) != 1:
         raise ValueError("Expected exactly one online form")
-    if compact:
+    if compact and online:
         fragment = _one(fragment, AGE_OLD, AGE_NEW)
     # Session Replay is consented in the existing analytics loader. Mask
     # the complete modal including dynamically inserted input fields, and
@@ -64,13 +64,15 @@ def _patch_form(fragment, *, compact):
     fragment = _one(fragment,
         '<form class="' + form_class + '" id="fxbZform"',
         '<form class="' + form_class + ' ym-disable-submit" id="fxbZform"')
-    fragment = _one(fragment, OPEN,
-        OPEN + "if(window.FXBOnlineFunnel)window.FXBOnlineFunnel.mark('form_open');")
+    if online:
+        fragment = _one(fragment, OPEN,
+            OPEN + "if(window.FXBOnlineFunnel)window.FXBOnlineFunnel.mark('form_open');")
     # Existing lead_submit/generate_lead callback is missing in stale static
     # fragments. Restore it after actual API success only; no new goal ID.
-    fragment = _one(fragment, SUCCESS,
-        "if(data&&data.ok){if(typeof window.fxbTrackLead==='function')window.fxbTrackLead();"
-        "if(window.FXBOnlineFunnel)window.FXBOnlineFunnel.mark('lead_ok');window.fxbZSuccess();}")
+    success_hook = ("if(data&&data.ok){if(typeof window.fxbTrackLead==='function')window.fxbTrackLead();"
+                    + ("if(window.FXBOnlineFunnel)window.FXBOnlineFunnel.mark('lead_ok');" if online else "")
+                    + "window.fxbZSuccess();}")
+    fragment = _one(fragment, SUCCESS, success_hook)
     # Lock immediately before fetch and clear on both response/error. Keep
     # validation and original request payload unchanged, including all fields.
     handler = "fxbForm.addEventListener('submit',function(e){\n      e.preventDefault();"
@@ -97,6 +99,26 @@ def prepare(alias, content, footer):
         raise ValueError("Unexpected number of content modals")
     if (content + footer).count(MODAL) != 1 or (content + footer).count(FORM) != 1:
         raise ValueError("Duplicate online form after normalization")
+    return content, footer
+
+def prepare_general(alias, content, footer, *, skip=False):
+    """Normalize the exact same legacy form on other indexable pages only.
+
+    Preserve current fields, required values, endpoint and form payload.
+    Skip index/Christmas/noindex, and leave any new/custom content without the
+    known stale success marker alone. The direct diagnostic form is untouched.
+    """
+    if skip or alias == "index" or alias in ONLINE:
+        return content, footer
+    if content.count(MODAL) == 1 and content.count(SUCCESS) == 1:
+        content = _patch_form(content, compact=False, online=False)
+        footer = _remove_footer_modal(footer)
+    elif content.count(MODAL) == 0 and footer.count(MODAL) == 1 and footer.count(SUCCESS) == 1:
+        footer = _patch_form(footer, compact=True, online=False)
+    else:
+        return content, footer
+    if (content + footer).count(MODAL) != 1 or (content + footer).count(FORM) != 1:
+        raise ValueError("Unexpected general form after normalization: " + alias)
     return content, footer
 
 def snippet(alias):
