@@ -146,6 +146,7 @@ class TestFreeOnlineTrial(unittest.TestCase):
             raw=build.read(aliases[alias])
             self.assertIn("foxi-single-age-v2",raw,alias)
             self.assertEqual(editorial.render(raw,n,a,article),raw,alias)
+            self.assertIn(f'<h1>Английский онлайн <span>для ребёнка {n} лет</span></h1>',raw,alias)
             self.assertEqual(raw.count("<h1>"),1,alias)
             self.assertEqual(raw.count('class="fh-hero"'),1,alias)
             self.assertEqual(raw.count('data-fxb-subject="Первое бесплатное пробное занятие онлайн"'),2,alias)

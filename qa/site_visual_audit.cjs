@@ -48,7 +48,13 @@ fs.mkdirSync(out,{recursive:true});
             return r.width>0&&r.height>0&&s.visibility!=="hidden"&&s.display!=="none";
           });
           const describe=e=>({tag:e.tagName,cls:String(e.className).slice(0,90),text:(e.textContent||"").trim().slice(0,95),right:Math.round(e.getBoundingClientRect().right),left:Math.round(e.getBoundingClientRect().left)});
+          const heroTitle=root.querySelector(".fh-hero h1");
+          const lineHeight=heroTitle?parseFloat(getComputedStyle(heroTitle).lineHeight):0;
+          const firstTrial=visible.find(e=>e.getAttribute("data-fxb-subject")==="Первое бесплатное пробное занятие онлайн");
           return {viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,
+            heroTitleLines:heroTitle&&lineHeight?Math.round(heroTitle.getBoundingClientRect().height/lineHeight):null,
+            firstTrialBottom:firstTrial?Math.round(firstTrial.getBoundingClientRect().bottom):null,
+            singleAge:root.classList.contains("foxi-single-age-v2"),
             pageHeight:document.documentElement.scrollHeight, contentHeight:Math.round(root.getBoundingClientRect().height),
             redesigned:root.classList.contains("foxi-hub-v2"),
             sections:root.querySelectorAll("section").length,
@@ -78,5 +84,8 @@ fs.mkdirSync(out,{recursive:true});
   // Set SITE_VISUAL_STRICT=1 on subsequent release candidates.
   if (rows.some(r=>(r.redesigned||process.env.SITE_VISUAL_STRICT==="1") && (r.scrollWidth>r.viewport+4||r.h1!==1||r.trialButtons.some(x=>x.height<44)))) {
     throw new Error("Visual geometric checks failed; inspect screenshots before release.");
+  }
+  if (rows.some(r=>r.singleAge && (r.heroTitleLines===null||r.heroTitleLines>4||r.firstTrialBottom===null||r.firstTrialBottom>900))) {
+    throw new Error("Single-age hero title or primary action extends beyond the editorial first-screen budget.");
   }
 })().catch(e=>{console.error(e);process.exitCode=1});

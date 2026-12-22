@@ -47,7 +47,7 @@ def render(legacy,n,a,article):
     return '<div id="fxb-page" class="foxi-hub-v2 foxi-single-age-v2">'+CSS+SINGLE_CSS+f'''<main class="fh">
 <section class="fh-hero" id="fh-hero"><div class="fh-wrap">
 <nav class="fh-crumbs" aria-label="Навигация"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span>{n} лет</span></nav>
-<div class="fh-hero-grid"><div><span class="fh-label">Онлайн из любого города · {n} лет</span><h1>{esc(article["title"])}</h1><p class="fh-lead">Живые уроки в Zoom. Ориентир по программе — {esc(a["step"])}. Точную ступень определит методист на бесплатной диагностике.</p>
+<div class="fh-hero-grid"><div><span class="fh-label">Онлайн из любого города · {n} лет</span><h1>Английский онлайн <span>для ребёнка {n} лет</span></h1><p class="fh-lead">Живые уроки в Zoom. Ориентир — {esc(a["step"])}. Уточним уровень на бесплатной диагностике.</p>
 <div class="fh-facts"><div class="fh-fact"><strong>До 7</strong><span>детей в группе</span></div><div class="fh-fact"><strong>2 × 60</strong><span>минут в неделю</span></div><div class="fh-fact"><strong>9 000 ₽</strong><span>в месяц, группа</span></div></div>
 <div class="fh-actions">{trial_action("Онлайн по возрасту: первый экран")}{action("Бесплатная диагностика","Бесплатная диагностика",False,"Блог")}</div><p class="fh-note">Первый пробный онлайн-урок бесплатный. Время и формат согласует администратор.</p></div>
 <figure class="fh-hero-art"><img src="/article-images/online/{art}.webp" alt="Иллюстрация: учебный уголок для онлайн-занятий" fetchpriority="high" decoding="async"><figcaption>Живое обучение с педагогом Фоксинбурга.</figcaption></figure></div></div></section>
