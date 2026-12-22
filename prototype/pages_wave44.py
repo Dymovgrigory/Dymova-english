@@ -289,7 +289,7 @@ def age_cards(exclude=None):
 
 
 # ---------------------------------------------------------------- возрастная страница
-def age_page(a):
+def _legacy_age_page(a):
     url = SITE + "/" + a["slug"]
     progs = "".join('<div><b>%s</b><small>%s</small><p>%s</p></div>' % (STEPS[s][0], STEPS[s][1], STEPS[s][2]) for s in a["steps"])
     vs = videos(a["topics"])
@@ -339,6 +339,17 @@ def age_page(a):
               {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in a["faq"]]}),
           ]
     return "\n".join(h)
+
+
+def age_page(a):
+    """Render from the preserved legacy structured data and age-specific facts."""
+    import re
+    import website_online_age
+    legacy = _legacy_age_page(a)
+    schemas = re.findall(r'<script type="application/ld\+json">.*?</script>', legacy, re.S)
+    if len(schemas) != 4:
+        raise ValueError("Unexpected age landing schema count")
+    return website_online_age.render(a, AGES, STEPS, videos(a["topics"]), schemas, HOW)
 
 
 # ---------------------------------------------------------------- хаб

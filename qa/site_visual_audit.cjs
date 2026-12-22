@@ -8,6 +8,9 @@ const out=process.argv[2] || "visual-audit";
 const pages=[
   ["online-hub","/online-zanyatiya/"],
   ["online-age","/onlajn-anglijskij-7-10-let/"],
+  ["online-age-5-6","/onlajn-anglijskij-5-6-let/"],
+  ["online-age-11-14","/onlajn-anglijskij-11-14-let/"],
+  ["online-age-15-17","/onlajn-anglijskij-15-17-let/"],
   ["online-single-age","/onlajn-anglijskij-dlya-detej-9-let/"],
   ["online-city","/geo/moskva/"],
   ["trial","/probnoe-zanyatie/"],
