@@ -3,7 +3,7 @@
 
 Тексты курсов НЕ дублируются: читаем те же словари SP2–SP5, PRICE и SCHOOL,
 по которым собираются презентации для родителей
-(presentations/spotlight/content.py). Правка текста курса — только там,
+(media/presentations/spotlight/content.py). Правка текста курса — только там,
 сайт и презентация меняются вместе.
 """
 from __future__ import annotations

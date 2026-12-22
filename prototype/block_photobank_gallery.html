@@ -130,7 +130,7 @@
   #fxb-gallery .fxb-scard:nth-child(5){--i:4}#fxb-gallery .fxb-scard:nth-child(6){--i:5}
   #fxb-gallery .fxb-scard:nth-child(7){--i:6}#fxb-gallery .fxb-scard:nth-child(8){--i:7}
   #fxb-gallery .fxb-scard:nth-child(9){--i:8}#fxb-gallery .fxb-scard:nth-child(10){--i:9}
-  #fxb-gallery .fxb-sticky{position:sticky;top:calc(var(--stack-top) + var(--i,0)*var(--stack-step));transform-origin:center top;will-change:transform,filter}
+  #fxb-gallery .fxb-sticky{position:sticky;top:calc(var(--stack-top) + var(--i,0)*var(--stack-step));transform-origin:center top;will-change:transform}
   #fxb-gallery .fxb-frame{position:relative;height:var(--card-h);margin:0;border-radius:34px;overflow:hidden;cursor:pointer;background:#241a36;box-shadow:0 30px 70px -28px rgba(36,26,54,.55)}
   /* Фото показывается целиком (contain), поля заполнены размытой копией фото */
   #fxb-gallery .fxb-frame::before{content:"";position:absolute;inset:0;background-image:var(--ph);background-size:cover;background-position:center;filter:blur(28px) brightness(.65);transform:scale(1.25)}
@@ -178,24 +178,33 @@ window.fxbGalleryInit=function(){
     if(reduced||N<2)return;
     var vh=window.innerHeight;
     for(var i=0;i<N-1;i++){
-      var nextTop=wraps[i+1].getBoundingClientRect().top;
-      var rest=tops[i+1];
-      var p=1-(nextTop-rest)/(vh-rest);
+      var card=stickies[i], next=wraps[i+1];
+      if(!card||!next) continue;
+      var nextTop=next.getBoundingClientRect().top;
+      var rest=tops[i+1]||0;
+      var denom=vh-rest;
+      var p=denom?1-(nextTop-rest)/denom:0;
       p=Math.max(0,Math.min(1,p));
       var target=1-(N-1-i)*0.03;
-      stickies[i].style.transform='scale('+(1-p*(1-target)).toFixed(4)+')';
-      stickies[i].style.filter='brightness('+(1-p*0.22).toFixed(3)+')';
+      // Только scale. filter на position:sticky каждый кадр роняет вкладку
+      // при быстром скролле (Chrome/Safari: Aw Snap).
+      card.style.transform='scale('+(1-p*(1-target)).toFixed(4)+')';
     }
   }
+  root.__fxbGalleryUpdate=update;
   function measure(){
-    tops=stickies.map(function(s){var t=parseFloat(getComputedStyle(s).top);return isNaN(t)?0:t});
+    tops=stickies.map(function(s){if(!s)return 0;var t=parseFloat(getComputedStyle(s).top);return isNaN(t)?0:t});
     update();
   }
   var tick=false;
   if(!window.__fxbGalleryBound){
     window.__fxbGalleryBound=true;
     window.addEventListener('scroll',function(){
-      if(!tick){tick=true;requestAnimationFrame(function(){update();tick=false});}
+      if(!tick){tick=true;requestAnimationFrame(function(){
+        tick=false;
+        var r=document.getElementById('fxb-gallery');
+        if(r&&r.__fxbGalleryUpdate) r.__fxbGalleryUpdate();
+      });}
     },{passive:true});
     window.addEventListener('resize',function(){if(window.fxbGalleryInit)window.fxbGalleryInit()});
   }

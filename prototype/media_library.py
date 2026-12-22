@@ -21,9 +21,25 @@ MANIFEST = Path(__file__).resolve().parent / "media" / "manifest.json"
 
 @lru_cache(maxsize=1)
 def load_manifest() -> dict:
-    if not MANIFEST.exists():
-        return {"series": {}, "items": []}
-    return json.loads(MANIFEST.read_text(encoding="utf-8"))
+    data = (json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists()
+            else {"series": {}, "items": []})
+    # Материалы из Telegram-канала «Видео/Фото Фоксинбург» — отдельный манифест,
+    # чтобы build_media.py его не перезаписал (tg_media_import.py).
+    tg = MANIFEST.with_name("manifest_tg.json")
+    if tg.exists():
+        extra = json.loads(tg.read_text(encoding="utf-8"))
+        data["items"] = list(data.get("items", [])) + extra.get("items", [])
+        if isinstance(data.get("series"), dict):
+            data["series"].update(extra.get("series", {}))
+    # Человеческие SEO-названия роликов (01.11.2026) — media/video_titles.json
+    vt = MANIFEST.with_name("video_titles.json")
+    if vt.exists():
+        titles = json.loads(vt.read_text(encoding="utf-8"))
+        for it in data.get("items", []):
+            if it.get("id") in titles:
+                it["alt"] = titles[it["id"]]
+                it["title_override"] = True
+    return data
 
 
 def items(series: str | None = None, mtype: str | None = None,
@@ -420,7 +436,7 @@ def video_meta(src: str) -> dict:
     return VIDEO_METADATA.get(key, {})
 
 
-def video_jsonld(it: dict, title: str) -> str:
+def video_jsonld(it: dict, title: str, extra: dict | None = None) -> str:
     """VideoObject из реальных данных манифеста (дата/событие/постер) —
     видео попадают в видео-поиск Яндекса/Google. Ничего не выдумываем."""
     import re
@@ -440,6 +456,11 @@ def video_jsonld(it: dict, title: str) -> str:
     meta = video_meta(it["src"])
     if meta.get("duration"):
         data["duration"] = meta["duration"]
+    elif it.get("duration"):
+        _d = int(round(float(it["duration"])))
+        data["duration"] = "PT%dM%dS" % (_d // 60, _d % 60) if _d >= 60 else "PT%dS" % _d
+    if extra:
+        data.update(extra)
     if not data["uploadDate"]:
         if meta.get("uploadDate"):
             data["uploadDate"] = meta["uploadDate"]
