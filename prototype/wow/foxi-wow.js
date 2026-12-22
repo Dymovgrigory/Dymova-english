@@ -44,6 +44,27 @@
       }
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
     targets.forEach((n) => io.observe(n));
+
+    // Быстрый скролл проскакивает кадр IntersectionObserver: блок уже выше
+    // экрана, колбэк видит isIntersecting=false и класс так и не ставится.
+    // Контент остаётся с opacity 0 и blur — страница выглядит сломанной.
+    let left = targets.slice();
+    let raf = 0;
+    const catchup = () => {
+      raf = 0;
+      const line = window.innerHeight * 0.92;
+      left = left.filter((el) => {
+        if (!el.isConnected || el.classList.contains('is-in')) return false;
+        if (el.getBoundingClientRect().top < line) {
+          el.classList.add('is-in');
+          io.unobserve(el);
+          return false;
+        }
+        return true;
+      });
+    };
+    window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(catchup); }, { passive: true });
+    catchup();
   }
 
   /* ---------- 2. Магнитные CTA-кнопки (приём Magnet из motionsites) ---------- */
@@ -128,7 +149,60 @@
     if (h1) h1.classList.add('wow-hero-in');
   }
 
+  function partyOver() {
+    return Date.now() >= Date.parse('2026-11-01T00:00:00+03:00');
+  }
+
+  function initParty() {
+    document.querySelectorAll('.fxb-party').forEach((node) => node.remove());
+    const existing = document.getElementById('fxb-spook');
+    if (partyOver()) {
+      if (existing) existing.remove();
+      return;
+    }
+    const hero = document.querySelector('#fxb-hero');
+    if (!hero || !hero.querySelector('.fxb-slogan') || existing) return;
+    if (!document.querySelector('link[data-party]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = '/wow/foxi-wow.css?v=20261029spook2';
+      link.dataset.party = '1';
+      document.head.appendChild(link);
+    }
+    const section = document.createElement('section');
+    section.id = 'fxb-spook';
+    section.setAttribute('aria-label', 'Жуткая вечеринка');
+    section.innerHTML =
+      '<div class="fxb-spook-lights" aria-hidden="true"></div>' +
+      '<div class="fxb-spook-grid">' +
+        '<figure class="fxb-spook-visual">' +
+          '<img src="/assets/party-banner.jpg" alt="Жуткая вечеринка: лисёнок среди тыкв и огней" width="1280" height="714">' +
+        '</figure>' +
+        '<div class="fxb-spook-copy">' +
+          '<p class="fxb-spook-kicker">30 и 31 октября</p>' +
+          '<h2>Жуткая вечеринка</h2>' +
+          '<p class="fxb-spook-lead">На этой неделе разговорного клуба не будет. Вместо него — два вечера.</p>' +
+          '<article class="fxb-spook-card">' +
+            '<time>Пятница, 30 октября · 18:30</time>' +
+            '<strong>Жуткая вечеринка</strong>' +
+            '<span>Осталось 4 места</span>' +
+          '</article>' +
+          '<article class="fxb-spook-card">' +
+            '<time>Суббота, 31 октября · 19:30</time>' +
+            '<strong>Квест «Воронье гнездо»</strong>' +
+            '<span>12+ · осталось 2 места</span>' +
+          '</article>' +
+          '<div class="fxb-spook-actions">' +
+            '<a class="fxb-spook-tel" href="tel:+79939232309">8 993 923-23-09</a>' +
+            '<button type="button" class="fxb-spook-vk" data-fxb-zayavka data-fxb-subject="Жуткая вечеринка" data-fxb-window="Жуткая вечеринка">Записаться</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    hero.insertAdjacentElement('afterend', section);
+  }
+
   function boot() {
+    initParty();
     initReveal();
     initMagnets();
     initTilt();

@@ -45,7 +45,7 @@
           <a href="tel:+79939232309">8 993 923-23-09</a>
           <a href="tel:+79167323169">8 916 732-31-69</a>
           <a href="mailto:school@foxinburg-edu.ru">school@foxinburg-edu.ru</a>
-          <span class="fxb-ft-text">Ежедневно 9:00 — 21:00</span>
+          <span class="fxb-ft-text">Пн–Пт 9:00–21:00, Сб 10:00–16:00</span>
         </div>
       </div>
 
@@ -91,6 +91,7 @@
         <a href="/nemeckij-yazyk">Немецкий</a>
         <a href="/kitajskij-yazyk">Китайский</a>
         <a href="/ispanskij-yazyk">Испанский</a>
+        <a href="/russkij-kak-inostrannyj">Русский как иностранный</a>
       </div>
 
       <!-- Колонка 5: Родителям -->
@@ -110,6 +111,7 @@
         <h2>О школе</h2>
         <a href="/about">О нас</a>
         <a href="/zhizn-shkoly">Жизнь школы</a>
+        <a href="/video">Видео с уроков</a>
         <a href="/meropriyatiya">Мероприятия</a>
         <a href="/letnyaya-akademiya">Летняя академия</a>
         <a href="/vesennyaya-akademiya-2026">Весенняя академия</a>
@@ -204,9 +206,9 @@
 #fxb-page .fxb-zform{display:grid;gap:14px}
 #fxb-page .fxb-zfield{display:grid;gap:6px}
 #fxb-page .fxb-zfield span{font-size:12.5px;font-weight:700;color:var(--purple-2);letter-spacing:.02em}
-#fxb-page .fxb-zfield input{font-family:inherit;font-size:15px;font-weight:500;color:var(--ink);padding:13px 16px;border:1.6px solid rgba(57,40,82,.14);border-radius:13px;background:#faf8fe;transition:border-color .2s,box-shadow .2s;width:100%}
-#fxb-page .fxb-zfield input:focus{outline:0;border-color:var(--purple-2);box-shadow:0 0 0 3px rgba(102,45,146,.12)}
-#fxb-page .fxb-zfield.fxb-zerr input{border-color:#e0526a;background:#fdf2f4}
+#fxb-page .fxb-zfield input,#fxb-page .fxb-zfield select{font-family:inherit;font-size:15px;font-weight:500;color:var(--ink);padding:13px 16px;border:1.6px solid rgba(57,40,82,.14);border-radius:13px;background:#faf8fe;transition:border-color .2s,box-shadow .2s;width:100%}
+#fxb-page .fxb-zfield input:focus,#fxb-page .fxb-zfield select:focus{outline:0;border-color:var(--purple-2);box-shadow:0 0 0 3px rgba(102,45,146,.12)}
+#fxb-page .fxb-zfield.fxb-zerr input,#fxb-page .fxb-zfield.fxb-zerr select{border-color:#e0526a;background:#fdf2f4}
 #fxb-page .fxb-btn-main,#fxb-page .fxb-zsubmit{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:6px;padding:16px 28px;border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:15.5px;color:#fff;border-radius:100px;background:linear-gradient(135deg,var(--purple-2),var(--purple-3));box-shadow:0 16px 34px -12px rgba(102,45,146,.8);transition:transform .25s,box-shadow .25s}
 #fxb-page .fxb-btn-main:hover,#fxb-page .fxb-zsubmit:hover{transform:translateY(-2px);box-shadow:0 22px 44px -12px rgba(102,45,146,.95)}
 #fxb-page .fxb-zsubmit svg{width:18px;height:18px;stroke:#fff}
@@ -267,19 +269,31 @@
   /* Отправка заявки на свой /api/lead. На страницах, где контент уже содержит
      свой zayavka-модуль (window.__fxbZayavkaBound), обработчик там — не дублируем. */
   var fxbForm=root.querySelector('#fxbZform');
+  if(fxbForm&&!fxbForm.querySelector('[name="Child"]')){
+    var childField=document.createElement('label');childField.className='fxb-zfield';childField.innerHTML='<span>Имя ребёнка</span><input type="text" name="Child" aria-required="true" autocomplete="off" placeholder="Имя ребёнка" required>';
+    var ageField=document.createElement('label');ageField.className='fxb-zfield';ageField.innerHTML='<span>Возраст ребёнка</span><select name="Age" aria-required="true" required><option value="">Выберите возраст</option><option value="6–8 лет">6–8 лет</option><option value="7–9 лет">7–9 лет</option><option value="9–11 лет">9–11 лет</option></select>';
+    var phoneField=fxbForm.querySelector('[name="Phone"]');
+    if(phoneField){fxbForm.insertBefore(childField,phoneField.closest('.fxb-zfield'));fxbForm.insertBefore(ageField,phoneField.closest('.fxb-zfield'));}
+  }
   if(fxbForm&&!window.__fxbZayavkaBound){
     fxbForm.addEventListener('submit',function(e){
       e.preventDefault();
       var nameEl=fxbForm.querySelector('[name="Name"]');
+      var childEl=fxbForm.querySelector('[name="Child"]');
+      var ageEl=fxbForm.querySelector('[name="Age"]');
       var phoneEl=fxbForm.querySelector('[name="Phone"]');
       var name=(nameEl&&nameEl.value||'').trim();
+      var child=(childEl&&childEl.value||'').trim();
+      var age=(ageEl&&ageEl.value||'').trim();
       var phone=(phoneEl&&phoneEl.value||'').trim();
       var errBox=fxbForm.querySelector('.js-errorbox-all .js-rule-error-all');
-      [nameEl,phoneEl].forEach(function(el){if(el)el.closest('.fxb-zfield').classList.remove('fxb-zerr');});
-      if(!name||!phone){
+      [nameEl,childEl,ageEl,phoneEl].forEach(function(el){if(el)el.closest('.fxb-zfield').classList.remove('fxb-zerr');});
+      if(!name||!child||!age||!phone){
         if(!name&&nameEl)nameEl.closest('.fxb-zfield').classList.add('fxb-zerr');
+        if(!child&&childEl)childEl.closest('.fxb-zfield').classList.add('fxb-zerr');
+        if(!age&&ageEl)ageEl.closest('.fxb-zfield').classList.add('fxb-zerr');
         if(!phone&&phoneEl)phoneEl.closest('.fxb-zfield').classList.add('fxb-zerr');
-        if(errBox){errBox.textContent='Укажите имя и телефон.';errBox.closest('.js-errorbox-all').style.display='block';}
+        if(errBox){errBox.textContent='Заполните имя родителя, имя и возраст ребёнка, телефон.';errBox.closest('.js-errorbox-all').style.display='block';}
         return;
       }
       if(errBox)errBox.closest('.js-errorbox-all').style.display='none';
@@ -291,7 +305,7 @@
       fetch('https://bot.dymova-english.ru/api/lead',{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({fio_parent:name,phone:phone,course:subject,comment:section,source:'Сайт dymova-english.ru — '+(subject||'заявка')+' ('+page+')'})
+        body:JSON.stringify({fio_parent:name,fio_child:child,age:age,phone:phone,course:subject,comment:section,source:'Сайт dymova-english.ru — '+(subject||'заявка')+' ('+page+')'})
       }).then(function(r){return r.json();}).then(function(data){
         if(submitBtn)submitBtn.disabled=false;
         if(data&&data.ok){window.fxbZSuccess();}

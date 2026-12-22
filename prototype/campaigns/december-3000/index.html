@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta name="description" content="Запишитесь на занятия в декабре и получите скидку 3 000 ₽ на абонемент на первый месяц. Только для новых клиентов Фоксинбурга.">
+<meta name="theme-color" content="#3a2953">
+<title>Скидка 3 000 ₽ в декабре · Фоксинбург</title>
+<link rel="stylesheet" href="/december-3000/design.css">
+<script src="/december-3000/form.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a class="wordmark" href="/">Фоксинбург<span>Языковая школа</span></a>
+    <a class="school-link" href="/">Сайт школы <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main>
+  <section class="hero" aria-labelledby="offer">
+    <img class="hero-image" src="/december-3000/winter-foxi.webp" alt="" fetchpriority="high" width="1800" height="720">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <h1 id="offer">Скидка <span>3 000 ₽</span></h1>
+        <p>Запишитесь на занятия в декабре и получите скидку на абонемент на первый месяц. Только для новых клиентов.</p>
+        <a class="button primary" href="#booking">Записаться по акции <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </section>
+  <div class="wrap booking" id="booking">
+    <aside class="terms" aria-labelledby="terms-title">
+      <h2 id="terms-title">Условия акции</h2>
+      <dl>
+        <div><dt>Для кого</dt><dd>Только для новых клиентов</dd></div>
+        <div><dt>Когда записаться</dt><dd>С 1 по 31 декабря 2026 года включительно</dd></div>
+        <div><dt>На что действует скидка</dt><dd>На абонемент на первый месяц занятий</dd></div>
+      </dl>
+    </aside>
+    <section class="form-panel" aria-labelledby="form-title">
+<h2 id="form-title">Оставьте заявку</h2>
+<p id="form-intro">Администратор свяжется с вами и поможет подобрать группу и расписание.</p>
+<form id="enrollment" method="post">
+<fieldset disabled id="fields">
+<label>Имя родителя<input name="fio_parent" autocomplete="name" required maxlength="80"></label>
+<label>Телефон<input name="phone" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00" required maxlength="20"></label>
+<div class="pair">
+<label>Имя ученика<input name="fio_child" required maxlength="80"></label>
+<label>Возраст, лет<input name="age" type="number" inputmode="numeric" min="1" max="99" required></label>
+</div>
+<label>Удобный филиал<select name="branch" required>
+<option value="">Выберите филиал</option><option>Лихачёвский проспект, 76к1</option><option>Проспект Ракетостроителей, 9к3</option><option>Молодёжная улица, 10А</option><option>Новый бульвар, 21к3</option><option>Помогите выбрать</option>
+</select></label>
+<label>Какие занятия интересуют? <small>Необязательно</small><input name="course" maxlength="100" placeholder="Например, английский для школьника"></label>
+<label class="check"><input name="consent" type="checkbox" required><span>Согласен на обработку персональных данных согласно <a href="/policy" target="_blank" rel="noopener">политике конфиденциальности</a>.</span></label>
+<button type="submit" class="button submit">Отправить заявку <span aria-hidden="true">↗</span></button>
+</fieldset>
+</form>
+<p id="status" role="status"></p>
+<noscript><p>Включите JavaScript, чтобы отправить заявку, или <a href="/">свяжитесь со школой</a>.</p></noscript>
+    </section>
+  </div>
+</main>
+<footer class="wrap footer">
+  <a href="/">Фоксинбург</a>
+  <a href="/policy">Политика конфиденциальности</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,70 @@
+/* Зимний декор главной */
+.fxw-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:901}
+.fxw-canopy{
+  display:flex;align-items:flex-start;position:relative;left:50%;transform:translateX(-50%);
+  width:100vw;margin:10px 0 0;
+  height:clamp(88px,11vw,145px);pointer-events:none;user-select:none;
+  filter:drop-shadow(0 5px 13px #ffc56b61);
+}
+.fxw-garland{display:block;width:100%;height:100%;object-fit:fill}
+#fxb-hero .fxb-slogan.fxw-slogan{padding-top:4px;padding-bottom:6px}
+.fxw-scene{
+  position:relative;display:flex;align-items:flex-end;justify-content:space-between;
+  width:min(100%,1050px);height:clamp(136px,15vw,206px);
+  background:radial-gradient(ellipse 48% 18% at 50% 98%,#7a9dc23b,transparent);
+}
+.fxw-tree{
+  display:block;width:min(32%,235px);height:100%;object-fit:contain;object-position:center bottom;
+  pointer-events:none;user-select:none;filter:drop-shadow(0 5px 15px #ffc56b29);
+}
+#fxb-hero .fxw-snowman{
+  position:relative;width:clamp(75px,11vw,132px);margin:0 0 8px;
+  padding:0;border:0;background:none;cursor:pointer;
+  filter:drop-shadow(0 6px 14px #10122970);
+}
+#fxb-hero .fxw-snowman img{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+#fxb-hero .fxw-snowman:disabled{cursor:default}
+#fxb-hero .fxw-snowman:focus-visible{outline:2px solid #ffda89;outline-offset:5px;border-radius:12px}
+.fxw-hop{animation:fxwHop .61s ease-out}
+@keyframes fxwHop{0%,100%{transform:translateY(0)}38%{transform:translateY(-15px) rotate(-5deg)}72%{transform:translateY(0) rotate(2deg)}}
+
+.fxw-prop{
+  display:block;object-fit:contain;pointer-events:none;user-select:none;
+  filter:drop-shadow(0 9px 10px #46334c25);
+}
+.fxw-heading-left>.fxw-prop,.fxw-heading-right>.fxw-prop{width:86px;height:72px}
+.fxw-heading-left>.fxw-prop{transform:rotate(-9deg)}
+.fxw-heading-right>.fxw-prop{transform:rotate(7deg)}
+#fxb-onboarding .fxw-lantern{gap:12px 24px;align-items:center;flex-wrap:wrap}
+.fxw-lantern>.fxw-prop{width:80px;height:103px;filter:drop-shadow(0 6px 14px #cc822954)}
+#fxb-team .fxw-team-photo{display:grid;justify-items:center;row-gap:12px;margin:0 auto 46px}
+#fxb-team .fxw-team-photo>.fxb-team-real{width:100%;margin:0}
+#fxb-team .fxw-team-photo>.fxw-prop{width:90px;height:104px}
+#fxb-pricing .fxw-presents>.fxw-prop{width:90px;height:98px;margin:0 auto 12px}
+#fxb-contacts .fxw-sled>.fxw-prop{width:clamp(115px,17vw,220px);height:clamp(82px,12vw,155px);margin:8px 0 0 auto}
+
+@media(min-width:1000px){
+  #fxb-benefits .fxw-heading-left,#fxb-lang .fxw-heading-right{
+    position:relative;padding-inline:clamp(130px,14vw,170px);
+  }
+  .fxw-heading-left>.fxw-prop,.fxw-heading-right>.fxw-prop{
+    position:absolute;top:50%;width:clamp(118px,12vw,150px);height:125px;
+  }
+  .fxw-heading-left>.fxw-prop{left:0;transform:translateY(-50%) rotate(-9deg)}
+  .fxw-heading-right>.fxw-prop{right:0;transform:translateY(-50%) rotate(7deg)}
+  #fxb-team .fxw-team-photo{grid-template-columns:minmax(0,1fr) minmax(0,760px) minmax(0,1fr);align-items:end}
+  #fxb-team .fxw-team-photo>.fxb-team-real{grid-column:2}
+  #fxb-team .fxw-team-photo>.fxw-prop{width:min(90%,170px);height:clamp(135px,16vw,205px)}
+  #fxb-pricing .fxw-presents>.fxw-prop{position:absolute;left:1%;top:-25px;width:126px;height:136px;margin:0}
+}
+@media(max-width:760px){
+  .fxw-canopy{height:clamp(58px,17vw,108px);margin-top:6px}
+  .fxw-scene{height:clamp(102px,32vw,164px)}
+  #fxb-hero .fxw-snowman{width:clamp(64px,20vw,106px);margin-bottom:4px}
+  #fxb-onboarding .fxw-lantern{flex-direction:column}
+  .fxw-lantern>.fxw-prop{width:57px;height:72px}
+}
+@media(prefers-reduced-motion:reduce){
+  .fxw-snow{display:none}
+  .fxw-hop{animation:none}
+}

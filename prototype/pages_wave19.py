@@ -88,39 +88,39 @@ W19_POST_2 = dict(B.BLOG_FEED, **{
         ("p", "Счёт — одна из первых тем английского, которую ребёнок осваивает с удовольствием: числа осязаемы, их можно показать на пальцах и тут же применить в игре. При этом в английских числах есть пара коварных мест, где ошибаются даже взрослые. Собрали числа от 1 до 100 с транскрипцией, песни-считалки и игры для закрепления."),
         ("h2", "Числа от 1 до 20"),
         ("html", "<table><tr><th>Число</th><th>По-английски</th><th>Транскрипция</th></tr>"
-                 "<tr><td>1</td><td>one</td><td>[уан]</td></tr>"
-                 "<tr><td>2</td><td>two</td><td>[ту:]</td></tr>"
-                 "<tr><td>3</td><td>three</td><td>[сри:]</td></tr>"
-                 "<tr><td>4</td><td>four</td><td>[фо:]</td></tr>"
-                 "<tr><td>5</td><td>five</td><td>[файв]</td></tr>"
-                 "<tr><td>6</td><td>six</td><td>[сикс]</td></tr>"
-                 "<tr><td>7</td><td>seven</td><td>[сэвэн]</td></tr>"
-                 "<tr><td>8</td><td>eight</td><td>[эйт]</td></tr>"
-                 "<tr><td>9</td><td>nine</td><td>[найн]</td></tr>"
-                 "<tr><td>10</td><td>ten</td><td>[тэн]</td></tr>"
-                 "<tr><td>11</td><td>eleven</td><td>[илэвэн]</td></tr>"
-                 "<tr><td>12</td><td>twelve</td><td>[твэлв]</td></tr>"
-                 "<tr><td>13</td><td>thirteen</td><td>[сё:тиин]</td></tr>"
-                 "<tr><td>14</td><td>fourteen</td><td>[фо:тиин]</td></tr>"
-                 "<tr><td>15</td><td>fifteen</td><td>[фифтиин]</td></tr>"
-                 "<tr><td>16</td><td>sixteen</td><td>[сикстиин]</td></tr>"
-                 "<tr><td>17</td><td>seventeen</td><td>[сэвэнтиин]</td></tr>"
-                 "<tr><td>18</td><td>eighteen</td><td>[эйтиин]</td></tr>"
-                 "<tr><td>19</td><td>nineteen</td><td>[найнтиин]</td></tr>"
-                 "<tr><td>20</td><td>twenty</td><td>[твэнти]</td></tr></table>"),
+                 "<tr><td>1</td><td>one</td><td>[wʌn]</td></tr>"
+                 "<tr><td>2</td><td>two</td><td>[tuː]</td></tr>"
+                 "<tr><td>3</td><td>three</td><td>[θriː]</td></tr>"
+                 "<tr><td>4</td><td>four</td><td>[fɔː]</td></tr>"
+                 "<tr><td>5</td><td>five</td><td>[faɪv]</td></tr>"
+                 "<tr><td>6</td><td>six</td><td>[sɪks]</td></tr>"
+                 "<tr><td>7</td><td>seven</td><td>[ˈsevn]</td></tr>"
+                 "<tr><td>8</td><td>eight</td><td>[eɪt]</td></tr>"
+                 "<tr><td>9</td><td>nine</td><td>[naɪn]</td></tr>"
+                 "<tr><td>10</td><td>ten</td><td>[ten]</td></tr>"
+                 "<tr><td>11</td><td>eleven</td><td>[ɪˈlevn]</td></tr>"
+                 "<tr><td>12</td><td>twelve</td><td>[twelv]</td></tr>"
+                 "<tr><td>13</td><td>thirteen</td><td>[ˌθɜːˈtiːn]</td></tr>"
+                 "<tr><td>14</td><td>fourteen</td><td>[ˌfɔːˈtiːn]</td></tr>"
+                 "<tr><td>15</td><td>fifteen</td><td>[ˌfɪfˈtiːn]</td></tr>"
+                 "<tr><td>16</td><td>sixteen</td><td>[ˌsɪksˈtiːn]</td></tr>"
+                 "<tr><td>17</td><td>seventeen</td><td>[ˌsevnˈtiːn]</td></tr>"
+                 "<tr><td>18</td><td>eighteen</td><td>[ˌeɪˈtiːn]</td></tr>"
+                 "<tr><td>19</td><td>nineteen</td><td>[ˌnaɪnˈtiːn]</td></tr>"
+                 "<tr><td>20</td><td>twenty</td><td>[ˈtwenti]</td></tr></table>"),
         ("p", "Числа 11 и 12 — исключения, их просто запоминаем. С 13 по 19 работает схема «число + teen»: four → fourteen, но обратите внимание на thirteen (не threeteen) и fifteen (не fiveteen). Где сразу применить эти числа — в фразе про возраст: разбор с таблицей 5–18 лет в статье «<a href=\"/blog-mne-10-let-na-anglijskom\">Мне 10 лет на английском</a>»."),
         ("h2", "Десятки и числа до 100"),
         ("html", "<table><tr><th>Число</th><th>По-английски</th><th>Транскрипция</th></tr>"
-                 "<tr><td>10</td><td>ten</td><td>[тэн]</td></tr>"
-                 "<tr><td>20</td><td>twenty</td><td>[твэнти]</td></tr>"
-                 "<tr><td>30</td><td>thirty</td><td>[сё:ти]</td></tr>"
-                 "<tr><td>40</td><td>forty</td><td>[фо:ти]</td></tr>"
-                 "<tr><td>50</td><td>fifty</td><td>[фифти]</td></tr>"
-                 "<tr><td>60</td><td>sixty</td><td>[сиксти]</td></tr>"
-                 "<tr><td>70</td><td>seventy</td><td>[сэвэнти]</td></tr>"
-                 "<tr><td>80</td><td>eighty</td><td>[эйти]</td></tr>"
-                 "<tr><td>90</td><td>ninety</td><td>[найнти]</td></tr>"
-                 "<tr><td>100</td><td>one hundred</td><td>[уан хандрэд]</td></tr></table>"),
+                 "<tr><td>10</td><td>ten</td><td>[ten]</td></tr>"
+                 "<tr><td>20</td><td>twenty</td><td>[ˈtwenti]</td></tr>"
+                 "<tr><td>30</td><td>thirty</td><td>[ˈθɜːti]</td></tr>"
+                 "<tr><td>40</td><td>forty</td><td>[ˈfɔːti]</td></tr>"
+                 "<tr><td>50</td><td>fifty</td><td>[ˈfɪfti]</td></tr>"
+                 "<tr><td>60</td><td>sixty</td><td>[ˈsɪksti]</td></tr>"
+                 "<tr><td>70</td><td>seventy</td><td>[ˈsevnti]</td></tr>"
+                 "<tr><td>80</td><td>eighty</td><td>[ˈeɪti]</td></tr>"
+                 "<tr><td>90</td><td>ninety</td><td>[ˈnaɪnti]</td></tr>"
+                 "<tr><td>100</td><td>one hundred</td><td>[wʌn ˈhʌndrəd]</td></tr></table>"),
         ("p", "Составные числа строятся через дефис: twenty-one (21), thirty-five (35), ninety-nine (99). Главная ловушка всей темы — пары <b>thirteen/thirty</b> и <b>fourteen/forty</b>: они отличаются только ударением (thirTEEN — THIRty) и долготой гласного. Дети путают их и на слух, и в речи — тренируйте отдельно."),
         ("h2", "Как учить: песни и игры"),
         ("ul", [
@@ -139,8 +139,8 @@ W19_POST_2 = dict(B.BLOG_FEED, **{
         ("Все статьи блога", "/blog"),
     ],
     "faq": [
-        ("Как будет 1, 2, 3 по-английски?", "One [уан], two [ту:], three [сри:]. Полная таблица от 1 до 100 с транскрипцией — в статье выше."),
-        ("Чем thirteen отличается от thirty?", "Ударением и долготой: thirTEEN [сё:тиин] — 13, THIRty [сё:ти] — 30. Это самая частая ошибка детей в теме чисел — тренируйте пары отдельно."),
+        ("Как будет 1, 2, 3 по-английски?", "One [wʌn], two [tuː], three [θriː]. Полная таблица от 1 до 100 с транскрипцией — в статье выше."),
+        ("Чем thirteen отличается от thirty?", "Ударением и долготой: thirTEEN [ˌθɜːˈtiːn] — 13, THIRty [ˈθɜːti] — 30. Это самая частая ошибка детей в теме чисел — тренируйте пары отдельно."),
         ("Как пишутся числа 21, 35, 99 по-английски?", "Через дефис из десятка и единицы: twenty-one, thirty-five, ninety-nine. Схема «десяток + число» работает для всех составных чисел до 100."),
         ("В каком возрасте учить счёт на английском?", "До 10 — уже в 4–5 лет через песни и считалки; таблицу до 20 осваивают в 6–7 лет, десятки и составные числа — в 7–9. Главное — в игре и без зубрёжки."),
     ],

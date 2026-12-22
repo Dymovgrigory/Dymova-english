@@ -103,7 +103,10 @@
         }),
       });
       const body = await r.json().catch(() => ({}));
-      if (r.ok && body.ok) { renderDone(); return; }
+      if (r.ok && body.ok) {
+        if (typeof window.fxbTrackLead === "function") window.fxbTrackLead();
+        renderDone(); return;
+      }
       alert(body.message || "Не удалось отправить заявку. Позвоните нам, пожалуйста.");
     } catch (err) {
       alert("Не удалось отправить заявку. Проверьте интернет и попробуйте ещё раз.");

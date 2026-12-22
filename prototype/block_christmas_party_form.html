@@ -1,0 +1,20 @@
+<dialog class="ny-dialog" aria-labelledby="ny-form-title" data-party-dialog>
+  <button class="ny-dialog__close" type="button" aria-label="Закрыть" data-party-close>×</button>
+  <h2 id="ny-form-title">Запись на вечеринку</h2>
+  <div class="ny-dialog__session">
+    <strong data-party-selection></strong>
+    <span data-party-session-date></span>
+    <span><span data-party-session-price></span> за ребёнка · Лихачевский проспект, 76к1</span>
+  </div>
+  <form data-party-form method="dialog">
+    <p class="ny-dialog__guide">Заполните все поля. Администратор позвонит по указанному номеру, чтобы подтвердить место и ответить на вопросы.</p>
+    <label>Имя родителя<input name="parent" maxlength="120" autocomplete="name" required></label>
+    <label>ФИО ребёнка<input name="child" maxlength="180" required></label>
+    <label>Дата рождения ребёнка<input name="birth" type="date" required></label>
+    <label>Телефон<input name="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="+7" required></label>
+    <label class="ny-dialog__consent"><input type="checkbox" name="consent" required><span>Согласен(а) на обработку персональных данных. <a href="/policy" target="_blank" rel="noopener">Политика конфиденциальности</a></span></label>
+    <p class="ny-dialog__status" data-party-status role="status"></p>
+    <button class="ny-button" type="submit">Отправить заявку</button>
+  </form>
+  <p class="ny-dialog__success" data-party-success tabindex="-1" hidden>Заявка отправлена. Администратор свяжется с вами по указанному номеру, чтобы подтвердить выбранный сеанс.</p>
+</dialog>

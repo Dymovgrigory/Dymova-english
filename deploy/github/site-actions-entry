@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+case "${SSH_ORIGINAL_COMMAND:-}" in
+  *'
+'*) exit 1 ;;
+esac
+printf '%s\n' "${SSH_ORIGINAL_COMMAND:-}" | grep -Eq '^(status|deploy [a-f0-9]{40} [a-f0-9]{64} [a-f0-9]{64})$' || exit 1
+{ printf '%s\n' "$SSH_ORIGINAL_COMMAND"; cat; } | /usr/bin/sudo -n /usr/local/libexec/fox-site-github/site_gateway.py

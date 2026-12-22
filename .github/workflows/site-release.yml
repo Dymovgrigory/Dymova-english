@@ -1,0 +1,129 @@
+name: Static site release
+on:
+  pull_request:
+    paths:
+      - 'prototype/**'
+      - 'presentations/spotlight/content.py'
+      - 'media/generated/maps-products/feed/yandex-business-full.yml'
+      - 'deploy/github/site*'
+      - '.github/workflows/site-release.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'prototype/**'
+      - 'presentations/spotlight/content.py'
+      - 'media/generated/maps-products/feed/yandex-business-full.yml'
+      - 'deploy/github/site*'
+      - '.github/workflows/site-release.yml'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish exact tested main (unchecked: read-only preflight)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            prototype
+            presentations/spotlight/content.py
+            media/generated/maps-products/feed/yandex-business-full.yml
+            deploy/github
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Verify deployment gateway
+        run: python -B deploy/github/test_site_gateway.py
+      - name: Build and verify every public URL
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B prototype/build_static_site.py --out "$RUNNER_TEMP/site"
+          python -B prototype/tests/verify_public_urls.py "$RUNNER_TEMP/site"
+          find "$RUNNER_TEMP/site" -name .DS_Store -type f -delete
+          find "$RUNNER_TEMP/site/media" -maxdepth 1 -type f \( -name meshy_cache.json -o -name 'meshy_jobs*.json' \) -delete
+          python -B -c 'import sys;from pathlib import Path;sys.path.insert(0,"deploy/github");import site_gateway as g;p=Path(sys.argv[1]);files=g.tree(p,candidate=True);print("Files",len(files),"URL paths",len(g.sitemap(p)));assert all(x in files for x in ("index.html","sitemap.xml","robots.txt",*g.PROTECTED))' "$RUNNER_TEMP/site"
+      - name: Package exact tested build
+        if: github.ref == 'refs/heads/main'
+        run: |
+          tar -czf "$RUNNER_TEMP/site.tar.gz" -C "$RUNNER_TEMP/site" .
+          sha256sum "$RUNNER_TEMP/site.tar.gz"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: fox-site-${{ github.sha }}
+          path: ${{ runner.temp }}/site.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+  deploy:
+    needs: verify
+    if: >
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && vars.SITE_AUTODEPLOY_ENABLED == '1'))
+    runs-on: ubuntu-latest
+    environment: fox-site-production
+    timeout-minutes: 35
+    concurrency:
+      group: fox-site-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: fox-site-${{ github.sha }}
+          path: ${{ runner.temp }}/verified-site
+      - name: Verify dedicated SSH channel and deploy exact artifact
+        shell: bash
+        env:
+          SSH_KEY: ${{ secrets.SITE_DEPLOY_SSH_KEY }}
+          HOST_KEY: ${{ vars.SITE_DEPLOY_HOST_KEY }}
+          PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
+        run: |
+          set -euo pipefail
+          HOST=37.252.23.189
+          test -n "$SSH_KEY" && test -n "$HOST_KEY"
+          umask 077
+          mkdir -p "$RUNNER_TEMP/site-ssh"
+          printf '%s\n' "$SSH_KEY" > "$RUNNER_TEMP/site-ssh/key"
+          printf '%s %s\n' "$HOST" "$HOST_KEY" > "$RUNNER_TEMP/site-ssh/known_hosts"
+          ssh-keygen -lf "$RUNNER_TEMP/site-ssh/known_hosts" | grep -F 'SHA256:1lFdkHBYL0D1/SAvNDjE5gnpV/oDoPHjGrwj9QYtek0' >/dev/null
+          access=(ssh -F /dev/null -i "$RUNNER_TEMP/site-ssh/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/site-ssh/known_hosts" -o ConnectTimeout=10 "fox-site-actions@$HOST")
+          active="$("${access[@]}" -n status)"
+          read -r revision baseline extra <<< "$active"
+          [[ -z "$extra" && "$revision" =~ ^(baseline|[a-f0-9]{40})$ && "$baseline" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$GITHUB_SHA" ]]
+          if [[ "$revision" == baseline ]]; then
+            test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          else
+            git merge-base --is-ancestor "$revision" "$GITHUB_SHA"
+          fi
+          if [[ "$PUBLISH" != true ]]; then
+            echo 'Read-only production preflight passed.'
+            exit 0
+          fi
+          archive="$RUNNER_TEMP/verified-site/site.tar.gz"
+          test -s "$archive"
+          checksum="$(sha256sum "$archive" | cut -d' ' -f1)"
+          result="$("${access[@]}" "deploy $GITHUB_SHA $baseline $checksum" < "$archive")"
+          read -r outcome manifest extra <<< "$result"
+          [[ -z "$extra" && "$outcome" =~ ^(released|already-active|source-synchronized)$ && "$manifest" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$("${access[@]}" -n status)" == "$GITHUB_SHA $manifest" ]]
+          echo "Verified public release $GITHUB_SHA"
+      - name: Remove temporary deployment key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/site-ssh/key" "$RUNNER_TEMP/site-ssh/known_hosts"
