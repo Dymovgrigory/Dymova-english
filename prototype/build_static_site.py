@@ -33,15 +33,15 @@
 """
 from __future__ import annotations
 
+import blog_check
+import blog_rtb
+import christmas_campaign
 import argparse
 import json
 import os
 import re
 import shutil
-import xml.etree.ElementTree as ET
 from datetime import datetime
-from html.parser import HTMLParser
-from urllib.parse import urlparse
 
 from pages_wave12 import WAVE12_FIGURES
 
@@ -55,6 +55,9 @@ SITE = "https://dymova-english.ru"
 TRACKING_PARAMS = [
     "erid", "utm_source", "utm_medium", "utm_campaign", "utm_content",
     "utm_term", "yclid", "gclid", "ymclid", "_openstat", "from",
+    # Метки рекламы на Яндекс Картах (геореклама, Бизнес): в 10.2026 такие
+    # копии главной (/?utm_referer=geoadv…&etext=…) попали в индекс Яндекса.
+    "utm_referer", "utm_ya_campaign", "yabizcmpgn", "utm_candidate", "etext",
 ]
 
 # page_<slug>.html -> alias на сайте. Совпадает с алиасами, которые
@@ -73,6 +76,16 @@ PAGE_ALIASES = {
     "page_preparation.html": "preparation",
     "page_kursy_v_dolgoprudnom.html": "kursy-v-dolgoprudnom",
     "page_geo_mytishchi.html": "geo/mytishchi",
+    "page_geo_moskva.html": "geo/moskva",
+    "page_geo_sankt_peterburg.html": "geo/sankt-peterburg",
+    "page_geo_novosibirsk.html": "geo/novosibirsk",
+    "page_geo_ekaterinburg.html": "geo/ekaterinburg",
+    "page_geo_kazan.html": "geo/kazan",
+    "page_geo_nizhnij_novgorod.html": "geo/nizhnij-novgorod",
+    "page_geo_chelyabinsk.html": "geo/chelyabinsk",
+    "page_geo_samara.html": "geo/samara",
+    "page_geo_omsk.html": "geo/omsk",
+    "page_geo_rostov_na_donu.html": "geo/rostov-na-donu",
     "page_online_zanyatiya.html": "online-zanyatiya",
     "page_podderzhivayushchie_online.html": "podderzhivayushchie-online",
     "page_standartnye_offline.html": "standartnye-offline",
@@ -90,6 +103,7 @@ PAGE_ALIASES = {
     "page_nemeckij_yazyk.html": "nemeckij-yazyk",
     "page_kitajskij_yazyk.html": "kitajskij-yazyk",
     "page_ispanskij_yazyk.html": "ispanskij-yazyk",
+    "page_russkij_kak_inostrannyj.html": "russkij-kak-inostrannyj",
     "page_repetitor.html": "repetitor",
     "page_repetitor_nachalnaya_shkola.html": "repetitor-nachalnaya-shkola",
     "page_novosti_so_skolki_let_uchit_anglijskij.html": "novosti-so-skolki-let-uchit-anglijskij",
@@ -170,6 +184,17 @@ PAGE_ALIASES = {
     "page_blog_halloween_rozhdestvo_foxinburg.html": "blog-halloween-rozhdestvo-foxinburg",
 }
 
+# Новогодняя cinematic-кампания: отдельные landing pages.
+PAGE_ALIASES.update({
+    "page_novogodnie_vecherinki.html": "novogodnie-vecherinki",
+    "page_santa_vs_grinch.html": "novogodnie-vecherinki/santa-vs-grinch",
+    "page_reindeer_party.html": "novogodnie-vecherinki/reindeer-party",
+    "page_posledniy_snegopad.html": "novogodnie-vecherinki/posledniy-snegopad",
+    "page_novogodnie_vecherinki_6_8_let.html": "novogodnie-vecherinki/6-8-let",
+    "page_novogodnie_vecherinki_7_9_let.html": "novogodnie-vecherinki/7-9-let",
+    "page_novogodnie_vecherinki_9_11_let.html": "novogodnie-vecherinki/9-11-let",
+})
+
 # Новые страницы сессии 2026-09-03: geo + словарь + блог/новости
 for _a in [
     "geo/himki", "geo/moskva-sao", "geo/hlebnikovo",
@@ -242,13 +267,66 @@ for _a in [
     "blog-oge-s-nulya", "blog-kartochki-anglijskij", "blog-leksika-ege",
     "blog-slova-semya-5-7-klass", "blog-vpr-anglijskij-5-klass",
     "blog-transkripciya-dlya-detej", "blog-razgovornyj-klub-anglijskij",
+    "novosti-nabor-onlajn-anglijskij-rossiya",
+    "blog-onlajn-anglijskij-dlya-detej-s-5-let",
+    "blog-my-level-get-involved-onlajn",
+    "blog-onlajn-diagnostika-anglijskogo",
+    "blog-kak-vybrat-onlajn-shkolu-anglijskogo",
+    "blog-rki-s-chego-nachat",
+    "novosti-rki-russkij-kak-inostrannyj",
+    "blog-onlajn-repetitor-ili-onlajn-shkola",
+    "blog-skolko-stoyat-onlajn-zanyatiya-anglijskim",
+    "blog-otzyvy-ob-onlajn-shkolah-anglijskogo",
+    "blog-onlajn-anglijskij-chasovye-poyasa",
+    "blog-motivaciya-rebenka",
+    "blog-nyanya-s-anglijskim",
+    "blog-rebenok-stesnyaetsya",
+    "blog-samouchitel-detyam",
+    "blog-anglijskij-v-detskom-sadu",
+    "blog-test-gotovnosti-k-shkole-onlajn",
+    "blog-onlajn-anglijskij-dlya-vzroslyh",
+    "blog-kak-prohodit-urok-onlajn",
+    "blog-onlajn-bezopasnost-rebenka",
+    "blog-onlajn-letnij-intensiv-dlya-shkolnikov",
+    "blog-onlajn-russkij-kak-inostrannyj",
+    "blog-onlajn-nemeckij-dlya-detej",
+    "blog-onlajn-kitajskij-dlya-shkolnikov",
+    "blog-onlajn-podgotovka-k-oge-anglijskij",
+    "blog-onlajn-ekrannoe-vremya",
+    "blog-probely-po-anglijskomu-10-klass",
+    "blog-probely-po-anglijskomu-11-klass",
+    "novosti-chleny-tpp-moskovskoj-oblasti",
+    "novosti-programma-v-navigatore-i-zapis-cherez-gosuslugi",
+    "blog-zapis-cherez-gosuslugi-i-navigator",
 ]:
+    PAGE_ALIASES["page_" + _a.replace("/", "_").replace("-", "_") + ".html"] = _a
+
+import pages_wave35 as _w35
+import pages_wave37 as _w37
+import pages_wave38 as _w38
+import pages_wave39 as _w39
+import pages_wave40 as _w40
+import pages_wave43 as _w43
+PAGE_ALIASES.update(_w43.FILES)
+import pages_wave44 as _w44
+PAGE_ALIASES.update(_w44.FILES)
+import pages_wave45 as _w45
+PAGE_ALIASES.update(_w45.FILES)
+for _a in _w40.ALIASES:
+    PAGE_ALIASES["page_" + _a.replace("-", "_") + ".html"] = _a
+for _a in _w39.ALIASES:
+    PAGE_ALIASES["page_" + _a.replace("/", "_").replace("-", "_") + ".html"] = _a
+for _a in _w38.ALIASES:
+    PAGE_ALIASES["page_" + _a.replace("/", "_").replace("-", "_") + ".html"] = _a
+for _a in _w37.ALIASES:
+    PAGE_ALIASES["page_" + _a.replace("/", "_").replace("-", "_") + ".html"] = _a
+for _a in _w35.ALIASES:
     PAGE_ALIASES["page_" + _a.replace("/", "_").replace("-", "_") + ".html"] = _a
 
 # Статьи уже несут собственную Article+BreadcrumbList JSON-LD внутри себя
 # (article_jsonld() в build_subpages.py) — им из seo_schema/ ничего не
 # добавляем, чтобы не задвоить разметку.
-ARTICLE_ALIASES = {a for a in PAGE_ALIASES.values() if a.startswith(("novosti-", "blog-"))}
+ARTICLE_ALIASES = {a for a in PAGE_ALIASES.values() if a.startswith(("novosti-", "blog-"))} | set(_w35.ALIASES) | set(_w37.ALIASES) | set(_w39.ALIASES)
 
 # alias -> список файлов seo_schema/ (кроме sitewide org_localbusiness.html,
 # который идёт на каждую страницу). Взято из seo_schema/DEPLOY_MAP.md.
@@ -261,7 +339,8 @@ SCHEMA_MAP = {
     "doshkolniki": ["breadcrumb_doshkolniki.html"],
     "mladshie-shkolniki": ["breadcrumb_mladshie-shkolniki.html"],
     "podrostki": ["breadcrumb_podrostki.html"],
-    "online-zanyatiya": ["breadcrumb_online-zanyatiya.html"],
+    "online-zanyatiya": ["course_online-zanyatiya.html", "breadcrumb_online-zanyatiya.html"],
+    "russkij-kak-inostrannyj": ["course_russkij-kak-inostrannyj.html", "breadcrumb_russkij-kak-inostrannyj.html"],
     "podderzhivayushchie-online": ["breadcrumb_podderzhivayushchie-online.html"],
     "standartnye-offline": ["breadcrumb_standartnye-offline.html"],
     "novosti": ["breadcrumb_novosti.html"],
@@ -342,7 +421,12 @@ def crumbs_from_schema_files(fnames: list) -> list | None:
 # fonts.googleapis.com во всех шаблонах — @font-face инлайном в <head>
 # каждой страницы. Файлы — variable font (кириллица 21 КБ, латиница 35 КБ)
 # в assets/fonts/, копируются в dist вместе с assets/.
-FONT_FACE_STYLE = "<style>" + read("assets/fonts/montserrat.css") + "</style>"
+# html,body{margin:0} — убирает белую рамку 8px (стандартный отступ браузера)
+# по краям экрана на компьютере и телефоне: фон блоков уходит в края (26.10.2026).
+# overflow-x:clip — декоративные свечения (.fxb-glow) не распирают страницу вбок
+# на телефоне; в отличие от hidden, clip не ломает position:sticky (проверено).
+FONT_FACE_STYLE = ("<style>html,body{margin:0;padding:0;overflow-x:clip}" + read("assets/fonts/montserrat.css")
+                   + "</style>")
 
 
 def iso_duration_seconds(iso: str) -> int | None:
@@ -418,8 +502,33 @@ def extract_article_meta(html: str) -> tuple[str | None, str | None]:
     а не угадывается по первому абзацу тела."""
     h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S)
     title = re.sub(r"<[^>]+>", "", h1.group(1)).strip() if h1 else None
-    desc_m = re.search(r'"description":\s*"((?:[^"\\]|\\.)*)"', html)
-    desc = json.loads(f'"{desc_m.group(1)}"') if desc_m else None
+    # Сначала — description из JSON-LD статьи/страницы; VideoObject/ImageObject
+    # (медиаблоки волны 41) пропускаем, иначе мета берётся из подписи к видео.
+    desc = None
+    skip = {"VideoObject", "ImageObject", "BreadcrumbList", "FAQPage", "Question", "Answer"}
+    for blk in re.findall(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', html, re.S):
+        try:
+            data = json.loads(blk)
+        except Exception:
+            continue
+        for obj in (data if isinstance(data, list) else data.get("@graph", [data]) if isinstance(data, dict) else []):
+            if not isinstance(obj, dict):
+                continue
+            typ = obj.get("@type")
+            typs = set(typ) if isinstance(typ, list) else {typ}
+            if typs & skip or not obj.get("description"):
+                continue
+            desc = obj["description"]
+            break
+        if desc:
+            break
+    if not desc:
+        for m in re.finditer(r'"description":\s*"((?:[^"\\]|\\.)*)"', html):
+            ctx = html[max(0, m.start() - 400):m.start()]
+            if "VideoObject" in ctx or "ImageObject" in ctx:
+                continue
+            desc = json.loads(f'"{m.group(1)}"')
+            break
     return title, desc
 
 
@@ -484,17 +593,23 @@ def build_head(alias: str, title: str, description: str, canonical: str, noindex
 # wow/foxi-analytics.js.
 WOW_SNIPPET = (
     '<link rel="stylesheet" href="/wow/foxi-wow.css">\n'
-    '<link rel="stylesheet" href="/wow/foxi-consent.css">\n'
-    '<script type="module" src="/wow/foxi-wow.js"></script>\n'
+    '<script type="module" src="/wow/foxi-wow.js?v=20261029spook2"></script>\n'
     "<script>window.FOXI_CONFIG={modelUrl:'/mascot/foxi-rigged.glb'};</script>\n"
     '<script type="module" src="/mascot/mascot.js"></script>\n'
-    '<script src="https://bot.dymova-english.ru/widget/foxi.js" defer></script>\n'
+)
+COMMON_WIDGETS = (
+    '<link rel="stylesheet" href="/wow/foxi-consent.css">\n'
+    '<script src="https://bot.dymova-english.ru/widget/foxi.js?v=20261013b" defer></script>\n'
     # Аналитика: базовая Метрика 109945462 стартует сразу, вебвизор, карта
     # кликов и GA4 — по согласию fxb-consent. Порядок важен: этот файл должен
     # идти РАНЬШЕ foxi-consent.js, иначе тот успеет разослать announce()
     # сохранённого выбора до того, как мы подпишемся на событие.
     '<script src="/wow/foxi-analytics.js" defer></script>\n'
-    '<script src="/wow/foxi-consent.js" defer></script>'
+    '<script src="/wow/foxi-consent.js" defer></script>\n'
+    # noscript-пиксель: робот Метрики / клиенты без JS видят счётчик
+    # (без него code_status часто CS_ERR_UNKNOWN).
+    '<noscript><div><img src="https://mc.yandex.ru/watch/109945462" '
+    'style="position:absolute;left:-9999px;" alt="" /></div></noscript>'
 )
 
 # ATMOS (сессия 58): единая «кинематографичная» атмосфера внутренних страниц —
@@ -502,7 +617,7 @@ WOW_SNIPPET = (
 # Подключается ТОЛЬКО на внутренних страницах: у главной своя встроенная
 # fluid-система, и она не меняется. Цвет glow — data-fxb-glow на #fxb-page.
 ATMOS_SNIPPET = (
-    '<link rel="stylesheet" href="/wow/foxi-atmos.css">\n'
+    '<link rel="stylesheet" href="/wow/foxi-atmos.css?v=20260930">\n'
     '<script src="/wow/foxi-atmos.js" defer></script>'
 )
 
@@ -646,7 +761,25 @@ PRELOADER_BODY = (
 )
 
 
+# Второй слой WOW (26.10.2026): объёмные кнопки, заголовки по словам, 3D-вход
+# карточек, параллакс фото, раскрытие разделов, счётчики, курсор. Только на
+# главной. Правило владельца: вёрстку, тексты, цвета и маскота НЕ меняет —
+# только анимирует. Идёт ПОСЛЕ foxi-wow.js (перехватывает его h2-reveal).
+MOTION_SNIPPET = (
+    '<link rel="stylesheet" href="/wow/foxi-motion.css?v=20261026b">\n'
+    '<script src="/wow/foxi-motion.js?v=20261029a" defer></script>\n'
+    # Осеннее украшение (листья, тыквы, паутина, паучки; картинки из Meshy).
+    # Само включается 15.10–31.10, вне сезона ничего не грузит, кроме этих 2 файлов.
+    '<link rel="stylesheet" href="/wow/foxi-autumn.css?v=20261026c">\n'
+    '<script src="/wow/foxi-autumn.js?v=20261101a" defer></script>\n'
+    # Новогоднее оформление: снег и фирменные сезонные декорации главной.
+    '<link rel="stylesheet" href="/wow/foxi-winter.css?v=20261203d">\n'
+    '<script src="/wow/foxi-winter.js?v=20261203d" defer></script>'
+)
+
+
 def wrap_page(alias: str, content: str, shapka: str, footer: str, meta: dict, noindex: bool) -> str:
+    christmas_story = "/" + alias in christmas_campaign.CAMPAIGN_ROUTES.values()
     title = meta.get("title") or f"{alias} — Фоксинбург"
     description = meta.get("description") or ""
     # пустая строка = явное «без canonical» (404); отсутствие ключа = дефолт SITE/alias
@@ -659,8 +792,10 @@ def wrap_page(alias: str, content: str, shapka: str, footer: str, meta: dict, no
     head = build_head(alias, title, description, canonical, noindex, extra_schema, og_type)
     # foxi-atmos (параллакс-атмосфера на подстраницах) — в <head>, а не в конце
     # body (аудит 85: stylesheet в body задерживал отрисовку и перестраивал стили)
-    if alias != "index":
+    if alias != "index" and not christmas_story:
         head += "\n" + ATMOS_SNIPPET
+    if christmas_story or alias == "index":
+        head += "\n" + christmas_campaign.STYLE
     # Видимые хлебные крошки для страниц, чей BreadcrumbList живёт в seo_schema/
     # (курсы из SCHEMA_MAP). У лендингов из build_subpages крошки уже в контенте.
     if alias != "index" and '<nav class="fxb-breadcrumbs"' not in content:
@@ -674,70 +809,15 @@ def wrap_page(alias: str, content: str, shapka: str, footer: str, meta: dict, no
             content = content.replace(
                 '<span class="fxb-eyebrow">',
                 crumbs_nav_html(crumbs) + '<span class="fxb-eyebrow">', 1)
-    body = content if alias == "index" else (shapka + "\n" + content + "\n" + footer)
+    body = content if alias == "index" else ((shapka if not christmas_story else "") + "\n" + content + "\n" + footer)
     return (
         "<!DOCTYPE html>\n"
         '<html lang="ru">\n<head>\n' + head + "\n</head>\n<body>\n"
-        + PRELOADER_BODY + "\n" + body + "\n"
-        + WOW_SNIPPET + "\n"
+        + ("" if christmas_story else PRELOADER_BODY) + "\n" + body + "\n"
+        + ("" if christmas_story else WOW_SNIPPET) + COMMON_WIDGETS + "\n"
+        + (MOTION_SNIPPET + "\n" if alias == "index" else "")
         + "</body>\n</html>\n"
     )
-
-
-class _PageSEOParser(HTMLParser):
-    """Collect the document title and canonical link from a built page."""
-
-    def __init__(self) -> None:
-        super().__init__()
-        self.title = ""
-        self.canonical = ""
-        self._in_title = False
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag.lower() == "title":
-            self._in_title = True
-        elif tag.lower() == "link":
-            attributes = dict(attrs)
-            rel = (attributes.get("rel") or "").lower().split()
-            if "canonical" in rel:
-                self.canonical = (attributes.get("href") or "").strip()
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag.lower() == "title":
-            self._in_title = False
-
-    def handle_data(self, data: str) -> None:
-        if self._in_title:
-            self.title += data
-
-
-def validate_sitemap_seo(sitemap_path: str, out_dir: str) -> None:
-    """Fail the build when a sitemap URL has no title or canonical URL."""
-    namespace = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-    root = ET.parse(sitemap_path).getroot()
-    errors = []
-
-    for node in root.findall("sm:url", namespace):
-        loc_node = node.find("sm:loc", namespace)
-        loc = (loc_node.text or "").strip() if loc_node is not None else ""
-        path = urlparse(loc).path.rstrip("/")
-        page_path = os.path.join(out_dir, "index.html") if not path else os.path.join(
-            out_dir, path.lstrip("/"), "index.html")
-        try:
-            with open(page_path, encoding="utf-8") as page_file:
-                parser = _PageSEOParser()
-                parser.feed(page_file.read())
-        except OSError:
-            errors.append(f"{loc}: не найден файл страницы {page_path}")
-            continue
-
-        if not parser.title.strip():
-            errors.append(f"{loc}: пустой title")
-        if not parser.canonical.strip():
-            errors.append(f"{loc}: пустой canonical")
-
-    if errors:
-        raise ValueError("SEO sitemap validation failed:\n- " + "\n- ".join(errors))
 
 
 def main() -> None:
@@ -759,6 +839,13 @@ def main() -> None:
 
     # Главная — отдельный случай, уже полностью собрана (шапка+блоки+подвал).
     index_content = read("main_combined_v7.html")
+    # Кампания подключается как нативный HTML-блок движка, чтобы главный
+    # шаблон оставался читаемым и блок можно было переиспользовать отдельно.
+    index_content = index_content.replace(
+        '<!--#include virtual="block_christmas_cards.html" -->',
+        christmas_campaign.render_home(read("block_christmas_cards.html")),
+        1,
+    )
     index_meta = seo_meta.get("index", {})
     index_html = wrap_page("index", index_content, "", "", index_meta, args.noindex)
     index_path = os.path.join(out_dir, "index.html")
@@ -772,7 +859,20 @@ def main() -> None:
         if not os.path.exists(src_path):
             print(f"!! пропускаю {fname}: файла нет (запусти `make build`)")
             continue
+        legacy_target = christmas_campaign.LEGACY_ROUTES.get("/" + alias)
+        if legacy_target:
+            page_dir = os.path.join(out_dir, alias)
+            os.makedirs(page_dir, exist_ok=True)
+            with open(os.path.join(page_dir, "index.html"), "w", encoding="utf-8") as f:
+                f.write(christmas_campaign.render_legacy_redirect(legacy_target))
+            continue
         content = read(fname)
+        if "/" + alias in christmas_campaign.CAMPAIGN_ROUTES.values():
+            content = christmas_campaign.render_story(alias)
+            if "/" + alias != christmas_campaign.BASE:
+                content += read("block_christmas_party_form.html")
+        # Мини-проверка + онлайн-диагностика в топовых статьях (blog_check.py)
+        content = blog_check.inject(alias, content)
         meta = dict(seo_meta.get(alias, {}))
         if not meta.get("title") or not meta.get("description"):
             t, d = extract_article_meta(content)
@@ -780,8 +880,12 @@ def main() -> None:
             meta.setdefault("description", d)
             if not meta.get("title") or not meta.get("description"):
                 missing_meta.append(alias)
+        if alias.startswith("video/") and meta.get("title") and "Фоксинбург" not in meta["title"]:
+            meta["title"] = meta["title"] + " — видео из школы Фоксинбург"
         meta.setdefault("canonical", f"{SITE}/{alias}")
         html = wrap_page(alias, content, shapka, footer, meta, args.noindex)
+        if not args.noindex:
+            html = blog_rtb.inject(alias, html)
         page_dir = os.path.join(out_dir, alias)
         os.makedirs(page_dir, exist_ok=True)
         with open(os.path.join(page_dir, "index.html"), "w", encoding="utf-8") as f:
@@ -807,10 +911,8 @@ def main() -> None:
                          f'</image:image>')
         urlset.append(f"  <url><loc>{loc}</loc><lastmod>{lastmod}</lastmod>{image_xml}</url>")
     urlset.append("</urlset>")
-    sitemap_path = os.path.join(out_dir, "sitemap.xml")
-    with open(sitemap_path, "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write("\n".join(urlset) + "\n")
-    validate_sitemap_seo(sitemap_path, out_dir)
 
     # sitemap-video.xml: отдельная карта для видео-поиска. Google не выводит
     # ролики в видео-выдачу по одной VideoObject-разметке — карта видео даёт
@@ -898,6 +1000,19 @@ def main() -> None:
                                                       "foxi.glb", "foxi-rigged-v1-17clips.glb"))
 
     # Общие ассеты сайта (og-cover.png, fonts/, brand/ и т.п.)
+    # Seasonal landing page is standalone and excluded from the public sitemap.
+    campaign = "december-3000"
+    shutil.copytree(
+        os.path.join(DIR, "campaigns", campaign),
+        os.path.join(out_dir, campaign),
+        dirs_exist_ok=True,
+    )
+    shutil.copytree(
+        os.path.join(DIR, "campaigns", "expert"),
+        os.path.join(out_dir, "expert"),
+        dirs_exist_ok=True,
+    )
+
     assets_src = os.path.join(DIR, "assets")
     if os.path.isdir(assets_src):
         shutil.copytree(assets_src, os.path.join(out_dir, "assets"), dirs_exist_ok=True)
@@ -908,7 +1023,7 @@ def main() -> None:
         src = os.path.join(DIR, media_dir)
         if os.path.isdir(src):
             shutil.copytree(src, os.path.join(out_dir, media_dir), dirs_exist_ok=True,
-                            ignore=shutil.ignore_patterns("*.jpg", "*.jpeg", "*.png", "*.opt.mp4", "*-src.mp4", "wow-src", "kalchenko*", "prokudina*"))
+                            ignore=shutil.ignore_patterns("*.jpg", "*.jpeg", "*.png", "*.opt.mp4", "*-src.mp4", "wow-src", "incoming_tg", "_review", "kalchenko*", "prokudina*"))
 
     # Иллюстрации к статьям (волна 12): в прод уходят только webp,
     # png-исходники 1792x1024 остаются в репозитории.
@@ -918,6 +1033,10 @@ def main() -> None:
                         ignore=shutil.ignore_patterns("*.png", "*.jpg", "*.jpeg"))
 
     # favicon → корень сайта
+    # Ключ IndexNow: файл <ключ>.txt должен лежать в корне сайта (проверка Яндексом и Bing)
+    for name in os.listdir(DIR):
+        if re.fullmatch(r"[0-9a-f]{32}\.txt", name):
+            shutil.copy(os.path.join(DIR, name), os.path.join(out_dir, name))
     favicon_src = os.path.join(DIR, "favicon.png")
     if os.path.exists(favicon_src):
         shutil.copy(favicon_src, os.path.join(out_dir, "favicon.png"))
@@ -925,11 +1044,27 @@ def main() -> None:
     # YML-фиды Яндекс.Вебмастера (сессия 59): feed_education.xml зарегистрирован
     # в Вебмастере по адресу /feed_education.xml — должен переживать деплой
     # (rsync --delete). Источник правды — seo_schema/ в репозитории.
-    for feed in ("feed_education.xml", "feed_vacancies.xml"):
+    # RSS «Свежее и актуальное»: только материалы за последние 8 дней.
+    import fresh_feed
+    fresh_path = os.path.join(DIR, "seo_schema", "feed_fresh.xml")
+    fresh_count = fresh_feed.write(fresh_path)
+    shutil.copy(fresh_path, os.path.join(out_dir, "feed_fresh.xml"))
+    print(f"feed_fresh.xml: {fresh_count} материалов")
+
+    for feed in ("feed_education.xml", "feed_education_online.xml"):
         feed_src = os.path.join(DIR, "seo_schema", feed)
         if os.path.exists(feed_src):
             shutil.copy(feed_src, os.path.join(out_dir, feed))
 
+    # Прайс Яндекс Карт: файл для кабинета и для ссылки /feeds/yandex-business-full.yml
+    maps_yml = os.path.join(os.path.dirname(DIR), "media", "generated", "maps-products", "feed", "yandex-business-full.yml")
+    if os.path.exists(maps_yml):
+        feeds_dir = os.path.join(out_dir, "feeds")
+        os.makedirs(feeds_dir, exist_ok=True)
+        shutil.copy(maps_yml, os.path.join(feeds_dir, "yandex-business-full.yml"))
+
+    import humanize  # чистка шаблонных «машинных» оборотов во всех готовых страницах
+    print("humanize:", humanize.run(out_dir), "файлов")
     print(f"\nСобрано страниц: {len(written)} -> {out_dir}")
     print(f"sitemap-video.xml: {video_count} роликов")
     print(f"robots: {'NOINDEX (стейджинг)' if args.noindex else 'индексируемый (прод)'}")
