@@ -256,11 +256,12 @@
       ].join("");
       const effPrice = g.is_event ? g.event_price_rub : g.trial_price_rub;
       const priceLabel = g.is_event ? "Участие" : "Пробное";
-      const price = effPrice
-        ? `<span class="fxs-price">${priceLabel} · ${fmtPrice(effPrice)}</span>` : "";
+      const onlineTrial = !g.is_event && g.online_trial_request === true;
+      const price = onlineTrial ? '<span class="fxs-price">Первый пробный онлайн · бесплатно</span>'
+        : effPrice ? `<span class="fxs-price">${priceLabel} · ${fmtPrice(effPrice)}</span>` : "";
       const monthly = g.monthly_payment_rub || null;
       const btnLabel = full ? "Мест нет"
-        : next ? (effPrice
+        : next ? (onlineTrial ? "Заявка на бесплатный пробный" : effPrice
             ? (g.is_event ? `Оплатить участие · ${fmtPrice(effPrice)}` : `Записаться · ${fmtPrice(effPrice)}`)
             : (g.is_event ? "Записаться на мероприятие" : "Записаться на пробное"))
         : "Нет занятий";
@@ -268,7 +269,7 @@
       const buttons = (!g.is_event && monthly)
         ? `<div class="fxs-btn-row">
             <button class="fxs-btn" data-fxs="book" data-kind="enroll" data-group="${g.id}" data-lesson="${next ? next.lesson_id : ""}" ${dis}>В группу · ${fmtPrice(monthly)}/мес</button>
-            <button class="fxs-btn secondary" data-fxs="book" data-kind="trial" data-group="${g.id}" data-lesson="${next ? next.lesson_id : ""}" ${dis}>${next ? (effPrice ? `Пробное · ${fmtPrice(effPrice)}` : "Пробное занятие") : "Нет занятий"}</button>
+            <button class="fxs-btn secondary" data-fxs="book" data-kind="trial" data-group="${g.id}" data-lesson="${next ? next.lesson_id : ""}" ${dis}>${next ? (onlineTrial ? "Бесплатный пробный онлайн" : effPrice ? `Пробное · ${fmtPrice(effPrice)}` : "Пробное занятие") : "Нет занятий"}</button>
           </div>`
         : `<button class="fxs-btn" data-fxs="book" data-kind="trial" data-group="${g.id}" data-lesson="${next ? next.lesson_id : ""}" ${dis}>${btnLabel}</button>`;
       return `<div class="fxs-card">
@@ -303,7 +304,8 @@
     const dates = lessonsFor(Number(groupId)).slice(0, 8);
     const lesson = state.lessons.find((l) => String(l.lesson_id) === String(lessonId)) || dates[0] || null;
     state.bookingFor = { groupId, lessonId: lesson ? lesson.lesson_id : "", group: g, lesson, dates, kind: kind || "trial" };
-    state.done = null; state.alternatives = []; state.payInfo = null; state.paying = false;
+    state.done = (g && !g.is_event && g.online_trial_request === true && (kind || "trial") === "trial") ? "online_trial_request" : null;
+    state.alternatives = []; state.payInfo = null; state.paying = false;
     renderModal();
   }
 
@@ -313,7 +315,12 @@
     const ov = document.createElement("div");
     ov.className = "fxs-overlay";
     ov.id = "fxs-overlay";
-    if (state.done === "confirmed" || state.done === "duplicate") {
+    if (state.done === "online_trial_request") {
+      ov.innerHTML = `<div class="fxs-modal" role="dialog" aria-modal="true" aria-label="Бесплатный пробный онлайн-урок">
+        <h3>Первый пробный онлайн-урок — бесплатно</h3>
+        <p class="fxs-sub">Оставьте заявку на сайте. Администратор согласует программу, формат и время; место подтверждается после согласования. Оплата сейчас не нужна.</p>
+        <div class="fxs-actions"><a class="fxs-btn" style="text-decoration:none;text-align:center" href="https://dymova-english.ru/online-zanyatiya">Оставить заявку</a><button class="fxs-btn ghost" data-fxs="close">Закрыть</button></div></div>`;
+    } else if (state.done === "confirmed" || state.done === "duplicate") {
       const isEnroll = state.bookingFor && state.bookingFor.kind === "enroll" && group && !group.is_event;
       ov.innerHTML = `<div class="fxs-modal"><div class="fxs-success">
         <div class="fxs-ico">🎉</div><h3>${isEnroll ? "Вы в группе!" : "Вы записаны!"}</h3>
@@ -508,6 +515,11 @@
       }),
     });
     state.sending = false;
+    if (body && body.status === "online_trial_request") {
+      state.done = "online_trial_request";
+      renderModal();
+      return;
+    }
     if (status === 201 && body && body.status === "awaiting_payment") {
       // Платное пробное: экран оплаты активного провайдера (Т-Банк/СБП или CP)
       if (body.provider === "tbank") {
