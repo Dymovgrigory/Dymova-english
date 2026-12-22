@@ -1,0 +1,9 @@
+#!/bin/sh
+# Forced command. There is no interactive SSH shell, no arguments to sudo.
+set -eu
+case "${SSH_ORIGINAL_COMMAND:-}" in
+  status) ;;
+  deploy\ *) ;;
+  *) exit 1 ;;
+esac
+{ printf '%s\n' "${SSH_ORIGINAL_COMMAND}"; cat; } | /usr/bin/sudo -n /usr/local/libexec/fox-bot-github/bot_gateway.py

@@ -1,0 +1,135 @@
+name: Bot direct GitHub release
+
+on:
+  pull_request:
+    paths: ['bot/**', 'deploy/github/bot*', 'deploy/github/test_bot_gateway.py', '.github/workflows/bot-direct-deploy.yml']
+  push:
+    branches: [main]
+    paths: ['bot/**', 'deploy/github/bot*', 'deploy/github/test_bot_gateway.py', '.github/workflows/bot-direct-deploy.yml']
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Publish exact current main (false: read-only VPS preflight)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: bot
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            bot
+            deploy/github
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - name: Test bounded release receiver
+        working-directory: .
+        run: python -B -m unittest discover -s deploy/github -p test_bot_gateway.py -v
+      # Separate deployment job holds the SSH credential; tests/build have no production secrets.
+      - name: Build immutable candidate
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="runtime-bot:github-$GITHUB_SHA"
+          docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$tag" .
+          test "$(docker image inspect --format '{{.Architecture}}' "$tag")" = amd64
+          docker save "$tag" | gzip -1 > "$RUNNER_TEMP/bot-image.tar.gz"
+          test "$(stat -c '%s' "$RUNNER_TEMP/bot-image.tar.gz")" -le 536870912
+          sha256sum "$RUNNER_TEMP/bot-image.tar.gz" | cut -d ' ' -f 1 > "$RUNNER_TEMP/bot-image.sha256"
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: bot-image-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/bot-image.tar.gz
+            ${{ runner.temp }}/bot-image.sha256
+          compression-level: 0
+          retention-days: 2
+          if-no-files-found: error
+
+  deploy:
+    needs: verify
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && vars.BOT_AUTODEPLOY_ENABLED == '1'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: bot-production
+    concurrency:
+      group: foxinburg-bot-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bot-image-${{ github.sha }}
+          path: ${{ runner.temp }}/bot-release
+      - name: Configure dedicated release identity
+        shell: bash
+        env:
+          SSH_KEY: ${{ secrets.BOT_DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ vars.BOT_DEPLOY_SSH_HOST }}
+          SSH_HOST_KEY: ${{ vars.BOT_DEPLOY_HOST_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$SSH_KEY" && test -n "$SSH_HOST_KEY"
+          [[ "$SSH_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          umask 077
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/bot_deploy
+          printf '%s %s\n' "$SSH_HOST" "$SSH_HOST_KEY" > ~/.ssh/bot_known_hosts
+          ssh-keygen -lf ~/.ssh/bot_known_hosts >/dev/null
+      - name: Verify live baseline; optionally release
+        shell: bash
+        env:
+          SSH_HOST: ${{ vars.BOT_DEPLOY_SSH_HOST }}
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ github.event_name == 'push' || inputs.deploy }}
+          ENABLED: ${{ vars.BOT_AUTODEPLOY_ENABLED }}
+        run: |
+          set -euo pipefail
+          key="$HOME/.ssh/bot_deploy"
+          hosts="$HOME/.ssh/bot_known_hosts"
+          access=(ssh -i "$key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ConnectTimeout=15 "bot-actions@$SSH_HOST")
+          active="$("${access[@]}" -n status)"
+          [[ "$active" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          case "$(gh api "repos/$GITHUB_REPOSITORY/compare/$active...$GITHUB_SHA" --jq .status)" in
+            ahead|identical) ;;
+            *) exit 1 ;;
+          esac
+          if [[ "$PUBLISH" != "true" ]]; then
+            echo 'Release preflight OK; no changes made.'
+            exit 0
+          fi
+          [[ "$ENABLED" == '1' ]]
+          if [[ "$active" == "$GITHUB_SHA" ]]; then
+            echo 'Exact main already active.'
+            exit 0
+          fi
+          archive="$RUNNER_TEMP/bot-release/bot-image.tar.gz"
+          checksum="$(cat "$RUNNER_TEMP/bot-release/bot-image.sha256")"
+          [[ "$checksum" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$(sha256sum "$archive" | cut -d ' ' -f 1)" == "$checksum" ]]
+          result="$("${access[@]}" "deploy $GITHUB_SHA $active $checksum" < "$archive")"
+          case "$result" in released|already-active) ;; *) exit 1 ;; esac
+          [[ "$("${access[@]}" -n status)" == "$GITHUB_SHA" ]]
+          echo "Confirmed exact main: $GITHUB_SHA."
+      - name: Remove temporary credentials
+        if: always()
+        run: rm -f ~/.ssh/bot_deploy ~/.ssh/bot_known_hosts
