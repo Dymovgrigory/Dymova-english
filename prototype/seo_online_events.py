@@ -54,6 +54,16 @@ def _patch_form(fragment, *, compact):
         raise ValueError("Expected exactly one online form")
     if compact:
         fragment = _one(fragment, AGE_OLD, AGE_NEW)
+    # Session Replay is consented in the existing analytics loader. Mask
+    # the complete modal including dynamically inserted input fields, and
+    # exclude implicit form analytics; our fixed success hook is separate.
+    fragment = _one(fragment,
+        '<div class="fxb-modal fxb-zmodal" id="fxb-zayavka-modal"',
+        '<div class="fxb-modal fxb-zmodal ym-hide-content" id="fxb-zayavka-modal"')
+    form_class = "fxb-zform js-form-proccess" if compact else "fxb-zform"
+    fragment = _one(fragment,
+        '<form class="' + form_class + '" id="fxbZform"',
+        '<form class="' + form_class + ' ym-disable-submit" id="fxbZform"')
     fragment = _one(fragment, OPEN,
         OPEN + "if(window.FXBOnlineFunnel)window.FXBOnlineFunnel.mark('form_open');")
     # Existing lead_submit/generate_lead callback is missing in stale static
