@@ -84,7 +84,7 @@ class TestFreeOnlineTrial(unittest.TestCase):
         active=(seo_online_events.ONLINE-{"podderzhivayushchie-online"}) | {"geo/"+c for c in cities}
         for alias in active:
             page=build.read(aliases[alias])
-            self.assertEqual(page.count(subject),2 if alias=="online-zanyatiya" else 1,alias)
+            self.assertEqual(page.count(subject),2 if alias=="online-zanyatiya" or "foxi-age-v2" in page else 1,alias)
             self.assertIn("Записаться на первый бесплатный пробный онлайн-урок",page,alias)
             self.assertNotRegex(page,r"1[ \u00a0]?125\s*₽",alias)
         # Seasonal summer program has an offer, but no promise to reserve a slot now.
@@ -115,6 +115,26 @@ class TestFreeOnlineTrial(unittest.TestCase):
         self.assertNotIn("/wow/foxi-atmos.js",final)
         self.assertEqual(final.count(seo_online_events.MODAL),1)
         self.assertEqual(final.count("window.fxbTrackLead()"),1)
+    def test_four_age_landings_preserve_structured_data_and_form(self):
+        import pages_wave44 as wave
+        import re
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        for a in wave.AGES:
+            alias=a["slug"]
+            raw=build.read(aliases[alias])
+            legacy=wave._legacy_age_page(a)
+            self.assertEqual(raw,wave.age_page(a),alias)
+            self.assertEqual(raw.count("<h1>"),1,alias)
+            self.assertEqual(raw.count('class="fh-hero"'),1,alias)
+            self.assertEqual(raw.count('data-fxb-subject="Первое бесплатное пробное занятие онлайн"'),2,alias)
+            self.assertIn('data-fxb-subject="Онлайн '+a["range"]+': диагностика"',raw,alias)
+            for b in re.findall(r'<script type="application/ld\+json">.*?</script>', legacy,re.S):
+                self.assertIn(b,raw,alias)
+            self.assertTrue(set(re.findall(r'href="(/[^"]*)"',legacy)) <= set(re.findall(r'href="(/[^"]*)"',raw)),alias)
+            final=build.wrap_page(alias,raw,build.read("block_shapka.html"),build.read("block_footer.html"),{},False)
+            self.assertNotIn("/wow/foxi-atmos.js",final,alias)
+            self.assertEqual(final.count(seo_online_events.MODAL),1,alias)
+            self.assertEqual(final.count("window.fxbTrackLead()"),1,alias)
     def test_offline_prices_and_no_ambiguous_offer_schema(self):
         aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
         for alias in ("tseny","probnoe-zanyatie","standartnye-offline"):
