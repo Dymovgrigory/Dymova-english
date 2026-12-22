@@ -84,7 +84,7 @@ class TestFreeOnlineTrial(unittest.TestCase):
         active=(seo_online_events.ONLINE-{"podderzhivayushchie-online"}) | {"geo/"+c for c in cities}
         for alias in active:
             page=build.read(aliases[alias])
-            self.assertEqual(page.count(subject),2 if alias=="online-zanyatiya" or "foxi-age-v2" in page else 1,alias)
+            self.assertEqual(page.count(subject),2 if "foxi-hub-v2" in page else 1,alias)
             self.assertIn("Записаться на первый бесплатный пробный онлайн-урок",page,alias)
             self.assertNotRegex(page,r"1[ \u00a0]?125\s*₽",alias)
         # Seasonal summer program has an offer, but no promise to reserve a slot now.
@@ -131,6 +131,32 @@ class TestFreeOnlineTrial(unittest.TestCase):
             for b in re.findall(r'<script type="application/ld\+json">.*?</script>', legacy,re.S):
                 self.assertIn(b,raw,alias)
             self.assertTrue(set(re.findall(r'href="(/[^"]*)"',legacy)) <= set(re.findall(r'href="(/[^"]*)"',raw)),alias)
+            final=build.wrap_page(alias,raw,build.read("block_shapka.html"),build.read("block_footer.html"),{},False)
+            self.assertNotIn("/wow/foxi-atmos.js",final,alias)
+            self.assertEqual(final.count(seo_online_events.MODAL),1,alias)
+            self.assertEqual(final.count("window.fxbTrackLead()"),1,alias)
+    def test_eight_single_age_landings_keep_content_schema_and_application(self):
+        import pages_wave39 as wave
+        import website_online_single_age as editorial
+        import re
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        for n,a in wave.AGE.items():
+            article=wave.online_page(n)
+            alias=article["alias"]
+            raw=build.read(aliases[alias])
+            self.assertIn("foxi-single-age-v2",raw,alias)
+            self.assertEqual(editorial.render(raw,n,a,article),raw,alias)
+            self.assertEqual(raw.count("<h1>"),1,alias)
+            self.assertEqual(raw.count('class="fh-hero"'),1,alias)
+            self.assertEqual(raw.count('data-fxb-subject="Первое бесплатное пробное занятие онлайн"'),2,alias)
+            self.assertIn('data-fxb-subject="Бесплатная диагностика"',raw,alias)
+            self.assertEqual(raw.count('type="application/ld+json"'),4,alias)
+            self.assertEqual(raw.count(seo_online_events.MODAL),1,alias)
+            self.assertIn(a["step"],raw,alias)
+            self.assertIn("<video",raw,alias)
+            for other in wave.AGE:
+                if other!=n:self.assertIn(f'/onlajn-anglijskij-dlya-detej-{other}-let',raw,alias)
+            for label,link in article["related"]:self.assertIn(f'href="{link}"',raw,alias)
             final=build.wrap_page(alias,raw,build.read("block_shapka.html"),build.read("block_footer.html"),{},False)
             self.assertNotIn("/wow/foxi-atmos.js",final,alias)
             self.assertEqual(final.count(seo_online_events.MODAL),1,alias)

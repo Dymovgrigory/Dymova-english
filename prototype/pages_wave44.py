@@ -391,7 +391,7 @@ def apply(PAGES):
 
 
 def after_write(out_dir):
-    """Вставляет новый блок хаба сразу после первого экрана /online-zanyatiya и пишет возрастные страницы."""
+    """Build the editorial online hub, four age ranges and eight single-age articles."""
     n = 0
     hub = os.path.join(out_dir, "page_online_zanyatiya.html")
     if os.path.exists(hub):
@@ -405,4 +405,18 @@ def after_write(out_dir):
         a = next(x for x in AGES if x["slug"] == slug)
         open(os.path.join(out_dir, fname), "w", encoding="utf-8").write(age_page(a))
         n += 1
+    import pages_wave39
+    import website_online_single_age
+    for number, data in pages_wave39.AGE.items():
+        article = pages_wave39.online_page(number)
+        fname = "page_" + article["alias"].replace("-", "_") + ".html"
+        path = os.path.join(out_dir, fname)
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                original = f.read()
+            redesigned = website_online_single_age.render(original, number, data, article)
+            if redesigned != original:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(redesigned)
+                n += 1
     return n
