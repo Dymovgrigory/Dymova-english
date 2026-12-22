@@ -70,4 +70,4 @@ python3 -B -m unittest discover -s deploy/github -p test_bot_gateway.py -v
 sh -n deploy/github/bot-actions-entry
 ```
 
-Six isolated tests cover bounded data/manifest cases, success and rollback, stale baseline. Actual GitHub runner / Docker artifact and receiver on VPS still require the explicit read-only preflight and first verified deployment.
+Nine isolated tests cover bounded data/manifest cases, classic Docker config IDs and containerd OCI index IDs, invalid/tampered OCI graphs and runtime rootfs mismatches, successful release and rollback, and stale baseline. Real CI artifact run 51156583461 was also replayed offline: config/manifest/index blob digests and all nine layer identities match the existing loaded candidate. The host's containerd image store reports the OCI index digest as Docker image ID, not the config digest; both identities are accepted only when cryptographically connected to the same validated OCI platform/config/layer chain. Actual GitHub runner / Docker artifact and receiver on VPS still require the explicit read-only preflight and first verified deployment.
