@@ -117,4 +117,25 @@ class TestOnlineForm(unittest.TestCase):
             p=Path(d)/"fixtures.json";p.write_text(json.dumps(fixtures,ensure_ascii=False))
             subprocess.run(["node",str(SOURCE/"tests/test_online_funnel_runtime.cjs"),str(p),
                             str(SOURCE/"wow/foxi-online-funnel.js")],check=True)
+    def test_general_legacy_forms_and_scope(self):
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        footer=build.read("block_footer.html")
+        for alias in ("doshkolniki","tseny","blog-present-simple-detyam","kontakty","diagnostika"):
+            base=build.read(aliases[alias])
+            c,f=seo_online_events.prepare_general(alias,base,footer)
+            out=c+f
+            self.assertEqual(out.count(seo_online_events.MODAL),1)
+            self.assertEqual(out.count(seo_online_events.FORM),1)
+            self.assertEqual(out.count(seo_online_events.SUCCESS),0)
+            self.assertEqual(out.count("window.fxbTrackLead()"),2 if alias=="diagnostika" else 1)
+            self.assertEqual(out.count('ym-hide-content" id="fxb-zayavka-modal"'),1)
+            self.assertEqual(out.count('ym-disable-submit" id="fxbZform"'),1)
+            self.assertNotIn("mark('lead_ok')",out)
+            self.assertNotIn("mark('form_open')",out)
+            if alias=="diagnostika":
+                self.assertEqual(c,base) # independent direct diagnostic form untouched
+        for alias in ("index","online-zanyatiya"):
+            self.assertEqual(seo_online_events.prepare_general(alias,"base",footer),("base",footer))
+        self.assertEqual(seo_online_events.prepare_general("custom","base",footer,skip=True),("base",footer))
+        self.assertEqual(seo_online_events.prepare_general("custom",seo_online_events.MODAL,footer),(seo_online_events.MODAL,footer))
 if __name__=="__main__":unittest.main()
