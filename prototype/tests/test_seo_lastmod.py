@@ -14,6 +14,9 @@ class LastmodTests(unittest.TestCase):
         self.assertIsNone(lastmod_for(dates,'index',PAGE.replace('Old','New')))
         self.assertIsNone(lastmod_for(dates,'index',PAGE+'<script>var x=window.FXB_TEST_QUESTIONS;</script>'))
         self.assertIsNone(lastmod_for(dates,'new',PAGE))
+    def test_fingerprints_are_taken_after_final_render_processing(self):
+        builder = (Path(__file__).resolve().parents[1] / "build_static_site.py").read_text()
+        self.assertLess(builder.index("humanize.run(out_dir)"), builder.index("seo_lastmod.lastmod_for("))
     def test_manifest_from_sitemap_not_mtime(self):
         with tempfile.TemporaryDirectory() as d:
             r=Path(d);p=r/'index.html';p.write_text(PAGE)
