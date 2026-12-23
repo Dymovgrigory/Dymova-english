@@ -4,6 +4,8 @@ from website_online_hub import CSS,esc,heading,action,MODAL
 
 PRICE_CSS="""<style>
 #fxb-page.foxi-pricing-v2 .fh-pricing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#fxb-page.foxi-pricing-v2 .fh-pricing-grid.fh-pricing-grid-four{grid-template-columns:repeat(2,minmax(0,1fr))}
+#fxb-page.foxi-pricing-v2 .fh-payment-grid>.fh-proof:last-child:nth-child(odd){grid-column:1/-1}
 #fxb-page.foxi-pricing-v2 .fh-pricing-grid .fh-price{display:flex;flex-direction:column;gap:12px}
 #fxb-page.foxi-pricing-v2 .fh-pricing-grid .fh-price h3{font-size:17px;margin:0}
 #fxb-page.foxi-pricing-v2 .fh-pricing-grid .fh-price-links{margin-top:auto;padding-top:10px;border-top:1px solid #e6e0eb;font-weight:700}
@@ -12,7 +14,7 @@ PRICE_CSS="""<style>
 #fxb-page.foxi-pricing-v2 .fh-pricing-menu a{display:block;border:1px solid #ded2e7;padding:11px 14px;border-radius:10px;font-weight:700;text-decoration:none;background:#fff}
 #fxb-page.foxi-pricing-v2 .fh-pricing-summary{display:grid;gap:12px;padding:24px;border:1px solid #ded2e7;border-radius:20px;background:#fff}#fxb-page.foxi-pricing-v2 .fh-pricing-summary h2{font-size:22px}#fxb-page.foxi-pricing-v2 .fh-pricing-summary .fh-price-number{font-size:clamp(27px,3vw,40px)}#fxb-page.foxi-pricing-v2 .fh-pricing-summary-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px;border-top:1px solid #e6e0eb;padding-top:13px}
 @media(max-width:950px){#fxb-page.foxi-pricing-v2 .fh-pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:660px){#fxb-page.foxi-pricing-v2 .fh-pricing-grid{grid-template-columns:1fr}}
+@media(max-width:660px){#fxb-page.foxi-pricing-v2 .fh-pricing-grid,#fxb-page.foxi-pricing-v2 .fh-pricing-grid.fh-pricing-grid-four{grid-template-columns:1fr}}
 </style>"""
 
 def _body(tag,html,pattern):
@@ -44,7 +46,7 @@ def render(legacy):
             cardlinks=_body('links',card,r'<p class="fxb-tseny-links">(.*?)</p>')
             prime=' fh-price-prime' if i==0 and j==2 else ''
             items.append(f'<article class="fh-price{prime}"><h3>{name}</h3><strong class="fh-price-number">{price}</strong><p>{desc}</p><p class="fh-price-links">{cardlinks}</p></article>')
-        sections.append(f'<section class="fh-section{" fh-tinted" if i%2 else ""}" id="{anchors[i]}"><div class="fh-wrap">{heading(label,title,lead.group(1) if lead else "")}<div class="fh-pricing-grid">{"".join(items)}</div></div></section>')
+        sections.append(f'<section class="fh-section{" fh-tinted" if i%2 else ""}" id="{anchors[i]}"><div class="fh-wrap">{heading(label,title,lead.group(1) if lead else "")}<div class="fh-pricing-grid{" fh-pricing-grid-four" if len(cards)==4 else ""}">{"".join(items)}</div></div></section>')
     benefits=[]
     for card in re.findall(r'<article class="fxb-card">(.*?)</article>',blocks[5],re.S):
         benefits.append(f'<article class="fh-proof"><h3>{_body("benefit",card,r"<h3>(.*?)</h3>")}</h3><p>{_body("benefit description",card,r"<p>(.*?)</p>")}</p></article>')
@@ -59,5 +61,5 @@ def render(legacy):
 <section class="fh-section fh-tinted"><div class="fh-wrap"><div class="fh-free-box"><div><h3>Первый пробный онлайн-урок бесплатно</h3><p>Очный пробный урок — 1 125 ₽ (60 минут). Диагностика уровня — бесплатно.</p></div><a class="fh-button fh-button-primary" href="/online-zanyatiya">Узнать об онлайн-занятиях</a></div></div></section>
 {"".join(sections)}
 <section class="fh-section"><div class="fh-wrap">{heading("Без доплат","Что входит в стоимость")}<div class="fh-proof-grid">{"".join(benefits)}</div></div></section>
-<section class="fh-section fh-tinted"><div class="fh-wrap">{heading("Оплата","Как платить и как сэкономить")}<div class="fh-proof-grid">{"".join(payments)}</div></div></section>
+<section class="fh-section fh-tinted"><div class="fh-wrap">{heading("Оплата","Как платить и как сэкономить")}<div class="fh-proof-grid fh-payment-grid">{"".join(payments)}</div></div></section>
 <section class="fh-final" id="fxb-cta"><div class="fh-wrap fh-final-layout"><div><h2>Начните с бесплатной диагностики</h2><p>Определим уровень, подберём группу и назовём точную цену.</p></div><div class="fh-actions">{action("Оставить заявку","Цены — диагностика",True,"Финальный блок")}<a class="fh-contact" href="https://max.ru/id611904726658_bot" target="_blank" rel="noopener">Написать в Max</a></div></div></section></main></div>'''+MODAL+modal
