@@ -10,8 +10,8 @@ const pages = {
   "/": ["вместе с Фоксинбургом!", "Как начать обучение в Фоксинбурге", "Помогаем разобраться со школьными заданиями"],
   "/about/": ["Наши принципы обучения", "Связь с родителями"],
   "/diagnostika/": ["и рекомендации по обучению"],
-  "/online-zanyatiya/": ["Частые вопросы родителей", "Приходите на бесплатный онлайн-урок"],
-  "/probnoe-zanyatie/": ["Знакомство с уроком", "Стоимость первого занятия"],
+  "/online-zanyatiya/": ["Частые вопросы родителей", "Приходите на бесплатный онлайн-урок", "Попробовать онлайн-урок бесплатно", "Проверить уровень с методистом"],
+  "/probnoe-zanyatie/": ["Знакомство с уроком", "Стоимость первого занятия", "Попробовать онлайн-урок бесплатно"],
   "/tseny/": ["Бесплатная диагностика", "Скидка при оплате за год"],
   "/kursy-anglijskogo-dlya-detej/": ["Программа на несколько лет"],
   "/doshkolniki/": ["Успехи ребёнка"],
@@ -51,7 +51,40 @@ const pages = {
   "/kursy-v-dolgoprudnom/": ["Правила чтения, грамматика и разговорная практика с учётом школьной программы. Программа 1–4 классов — от 9 000 ₽/мес."],
   "/chisla/1/": ["I'm one year old.", "the first page"],
   "/chisla/21/": ["I'm twenty-one years old.", "the twenty-first page"],
-  "/chisla/100/": ["the one hundredth page"]
+  "/chisla/100/": ["the one hundredth page"],
+  "/onlajn-anglijskij-dlya-detej-5-let/": ["Примеры навыков на этом уровне", "Подходящая программа"],
+  "/onlajn-anglijskij-dlya-detej-6-let/": ["Примеры навыков на этом уровне", "Подходящая программа"],
+  "/onlajn-anglijskij-dlya-detej-7-let/": ["Примеры навыков на этом уровне", "Подходящая программа"],
+  "/onlajn-anglijskij-dlya-detej-8-let/": ["Примеры навыков на этом уровне", "Подходящая программа"],
+  "/onlajn-anglijskij-dlya-detej-9-let/": ["Примеры навыков на этом уровне", "Подходящая программа"],
+  "/onlajn-anglijskij-dlya-detej-10-let/": ["Примеры навыков на этом уровне", "Подходящая программа"],
+  "/onlajn-anglijskij-dlya-detej-11-let/": ["Примеры навыков на этом уровне", "Подходящая программа"],
+  "/onlajn-anglijskij-dlya-detej-12-let/": ["Примеры навыков на этом уровне", "Подходящая программа"],
+  "/geo/mytishchi/": ["Преподаватели групповых и индивидуальных занятий."],
+  "/geo/himki/": ["Преподаватели групповых и индивидуальных занятий."],
+  "/geo/moskva-sao/": ["Преподаватели групповых и индивидуальных занятий."],
+  "/geo/hlebnikovo/": ["Преподаватели групповых и индивидуальных занятий."],
+  "/geo/lobnya/": ["Преподаватели групповых и индивидуальных занятий."],
+  "/geo/vodniki/": ["Преподаватели групповых и индивидуальных занятий."],
+  "/geo/pavelcevo/": ["Преподаватели групповых и индивидуальных занятий."],
+  "/geo/vinogradovo/": ["Преподаватели групповых и индивидуальных занятий."],
+  "/geo/hovrino/": ["Преподаватели групповых и индивидуальных занятий."],
+  "/geo/novaya-dacha/": ["Преподаватели групповых и индивидуальных занятий."],
+  "/geo/sheremetevskij/": ["Преподаватели групповых и индивидуальных занятий."],
+  "/geo/centralnyj/": ["Преподаватели групповых и индивидуальных занятий."],
+  "/geo/kotovo/": ["Преподаватели групповых и индивидуальных занятий."],
+  "/geo/granitnyj/": ["Преподаватели групповых и индивидуальных занятий."],
+  "/geo/lihachevo/": ["Преподаватели групповых и индивидуальных занятий."],
+  "/podderzhivayushchie-online/": ["Чем полезны летние занятия"],
+  "/oge-anglijskij/": ["Тренировка устной части"],
+  "/ege-anglijskij/": ["Пробные экзамены"],
+  "/vpr-anglijskij/": ["Порядок выполнения заданий"],
+  "/russkij-i-matematika/": ["Русский язык и математика перед школой"],
+  "/spotlight-2-klass/": ["Чему учимся в течение года", "Грамматика и чтение"],
+  "/spotlight-3-klass/": ["Чему учимся в течение года", "Грамматика и чтение"],
+  "/spotlight-4-klass/": ["Чему учимся в течение года", "Грамматика и чтение"],
+  "/spotlight-5-klass/": ["Чему учимся в течение года", "Грамматика и чтение"],
+  "/blog-present-simple-detyam/": ["Проверь себя: 6 предложений"]
 };
 (async () => {
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROME_BIN});
@@ -72,6 +105,10 @@ const pages = {
         // The September promotion is obsolete and deliberately left in the
         // source with its original end date. Check the actual rendered state.
         if(route==="/") assert.equal(await page.locator("#fxb-event").isVisible(),false);
+        if(route==="/blog-present-simple-detyam/"){
+          assert.equal(await page.locator("[data-ps-fallback]").isVisible(),false);
+          assert.equal(await page.locator("[data-ps-practice]").isVisible(),true);
+        }
         const found=await page.evaluate(expected=>{
           const normalize=s=>s.replace(/\s+/g," ").trim();
           return expected.map(text=>{
@@ -98,6 +135,15 @@ const pages = {
       }
       await context.close();
     }
+    const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+    try {
+      await nojs.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
+      const page=await nojs.newPage();
+      await page.goto(origin+"/blog-present-simple-detyam/",{waitUntil:"domcontentloaded"});
+      assert.equal(await page.locator("[data-ps-fallback]").isVisible(),true);
+      assert.equal(await page.locator("[data-ps-practice]").isVisible(),false);
+      console.log("Present Simple browser fallback verified with JS enabled and disabled");
+    } finally { await nojs.close(); }
   }finally{await browser.close();}
   fs.writeFileSync(path.join(output,"report.json"),JSON.stringify(rows,null,2));
   console.log("Editorial browser page/viewports:",rows.length);

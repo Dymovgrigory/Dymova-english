@@ -282,6 +282,7 @@ def run(out_dir):
     from public_copy_round2 import ROUTES, revise_core, polish_home_headings
     from public_copy_round3 import RKI_ROUTES, COURSE_ROUTES, revise_rki, revise_courses, polish_headings
     import public_copy_round4 as round4
+    import public_copy_round5 as round5
     n=0
     for p in Path(out_dir).rglob("index.html"):
         if p.parent.name == "policy" or any(k in p.parts for k in ("assets","mascot","media")):
@@ -305,6 +306,19 @@ def run(out_dir):
         number_reviser=round4.number_reviser(route)
         if number_reviser:
             t=polish(t, number_reviser)
+        t=round5.polish_split(t, route)
+        if route in round5.AGE_ROUTES:
+            t=polish(t, round5.revise_age)
+        if route in round5.CORE_ROUTES:
+            t=polish(t, round5.revise_core)
+        if route in round5.GEO_ROUTES:
+            t=polish(t, round5.revise_geo)
+        if route in round5.OFFER_ROUTES:
+            t=polish(t, round5.revise_offer)
+            t=round5.polish_diagnosis_button(t, route)
+        if route == "blog-present-simple-detyam":
+            t=polish(t, round5.revise_practice)
+        t=polish(t, round5.revise_common)
         if t!=s:
             p.write_text(t,encoding="utf-8")
             n+=1
