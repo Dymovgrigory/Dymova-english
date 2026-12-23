@@ -102,7 +102,17 @@ const pages = {
   "/mne-3-goda-na-anglijskom/": ["Как говорить о возрасте", "Три распространённые ошибки"],
   "/mne-18-let-na-anglijskom/": ["Как говорить о возрасте"],
   "/blog-mne-10-let-na-anglijskom/": ["Таблица возрастов от 5 до 18 лет"],
-  "/blog-slova-po-temam/": ["Пример занятий на неделю"]
+  "/blog-slova-po-temam/": ["Пример занятий на неделю"],
+  "/raspisanie/": ["Расписание занятий Фоксинбурга в Долгопрудном"],
+  "/letnyaya-akademiya/": ["Посмотрите, как проходили занятия, игры и творческие проекты."],
+  "/nedelya-znakomstva/": ["Неделя знакомства: акция завершилась", "Посмотреть условия пробных занятий"],
+  "/vakansii/": ["Работа в Фоксинбурге"],
+  "/zhizn-shkoly/": ["Школьные будни и праздники"],
+  "/vypusknoj-2026/": ["Как прошёл выпускной"],
+  "/ekskursii/": ["Экскурсии для учеников"],
+  "/prazdniki/": ["Праздники и мастер-классы"],
+  "/vesennyaya-akademiya-2026/": ["Что было в программе"],
+  "/podarochnyj-sertifikat/": ["Подарок для обучения"]
 };
 (async () => {
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROME_BIN});
@@ -123,6 +133,12 @@ const pages = {
         // The September promotion is obsolete and deliberately left in the
         // source with its original end date. Check the actual rendered state.
         if(route==="/") assert.equal(await page.locator("#fxb-event").isVisible(),false);
+        if(route==="/nedelya-znakomstva/"){
+          const expired=page.locator('[data-fxb-subject^="Неделя знакомства —"]');
+          assert.equal(await expired.count(),7);
+          for(const el of await expired.all()) assert.equal(await el.isVisible(),false);
+          assert.equal(await page.locator('[data-fxb-archive-link]').getAttribute("href"),"/probnoe-zanyatie");
+        }
         if(route==="/blog-present-simple-detyam/"){
           assert.equal(await page.locator("[data-ps-fallback]").isVisible(),false);
           assert.equal(await page.locator("[data-ps-practice]").isVisible(),true);

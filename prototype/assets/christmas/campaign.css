@@ -570,3 +570,7 @@ body.ny-poster-in-view #foxi-mascot-canvas { visibility: hidden; }
   #fxb-hero .ny-announcement::after { animation: none; }
   #fxb-hero .ny-announcement svg, .ny-button, .ny-read, .ny-slot { transition: none; }
 }
+
+/* Archive timestamps remain readable without suggesting an active booking. */
+.ny-slot:disabled { cursor: default; opacity: .78; }
+.ny-slot:disabled .ny-slot__action { font-size: .85em; color: inherit; }

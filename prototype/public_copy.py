@@ -285,6 +285,7 @@ def run(out_dir):
     import public_copy_round5 as round5
     import public_copy_round6 as round6
     import public_copy_round7 as round7
+    import public_copy_round8 as round8
     n=0
     for p in Path(out_dir).rglob("index.html"):
         if p.parent.name == "policy" or any(k in p.parts for k in ("assets","mascot","media")):
@@ -331,6 +332,10 @@ def run(out_dir):
         for reviser in (round7.vocabulary_reviser(route), round7.age_reviser(route), round7.article_reviser(route)):
             if reviser:
                 t=polish(t, reviser)
+        t=round8.polish_markup(t,route)
+        review=round8.reviser(route)
+        if review:
+            t=polish(t,review)
         if t!=s:
             p.write_text(t,encoding="utf-8")
             n+=1

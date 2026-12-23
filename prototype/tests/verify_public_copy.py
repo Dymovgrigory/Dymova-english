@@ -93,6 +93,41 @@ if __name__=="__main__":
         bad.append(("blog-mne-10-let-na-anglijskom","incorrect age article example"))
     print("Rendered vocabulary entries checked on 16 theme pages:",total)
     print("Rendered age examples checked on 16 guides")
+
+    # Expired September offer is an archive, not an active conversion form.
+    class CampaignCheck(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.promo=[]; self.archive_links=[]; self.slots=[]; self.times=[]
+        def handle_starttag(self, tag, attrs):
+            a=dict(attrs)
+            if a.get("data-fxb-subject","").startswith("Неделя знакомства —"):
+                self.promo.append(a)
+            if "data-fxb-archive-link" in a: self.archive_links.append(a)
+            if "data-party-slot" in a: self.slots.append(a)
+            if tag=="time" and "ny-slot__date" in a.get("class",""): self.times.append(a.get("datetime"))
+    archive=(root/"nedelya-znakomstva"/"index.html").read_text()
+    parsed=CampaignCheck(); parsed.feed(archive)
+    if len(parsed.promo)!=7 or any("hidden" not in a or "display:none!important" not in a.get("style","") for a in parsed.promo):
+        bad.append(("nedelya-znakomstva","expired promo trigger remains exposed"))
+    if "Неделя знакомства: акция завершилась" not in archive or len(parsed.archive_links)!=1 or parsed.archive_links[0].get("href")!="/probnoe-zanyatie":
+        bad.append(("nedelya-znakomstva","missing archive notice or current trial link"))
+    from christmas_campaign import PROGRAMMES, CAMPAIGN_ROUTES, session_start
+    from datetime import datetime
+    for key, programme in PROGRAMMES.items():
+        route=CAMPAIGN_ROUTES[key].strip("/")
+        source=(root/route/"index.html").read_text()
+        parsed=CampaignCheck(); parsed.feed(source)
+        expected=[session_start(slot) for slot in programme.sessions]
+        actual=[s.get("data-session-start") for s in parsed.slots]
+        if actual!=expected or parsed.times!=expected:
+            bad.append((route,"incorrect session timestamps"))
+        for value in actual:
+            try:
+                assert datetime.fromisoformat(value).utcoffset().total_seconds()==10800
+            except (TypeError,ValueError,AssertionError):
+                bad.append((route,"invalid Moscow session timestamp"))
+    print("Expired campaign archive and 8 Moscow session timestamps verified")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
