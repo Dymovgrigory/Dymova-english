@@ -7,6 +7,7 @@ from html.parser import HTMLParser
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import public_copy
 import public_copy_round2
+import public_copy_round3
 
 class CopyTests(unittest.TestCase):
     def test_only_visitor_copy(self):
@@ -54,5 +55,20 @@ class CopyTests(unittest.TestCase):
     def test_round2_shared_only(self):
         self.assertEqual(public_copy_round2.revise_shared('Max Bot — Та же программа'), 'Бот в MAX — Та же программа')
         self.assertEqual(public_copy_round2.revise_core('Max Bot — Та же программа'), 'Бот в MAX — Мини-группа')
+
+    def test_round3_rki_scope_and_routing(self):
+        before='<p>Один ученик, один час, понятная цена</p><a href="/russkij-kak-inostrannyj/" data-fxb-subject="Один ученик, один час, понятная цена">Один ученик, один час, понятная цена</a><blockquote>Один ученик, один час, понятная цена</blockquote><p>3 000 ₽, 60 минут</p>'
+        after=public_copy.polish(before, public_copy_round3.revise_rki)
+        self.assertIn('<p>Как проходят индивидуальные занятия</p>',after)
+        self.assertIn('href="/russkij-kak-inostrannyj/" data-fxb-subject="Один ученик, один час, понятная цена"',after)
+        self.assertIn('<blockquote>Один ученик, один час, понятная цена</blockquote>',after)
+        self.assertIn('<p>3 000 ₽, 60 минут</p>',after)
+        self.assertNotIn("online-zanyatiya",public_copy_round3.RKI_ROUTES)
+        self.assertEqual(after,public_copy.polish(after,public_copy_round3.revise_rki))
+
+    def test_round3_course_heading_scope(self):
+        before='<h1 class="fxb-h1">Стандартные <span class="fxb-accent">оффлайн-занятия</span></h1>'
+        self.assertEqual(public_copy_round3.polish_headings(before,"about"),before)
+        self.assertEqual(public_copy_round3.polish_headings(before,"standartnye-offline"),'<h1 class="fxb-h1">Очные занятия <span class="fxb-accent">в мини-группах</span></h1>')
 
 if __name__=='__main__': unittest.main()
