@@ -288,6 +288,9 @@ def inject(alias: str, content: str) -> str:
     """Вставляет блок перед последним разделом статьи (или перед «Читайте также»)."""
     if alias not in CHECKS or 'class="fxb-chk"' in content:
         return content
+    if alias == "blog-present-simple-detyam":
+        from present_simple_practice import enhance
+        return enhance(content)
     block = render(alias) + assets()
     body_start = content.find('class="fxb-article-body"')
     related = content.find('<div class="fxb-related">')

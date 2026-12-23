@@ -49,6 +49,29 @@ class TestSEOOpportunities(unittest.TestCase):
             self.assertEqual(p.canon,[build.SITE+"/"+route]);self.assertEqual(p.robots,["index,follow"])
         self.assertEqual(len({metas[r]["title"] for r in routes}),5)
         self.assertEqual(len({metas[r]["description"] for r in routes}),5)
+    def test_present_simple_practice_replaces_old_quiz(self):
+        import present_simple_practice as ps
+        alias = "blog-present-simple-detyam"
+        raw = build.read("page_blog_present_simple_detyam.html")
+        source = seo_online_links.inject(alias, seo_opportunities.inject(alias, raw))
+        result = blog_check.inject(alias, source)
+        self.assertEqual(result.count('class="fxb-chk"'), 1)
+        self.assertEqual(result.count('data-ps-step data-explanation='), 6)
+        self.assertEqual(result.count('data-correct="true"'), 6)
+        self.assertEqual([x[1][x[2]] for x in ps.QUESTIONS],
+                         ["watches", "Does … work", "don't like", "cries", "has", "doesn't go"])
+        self.assertIn('data-ps-fallback', result)
+        self.assertIn('ym-hide-content" data-ps-practice', result)
+        self.assertIn("window.FXBConsent.get()", ps.SCRIPT)
+        self.assertNotIn("data-fxb-window", ps.SCRIPT)
+        self.assertNotIn("fetch(", ps.SCRIPT)
+        self.assertNotIn("localStorage", ps.SCRIPT)
+        self.assertIn('href="/online-zanyatiya"', ps.render())
+        self.assertEqual(blog_check.inject(alias, result), result)
+        self.assertNotIn('data-ps-practice', blog_check.inject(
+            "blog-present-simple-dlya-roditelej", build.read("page_blog_present_simple_dlya_roditelej.html")))
+        with self.assertRaises(ValueError):
+            ps.enhance("missing source")
     def test_failure_closed_when_anchor_changed(self):
         route=next(iter(seo_opportunities.PAGES));anchor,_=seo_opportunities.PAGES[route]
         with self.assertRaises(ValueError):seo_opportunities.inject(route,"missing anchor")

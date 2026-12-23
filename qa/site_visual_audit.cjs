@@ -125,6 +125,45 @@ fs.mkdirSync(out,{recursive:true});
         await page.evaluate(()=>scrollTo(0,0));
         await page.waitForTimeout(150);
         await page.screenshot({path:path.join(out,`${key}-${width}-full.png`),fullPage:true,animations:"disabled"});
+        if(key==="article-present-simple-detyam"){
+          const practice=page.locator("[data-ps-practice]");
+          if(!await practice.isVisible()||await page.locator("[data-ps-fallback]").isVisible()) throw new Error("Practice failed to initialise");
+          await practice.screenshot({path:path.join(out,`practice-${width}-start.png`),animations:"disabled"});
+          const selections=[1,1,2,0,2,1]; // one deliberate mistake, score 5/6
+          for(let i=0;i<selections.length;i++){
+            const step=practice.locator("[data-ps-step]").nth(i);
+            if(!await step.isVisible()) throw new Error("Wrong practice step");
+            const buttons=step.locator("button");
+            if(await buttons.count()!==3) throw new Error("Wrong number of answer options");
+            const selected=buttons.nth(selections[i]);
+            if(width>=768&&i===0){await selected.focus();await selected.press("Enter");}else{await selected.click();}
+            if(await step.locator("button:disabled").count()!==3) throw new Error("Practice accepted repeat answers");
+            if(!(await practice.locator("[data-ps-feedback]").innerText()).trim()) throw new Error("Missing answer feedback");
+            if(i===1){
+              await practice.screenshot({path:path.join(out,`practice-${width}-feedback.png`),animations:"disabled"});
+            }
+            await practice.locator("[data-ps-next]").click();
+          }
+          if(await practice.locator("[data-ps-score]").innerText()!=="5 из 6 верных ответов") throw new Error("Incorrect practice score");
+          if(await practice.locator(".ps-link").getAttribute("href")!=="/online-zanyatiya") throw new Error("Wrong practice CTA");
+          await practice.screenshot({path:path.join(out,`practice-${width}-result.png`),animations:"disabled"});
+          const geometry=await practice.evaluate(el=>{
+            const r=el.getBoundingClientRect();
+            return {left:r.left,right:r.right,width:innerWidth,scroll:document.documentElement.scrollWidth};
+          });
+          if(geometry.left<-2||geometry.right>geometry.width+2||geometry.scroll>geometry.width+4) throw new Error("Practice overflow");
+          await practice.locator("[data-ps-restart]").click();
+          if(await practice.locator("[data-ps-counter]").innerText()!=="Задание 1 из 6") throw new Error("Practice did not reset");
+          if(await practice.locator("[data-ps-step]").nth(0).locator("button:enabled").count()!==3) throw new Error("Practice remained locked");
+          if(width===390){
+            const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width,height:900}});
+            await nojs.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
+            const nojsPage=await nojs.newPage();
+            await nojsPage.goto(origin+route,{waitUntil:"domcontentloaded"});
+            if(!await nojsPage.locator("[data-ps-fallback]").isVisible()||await nojsPage.locator("[data-ps-practice]").isVisible()) throw new Error("No-JS exercise fallback missing");
+            await nojs.close();
+          }
+        }
         rows.push({key,route,width,...stats});
         console.log(key,width,"overflow",stats.scrollWidth-stats.viewport,"height",stats.pageHeight,"sections",stats.sections);
         await context.close();
