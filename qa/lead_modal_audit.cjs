@@ -1,0 +1,102 @@
+"use strict";
+// Exercise the actual local site, with every external request intercepted.
+// No real lead, CRM, analytics, or bot request is sent.
+const { chromium } = require("playwright");
+const fs = require("node:fs");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+const origin = "http://127.0.0.1:8765";
+const out = process.argv[2] || "lead-modal-audit";
+const subject = "Первое бесплатное пробное занятие онлайн";
+const sizes = [[360,640],[390,640],[768,900],[1440,900]];
+fs.mkdirSync(out,{recursive:true});
+(async () => {
+  const browser = await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN});
+  try {
+    for (const [width,height] of sizes) {
+      const context = await browser.newContext({viewport:{width,height},deviceScaleFactor:1,
+        isMobile:width<500,hasTouch:width<500,reducedMotion:"reduce"});
+      let posts=[];
+      await context.route("**/*", r => {
+        const req=r.request();
+        if(req.method()==="OPTIONS" && new URL(req.url()).pathname==="/api/lead") {
+          return r.fulfill({status:204,headers:{"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type"}});
+        }
+        if(req.method()==="POST" && new URL(req.url()).pathname==="/api/lead") {
+          posts.push(req.postDataJSON());
+          return r.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:'{"ok":true}'});
+        }
+        if(req.method()==="GET" && req.url().startsWith(origin+"/")) return r.continue();
+        return r.abort();
+      });
+      await context.addInitScript(()=>localStorage.setItem("fxb_cookie_consent_v1",JSON.stringify({v:"decline",t:Date.now()})));
+      const page=await context.newPage();
+      await page.goto(origin+"/online-zanyatiya/",{waitUntil:"domcontentloaded"});
+      await page.evaluate(async()=>{await document.fonts.ready;});
+      await page.evaluate(()=>{
+        const d=document.createElement("div");d.className="fxb-foxi-root";
+        d.style.cssText="position:fixed;bottom:12px;right:12px;width:60px;height:60px;background:purple;z-index:2147483647";
+        document.body.appendChild(d);
+      });
+      const opener=page.locator('[data-fxb-subject="'+subject+'"]').first();
+      await opener.click();
+      const modal=page.locator("#fxb-zayavka-modal");
+      const box=modal.locator(".fxb-zbox");
+      const title=modal.locator(".fxb-zview--form .fxb-ztitle");
+      await title.waitFor({state:"visible"});
+      assert.equal(await title.innerText(),"Бесплатный пробный онлайн-урок");
+      assert.equal(await modal.locator('[name="Предмет"]').inputValue(),subject);
+      assert.equal(await page.locator(".fxb-foxi-root").isVisible(),false);
+      assert.equal(await modal.locator(".fxb-zview--thanks").isVisible(),false);
+      const initial=await box.evaluate(el=>{
+        const r=el.getBoundingClientRect(), h=el.querySelector(".fxb-zhead").getBoundingClientRect();
+        const children=[...el.querySelectorAll(".fxb-zfield input,.fxb-zfield select")].map(x=>x.getBoundingClientRect());
+        return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height,scroll:el.scrollHeight,
+          headTop:h.top,headHeight:h.height,viewport:visualViewport.height,
+          overflow:children.some(c=>c.left<r.left+6||c.right>r.right-6),
+          documentOverflow:document.documentElement.scrollWidth>innerWidth+1};
+      });
+      assert(initial.top>=0 && initial.bottom<=initial.viewport+2,"Dialog outside viewport "+JSON.stringify(initial));
+      assert(!initial.overflow && !initial.documentOverflow,"Horizontal clipping "+JSON.stringify(initial));
+      if(width<500) assert(initial.headHeight<155, "Mobile header too tall "+JSON.stringify(initial));
+      await page.screenshot({path:path.join(out,width+"-open.png")});
+      const date=modal.locator('[name="BirthDate"]');
+      await date.fill("2016-02-03");
+      const child=modal.locator('[name="ChildName"]');
+      await child.fill("Synthetic QA");
+      const exp=modal.locator('[name="Experience"]');
+      await exp.selectOption({index:1});
+      const name=modal.locator('[name="Name"]');
+      await name.fill("Synthetic QA");
+      const phone=modal.locator('[name="Phone"]');
+      await phone.fill("+70000000000");
+      const button=modal.locator(".fxb-zsubmit");
+      await button.scrollIntoViewIfNeeded();
+      const bottom=await box.evaluate(el=>{
+        const r=el.getBoundingClientRect(), h=el.querySelector(".fxb-zhead").getBoundingClientRect();
+        const b=el.querySelector(".fxb-zsubmit").getBoundingClientRect();
+        return {scroll:el.scrollTop,top:r.top,bottom:r.bottom,headTop:h.top,buttonTop:b.top,buttonBottom:b.bottom};
+      });
+      assert(bottom.buttonTop>=bottom.top && bottom.buttonBottom<=bottom.bottom+1,"Submit occluded");
+      if(width<500) assert(bottom.scroll>100 && bottom.headTop<initial.headTop-100,"Heading didn't scroll");
+      await page.screenshot({path:path.join(out,width+"-submit.png")});
+      await button.click();
+      await modal.locator(".fxb-zview--thanks").waitFor({state:"visible"});
+      assert.equal(posts.length,1);
+      assert.equal(posts[0].course,subject);
+      assert.equal(posts[0].birthday,"2016-02-03");
+      assert.equal(await box.evaluate(el=>el.scrollTop),0);
+      await page.screenshot({path:path.join(out,width+"-success.png")});
+      await modal.locator(".fxb-modal__x").click();
+      assert.equal(await modal.isVisible(),false);
+      assert.equal(await page.locator(".fxb-foxi-root").isVisible(),true);
+      await opener.click();
+      await title.waitFor();
+      assert.equal(await box.evaluate(el=>el.scrollTop),0,"Reopened form at old scroll offset");
+      await page.keyboard.press("Escape");
+      assert.equal(await modal.isVisible(),false);
+      console.log(width+"x"+height+": compact header, scroll, fields, mock submit, close/reopen PASS",initial,bottom);
+      await context.close();
+    }
+  } finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1});

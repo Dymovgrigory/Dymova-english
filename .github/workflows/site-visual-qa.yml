@@ -42,6 +42,7 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid" || true' EXIT
           for i in {1..10}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node qa/lead_modal_audit.cjs "$RUNNER_TEMP/visual-audit/lead-modal"
           node qa/site_visual_audit.cjs "$RUNNER_TEMP/visual-audit"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

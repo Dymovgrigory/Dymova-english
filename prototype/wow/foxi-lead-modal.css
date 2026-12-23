@@ -1,0 +1,119 @@
+/* Shared layout for the full course form and the older short footer form.
+   Loaded after embedded page styles. One scroll surface, including heading,
+   fields, errors, submit and privacy link. Never mask or clip input controls. */
+#fxb-page #fxb-zayavka-modal {
+  box-sizing: border-box;
+  padding: 16px;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  height: 100vh;
+  height: 100dvh;
+  height: var(--fxb-lead-vh, 100dvh);
+  top: var(--fxb-lead-top, 0px);
+  bottom: auto;
+  align-items: center;
+  justify-content: center;
+}
+#fxb-page #fxb-zayavka-modal .fxb-zbox {
+  box-sizing: border-box;
+  width: min(560px, 100%);
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  display: block;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 28px;
+  border-radius: 20px;
+  scroll-padding: 12px;
+  box-shadow: 0 16px 56px rgba(36,26,54,.24);
+}
+#fxb-page #fxb-zayavka-modal .fxb-zview,
+#fxb-page #fxb-zayavka-modal .fxb-zform,
+#fxb-page #fxb-zayavka-modal .fxb-zscroll,
+#fxb-page #fxb-zayavka-modal .fxb-zgroup,
+#fxb-page #fxb-zayavka-modal .fxb-zrow,
+#fxb-page #fxb-zayavka-modal .fxb-zfield { min-width: 0; box-sizing: border-box; }
+#fxb-page #fxb-zayavka-modal .fxb-zview[hidden] { display: none; }
+#fxb-page #fxb-zayavka-modal .fxb-zview--form { display: block; }
+#fxb-page #fxb-zayavka-modal .fxb-modal__x {
+  top: 12px; right: 12px; width: 44px; height: 44px;
+  z-index: 2; background: #f3eff8; box-shadow: none;
+}
+#fxb-page #fxb-zayavka-modal .fxb-zhead { padding: 0; margin-bottom: 18px; }
+#fxb-page #fxb-zayavka-modal .fxb-ztitle {
+  font-size: 23px; line-height: 1.25; font-weight: 800; letter-spacing: -.02em;
+  padding: 0 42px 0 0; margin: 0 0 8px; overflow-wrap: anywhere;
+}
+#fxb-page #fxb-zayavka-modal .fxb-zsub {
+  font-size: 14px; line-height: 1.45; margin: 0 0 12px;
+  font-weight: 500; color: #625974;
+}
+#fxb-page #fxb-zayavka-modal .fxb-zform { display: grid; gap: 16px; }
+#fxb-page #fxb-zayavka-modal .fxb-zscroll {
+  display: grid; gap: 20px; padding: 0; overflow: visible;
+  -webkit-mask: none; mask: none;
+}
+#fxb-page #fxb-zayavka-modal .fxb-zgroup { display: grid; gap: 12px; }
+#fxb-page #fxb-zayavka-modal .fxb-zgroup-l {
+  font-size: 15px; line-height: 1.35; font-weight: 800; margin: 0;
+}
+#fxb-page #fxb-zayavka-modal .fxb-zrow {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+}
+#fxb-page #fxb-zayavka-modal .fxb-zfield { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; }
+#fxb-page #fxb-zayavka-modal .fxb-zfield span {
+  font-size: 13px; line-height: 1.35; letter-spacing: 0; font-weight: 650;
+}
+#fxb-page #fxb-zayavka-modal .fxb-zfield input,
+#fxb-page #fxb-zayavka-modal .fxb-zfield select {
+  box-sizing: border-box; display: block; width: 100%; max-width: 100%; min-width: 0;
+  font-size: 16px; min-height: 46px; padding: 10px 12px;
+  line-height: 1.4; border-radius: 10px;
+}
+#fxb-page #fxb-zayavka-modal .fxb-zfield select { padding-right: 32px; }
+#fxb-page #fxb-zayavka-modal .fxb-zfield input[type="date"] {
+  -webkit-appearance: none; appearance: none; text-align: left;
+}
+#fxb-page #fxb-zayavka-modal input[type="date"]::-webkit-date-and-time-value {
+  min-height: 1.4em; text-align: left;
+}
+#fxb-page #fxb-zayavka-modal .fxb-zfoot {
+  position: static; padding: 14px 0 0; border-top: 1px solid rgba(57,40,82,.10);
+}
+#fxb-page #fxb-zayavka-modal .fxb-zsubmit {
+  box-sizing: border-box; width: 100%; max-width: 100%; min-height: 48px;
+  font-size: 15px; line-height: 1.35; padding: 12px 16px;
+  margin: 0; border-radius: 12px; box-shadow: none !important;
+  transform: none !important; translate: none !important;
+}
+#fxb-page #fxb-zayavka-modal .fxb-znote {
+  color: #625974; font-size: 12px; line-height: 1.45; margin: 10px 0 0;
+}
+#fxb-page #fxb-zayavka-modal .fxb-zalt { padding-top: 12px; margin: 0; }
+#fxb-page #fxb-zayavka-modal .fxb-zalt-l { font-size: 13px; margin-bottom: 8px; text-transform: none; letter-spacing: 0; }
+#fxb-page #fxb-zayavka-modal .fxb-zchip { min-height: 44px; box-sizing: border-box; }
+#fxb-page #fxb-zayavka-modal .fxb-zview--thanks { padding: 20px 0; }
+#fxb-page #fxb-zayavka-modal .fxb-zview--thanks .fxb-ztitle { padding: 0; }
+#fxb-page #fxb-zayavka-modal :focus-visible { outline: 2px solid #662d92; outline-offset: 2px; }
+/* The independent chat widget normally has the maximum z-index. Suppress
+   it only while the lead dialog is open, then restore it automatically. */
+body.fxb-lead-dialog-open .fxb-foxi-root,
+body:has(#fxb-zayavka-modal:not([hidden])) .fxb-foxi-root { display: none !important; }
+@media (max-width: 560px) {
+  #fxb-page #fxb-zayavka-modal {
+    padding: 8px;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+             max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  #fxb-page #fxb-zayavka-modal .fxb-zbox { padding: 16px; border-radius: 16px; }
+  #fxb-page #fxb-zayavka-modal .fxb-modal__x { top: 8px; right: 8px; }
+  #fxb-page #fxb-zayavka-modal .fxb-ztitle { font-size: 20px; line-height: 1.25; }
+  #fxb-page #fxb-zayavka-modal .fxb-zhead { margin-bottom: 16px; }
+  #fxb-page #fxb-zayavka-modal .fxb-zrow { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  #fxb-page #fxb-zayavka-modal .fxb-zscroll { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #fxb-page #fxb-zayavka-modal .fxb-zbox { animation: none; }
+}
