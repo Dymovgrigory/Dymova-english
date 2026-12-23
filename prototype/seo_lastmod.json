@@ -1,7 +1,7 @@
 {
   "about": {
-    "fingerprint": "7742b068c5422ec457eb36db613607cd71df83bd0921445e6698f5fbf3ceaf4f",
-    "lastmod": "2026-11-02"
+    "fingerprint": "f36fc27543d350062698e6e6bfb1d666c66f0d35cab5e3c0ad18690baf9eb3cf",
+    "lastmod": "2026-12-23"
   },
   "anglijskij-alfavit/bukva-a": {
     "fingerprint": "298715de24c54ad762753475093045b02b2524864f9c23eb77ee5392f8626d5b",
@@ -108,8 +108,8 @@
     "lastmod": "2026-11-02"
   },
   "anglijskij-dlya-vzroslyh": {
-    "fingerprint": "1454bacf9fe859e87fbfe87035cd902bca6b7c049134875db397597e9ecc1954",
-    "lastmod": "2026-12-22"
+    "fingerprint": "2885b47ec50e0dedddb6ab7cfaacc7743877d2b34f2cd92f305bfe700c8f0580",
+    "lastmod": "2026-12-23"
   },
   "blog": {
     "fingerprint": "0dfb043e3796ee10148d3a83c4814448b0c328a8b376587fd9644c23158028a8",
@@ -1268,8 +1268,8 @@
     "lastmod": "2026-12-23"
   },
   "doshkolniki": {
-    "fingerprint": "ba9a1693f8f093da03d70578e0f44eac4fcf04ee5343cfa44b13a29a2864b6cd",
-    "lastmod": "2026-12-22"
+    "fingerprint": "d657b652ed7bdc508442e491d9317b5371f33394164439b7d8916bb0d617ec4c",
+    "lastmod": "2026-12-23"
   },
   "ege-anglijskij": {
     "fingerprint": "e54d0ec88698427f9b3d0750cd34c1db0f7d7cc1b32f78b97fceb5b1015e05d2",
@@ -1452,7 +1452,7 @@
     "lastmod": "2026-12-23"
   },
   "index": {
-    "fingerprint": "3305821fde86b6402ec4016aede6e3c2396543827fe0560dffac1540c29fc6a3",
+    "fingerprint": "f6e8b9a9f7b7b44b15d3d11145ead2a96fffc27a95994ffcd3a0c9e406c19ac8",
     "lastmod": "2026-12-23"
   },
   "ispanskij-yazyk": {
@@ -1460,7 +1460,7 @@
     "lastmod": "2026-12-23"
   },
   "kitajskij-yazyk": {
-    "fingerprint": "6da2f4e033081966d5fefc1943210fd7359ee813d46fca171a0b54220d220f24",
+    "fingerprint": "a91c0a2fe32441fc9127db65353c9ce5e03691028a6102278d50d8dc8ba9fcae",
     "lastmod": "2026-12-23"
   },
   "kontakty": {
@@ -1468,8 +1468,8 @@
     "lastmod": "2026-12-22"
   },
   "kursy-anglijskogo-dlya-detej": {
-    "fingerprint": "251e2393346ce12194368fa465d325c96c4460bd88866d47577a74402f49d08e",
-    "lastmod": "2026-12-22"
+    "fingerprint": "bac61232b7188c71214ec372da930698a9931bcbede64c5e8540dd4811bb5dad",
+    "lastmod": "2026-12-23"
   },
   "kursy-v-dolgoprudnom": {
     "fingerprint": "bf5320de3dd9528cf38d1fe3249d2152ae49b924547622c91083dbe123299417",
@@ -1556,7 +1556,7 @@
     "lastmod": "2026-12-23"
   },
   "nemeckij-yazyk": {
-    "fingerprint": "37f51beee2db9d54c7652889ea08abf40bc597f1975269dcea0869d7ccb2e6f5",
+    "fingerprint": "dbeb6047cd1c23c191023b3160ccd6fd60c713d91aed82266d427e3f3da453e4",
     "lastmod": "2026-12-23"
   },
   "nositel-yazyka": {
@@ -1748,7 +1748,7 @@
     "lastmod": "2026-12-23"
   },
   "online-zanyatiya": {
-    "fingerprint": "e9ad591338c5ec437ce945d715a02ce247aa7962448de415c290313a713ee78b",
+    "fingerprint": "95e56968bfcb0823f49958f2b8ee1543afb6fc8dc9f0972868a2f470229cfc4d",
     "lastmod": "2026-12-23"
   },
   "otzyvy": {
@@ -1764,7 +1764,7 @@
     "lastmod": "2026-12-23"
   },
   "podrostki": {
-    "fingerprint": "5356d91d5fd772d206fdc7ce37849131c07eddb69518f27359392dbc9b0ce307",
+    "fingerprint": "fbca176f0c81b3676f3e68dc4162527399ad8d46486d2fbce666b9ddedd3236b",
     "lastmod": "2026-12-23"
   },
   "policy": {
@@ -1780,7 +1780,7 @@
     "lastmod": "2026-11-02"
   },
   "probnoe-zanyatie": {
-    "fingerprint": "d95dfb3ee8ae22c9a7d320d7db096338669faa76ffb4d999ae06ffbc26632744",
+    "fingerprint": "98021ba17ed499d2cfa3647369c678f13e94f6b2a55b8c5cb5875ba1091f4a9a",
     "lastmod": "2026-12-23"
   },
   "raspisanie": {
@@ -1844,7 +1844,7 @@
     "lastmod": "2026-12-23"
   },
   "tseny": {
-    "fingerprint": "77cf2f5e651eef099a7de0a02cae6d9f35fcd771191f015bfe28ff816e12cfe1",
+    "fingerprint": "60423828bb385afcaae9a987081177a91a7837d982150302f31a0d3b442332e7",
     "lastmod": "2026-12-23"
   },
   "vakansii": {
