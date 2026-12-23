@@ -10,6 +10,7 @@ import public_copy_round2
 import public_copy_round3
 import public_copy_round4
 import public_copy_round5
+import public_copy_round6
 
 class CopyTests(unittest.TestCase):
     def test_only_visitor_copy(self):
@@ -96,5 +97,19 @@ class CopyTests(unittest.TestCase):
         old='<h2 class="fxb-h2">К концу года ребёнок <span class="fxb-accent">сможет сам</span></h2>'
         self.assertEqual(public_copy_round5.polish_split(old,"about"),old)
         self.assertIn("Чему учимся",public_copy_round5.polish_split(old,"spotlight-2-klass"))
+
+    def test_letter_pages_scope_and_examples(self):
+        from pages_wave37 import LETTERS, page
+        for i,(ch,name,sounds,words,note) in enumerate(LETTERS):
+            with self.subTest(ch=ch):
+                self.assertTrue(all(ch.lower() in row[0].lower() for row in words))
+                self.assertIn(f"Слова с буквой {ch} для детей",str(page(i)))
+                old=f'<h2>Слова на букву {ch} для детей</h2><a href="/letter" data-fxb-subject="Слова на букву {ch} для детей">Слова на букву {ch} для детей</a>'
+                revise=public_copy_round6.letter_reviser(f"anglijskij-alfavit/bukva-{ch.lower()}")
+                result=public_copy.polish(old,revise)
+                self.assertIn(f'<h2>Слова с буквой {ch} для детей</h2>',result)
+                self.assertIn(f'data-fxb-subject="Слова на букву {ch} для детей"',result)
+                self.assertEqual(result,public_copy.polish(result,revise))
+        self.assertIsNone(public_copy_round6.letter_reviser("about"))
 
 if __name__=='__main__': unittest.main()
