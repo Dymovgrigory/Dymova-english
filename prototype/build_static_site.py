@@ -604,6 +604,8 @@ WOW_SNIPPET = (
 )
 COMMON_WIDGETS = (
     '<link rel="stylesheet" href="/wow/foxi-consent.css">\n'
+    '<link rel="stylesheet" href="/wow/foxi-lead-modal.css?v=20261223">\n'
+    '<script src="/wow/foxi-lead-modal.js?v=20261223" defer></script>\n'
     '<script src="https://bot.dymova-english.ru/widget/foxi.js?v=20261013b" defer></script>\n'
     # Аналитика: базовая Метрика 109945462 стартует сразу, вебвизор, карта
     # кликов и GA4 — по согласию fxb-consent. Порядок важен: этот файл должен
