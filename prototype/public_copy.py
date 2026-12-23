@@ -281,6 +281,7 @@ def polish(source, revise_text=revise):
 def run(out_dir):
     from public_copy_round2 import ROUTES, revise_core, polish_home_headings
     from public_copy_round3 import RKI_ROUTES, COURSE_ROUTES, revise_rki, revise_courses, polish_headings
+    import public_copy_round4 as round4
     n=0
     for p in Path(out_dir).rglob("index.html"):
         if p.parent.name == "policy" or any(k in p.parts for k in ("assets","mascot","media")):
@@ -297,6 +298,13 @@ def run(out_dir):
             t=polish(t, revise_rki)
         if route in COURSE_ROUTES:
             t=polish(t, revise_courses)
+        if route in round4.ONLINE_ROUTES:
+            t=polish(t, round4.revise_online)
+        if route in round4.COURSE_ROUTES:
+            t=polish(t, round4.revise_courses)
+        number_reviser=round4.number_reviser(route)
+        if number_reviser:
+            t=polish(t, number_reviser)
         if t!=s:
             p.write_text(t,encoding="utf-8")
             n+=1

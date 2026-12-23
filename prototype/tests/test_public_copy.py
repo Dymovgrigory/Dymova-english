@@ -8,6 +8,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import public_copy
 import public_copy_round2
 import public_copy_round3
+import public_copy_round4
 
 class CopyTests(unittest.TestCase):
     def test_only_visitor_copy(self):
@@ -70,5 +71,15 @@ class CopyTests(unittest.TestCase):
         before='<h1 class="fxb-h1">Стандартные <span class="fxb-accent">оффлайн-занятия</span></h1>'
         self.assertEqual(public_copy_round3.polish_headings(before,"about"),before)
         self.assertEqual(public_copy_round3.polish_headings(before,"standartnye-offline"),'<h1 class="fxb-h1">Очные занятия <span class="fxb-accent">в мини-группах</span></h1>')
+
+    def test_round4_keeps_routing_and_trial_offer(self):
+        before='<p>Первый пробный онлайн-урок бесплатный. Время согласует администратор.</p><h2>Цены без наценки за город</h2><a href="/online" data-fxb-subject="Первый пробный онлайн">Первый пробный онлайн</a>'
+        result=public_copy.polish(before,public_copy_round4.revise_online)
+        self.assertIn('Первый пробный онлайн-урок бесплатный.',result)
+        self.assertNotIn('онлайн-урок-урок',result)
+        self.assertIn('<h2>Стоимость онлайн-занятий</h2>',result)
+        self.assertIn('href="/online" data-fxb-subject="Первый пробный онлайн">Пробное занятие онлайн</a>',result)
+        self.assertNotIn("about",public_copy_round4.ONLINE_ROUTES)
+        self.assertEqual(result,public_copy.polish(result,public_copy_round4.revise_online))
 
 if __name__=='__main__': unittest.main()

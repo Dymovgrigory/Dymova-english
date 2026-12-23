@@ -32,6 +32,22 @@ if __name__=="__main__":
         if p.parent.name=="policy" or any(k in p.relative_to(root).parts for k in ("assets","media","mascot")):continue
         parser=Check();parser.feed(p.read_text());n+=1
         bad.extend((str(p.relative_to(root)),term) for term in parser.bad)
+    # Production consumes checked-in fragments as well as source generators.
+    # Verify the actual rendered examples, not just number_page() unit tests.
+    from pages_wave35 import word, ordinal
+    for number in range(1,101):
+        path=root/"chisla"/str(number)/"index.html"
+        if not path.is_file():
+            bad.append((str(path),"missing number page"))
+            continue
+        source=path.read_text()
+        unit="year" if number==1 else "years"
+        expected=f"I'm {word(number)} {unit} old."
+        if expected not in source or f"the {ordinal(number)[0]} page" not in source:
+            bad.append((str(path),"incorrect or missing example"))
+        if "I'm one years old." in source or f"the {ordinal(number)[0]} floor</b> — {number}-й этаж" in source:
+            bad.append((str(path),"legacy incorrect English or translation"))
+    print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
     if bad:
         for row in bad: print(*row,sep=": ")
