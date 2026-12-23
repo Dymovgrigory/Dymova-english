@@ -228,6 +228,54 @@ class MaxClient:
             return None, _max_error_description(resp)
         return None, "send failed"
 
+    async def download_homework_image(
+        self, url: str, max_bytes: int,
+    ) -> tuple[bytes, str] | None:
+        """Read only signed MAX image-CDN URLs; never send the bot token."""
+        try:
+            parsed = urllib.parse.urlsplit(url)
+            if (parsed.scheme != "https" or parsed.hostname != "i.oneme.ru"
+                    or parsed.port not in (None, 443) or parsed.username is not None
+                    or parsed.password is not None or "\\" in url or
+                    any(ord(ch) < 32 or ord(ch) == 127 for ch in url)):
+                return None
+            if max_bytes <= 0:
+                return None
+            # Separate client: no MAX Authorization, cookies, proxy or redirects.
+            async with httpx.AsyncClient(
+                timeout=httpx.Timeout(15.0), follow_redirects=False, trust_env=False,
+            ) as client:
+                async with client.stream("GET", url, headers={"Accept-Encoding": "identity"}) as resp:
+                    if resp.status_code != 200:
+                        return None
+                    mime = resp.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+                    if mime == "image/jpg":
+                        mime = "image/jpeg"
+                    if mime not in ("image/jpeg", "image/png", "image/webp", "image/gif"):
+                        return None
+                    if resp.headers.get("content-encoding", "identity").lower() != "identity":
+                        return None
+                    length = resp.headers.get("content-length")
+                    if length is not None and not 0 < int(length) <= max_bytes:
+                        return None
+                    body = bytearray()
+                    async for chunk in resp.aiter_raw(chunk_size=64 * 1024):
+                        if len(body) + len(chunk) > max_bytes:
+                            return None
+                        body.extend(chunk)
+            image = bytes(body)
+            valid = (
+                (mime == "image/jpeg" and image.startswith(b"\xff\xd8\xff")) or
+                (mime == "image/png" and image.startswith(b"\x89PNG\r\n\x1a\n")) or
+                (mime == "image/gif" and image.startswith((b"GIF87a", b"GIF89a"))) or
+                (mime == "image/webp" and image[:4] == b"RIFF" and image[8:12] == b"WEBP")
+            )
+            return (image, mime) if valid else None
+        except (httpx.HTTPError, ValueError, TypeError):
+            # Signed media URLs may contain credentials. Do not log their value.
+            logger.warning("MAX homework image could not be downloaded")
+            return None
+
     async def get_bot_info(self) -> Optional[dict]:
         return await self._request("GET", "/me")
 
