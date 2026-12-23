@@ -217,6 +217,34 @@ if __name__=="__main__":
         if not all(x in source for x in required) or any(x in source for x in forbidden):
             bad.append((route,"stale or missing reviewed online article copy"))
     print("Reviewed online articles verified on five pages")
+
+    # Preserve historical announcements without inviting booking of elapsed
+    # events and keep the news list in step with its article headings.
+    archive_titles={
+        "novosti-den-otkrytyh-dverej-sentyabr-2026":"День открытых дверей: анонс сентября 2026 года",
+        "novosti-raspisanie-na-sentyabr-2026":"Расписание на сентябрь 2026 года: архив новости",
+        "novosti-raspisanie-osen-2026":"Осеннее расписание 2026 года: архив новости",
+        "novosti-dognat-programmu-posle-leta":"Поддерживающие занятия после лета: анонс сентября 2026 года",
+    }
+    news=(root/"novosti"/"index.html").read_text()
+    for route,title in archive_titles.items():
+        page=(root/route/"index.html").read_text()
+        if title not in page or title not in news or f'href="/{route}"' not in news:
+            bad.append((route,"archive announcement and news list mismatch"))
+    calendar_checks={
+        "blog-dni-nedeli-na-anglijskom":"первая буква d не произносится",
+        "blog-vremena-goda-na-anglijskom":"Оба варианта употребляются в английском.",
+        "blog-mesyacy-na-anglijskom":"Как запомнить месяцы",
+        "blog-zimnie-slova-na-anglijskom":"четыре пальца находятся вместе",
+        "blog-rozhdestvo-na-anglijskom":"There's a star at the top of the tree.",
+    }
+    for route,expected in calendar_checks.items():
+        if expected not in unescape((root/route/"index.html").read_text()):
+            bad.append((route,"missing reviewed calendar example"))
+    current=(root/"novosti-nabor-onlajn-anglijskij-rossiya"/"index.html").read_text()
+    if "первый пробный онлайн-урок бесплатный" not in current or "налоговый вычет 13%" in current or "ссылка на Zoom" in current:
+        bad.append(("novosti-nabor-onlajn-anglijskij-rossiya","stale online offer"))
+    print("Five calendar articles and five news articles plus the news list verified")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")

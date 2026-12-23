@@ -129,7 +129,18 @@ const pages = {
   "/blog-skolko-stoyat-onlajn-zanyatiya-anglijskim/": ["Стоимость онлайн-занятий в Фоксинбурге", "Что уточнить перед оплатой"],
   "/blog-kak-proverit-uroven/": ["Как проверить знания английского у ребёнка дома за 20 минут", "Когда лучше обратиться к методисту"],
   "/blog-effektivnost-onlajn/": ["С какого возраста можно заниматься онлайн", "Преимущества занятий из дома"],
-  "/blog-gruppa-ili-individualno/": ["Как различаются форматы занятий", "Когда полезны занятия в группе"]
+  "/blog-gruppa-ili-individualno/": ["Как различаются форматы занятий", "Когда полезны занятия в группе"],
+  "/blog-dni-nedeli-na-anglijskom/": ["Примеры фраз о днях недели"],
+  "/blog-vremena-goda-na-anglijskom/": ["Времена года и месяцы в Северном полушарии", "Как писать названия сезонов"],
+  "/blog-mesyacy-na-anglijskom/": ["Как запомнить месяцы"],
+  "/blog-zimnie-slova-na-anglijskom/": ["26 зимних слов"],
+  "/blog-rozhdestvo-na-anglijskom/": ["22 праздничных слова", "Чем отличаются традиции"],
+  "/novosti-den-otkrytyh-dverej-sentyabr-2026/": ["Что было запланировано", "Как познакомиться со школой сейчас"],
+  "/novosti-raspisanie-na-sentyabr-2026/": ["Как записаться на занятия сейчас"],
+  "/novosti-raspisanie-osen-2026/": ["Свободные места на момент публикации", "Как записаться на занятия сейчас"],
+  "/novosti-dognat-programmu-posle-leta/": ["Как подобрать занятия сейчас"],
+  "/novosti-nabor-onlajn-anglijskij-rossiya/": ["Для кого наши онлайн-занятия", "Как записаться на занятия"],
+  "/novosti/": ["День открытых дверей: анонс сентября 2026 года", "Осеннее расписание 2026 года: архив новости"]
 };
 (async () => {
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROME_BIN});

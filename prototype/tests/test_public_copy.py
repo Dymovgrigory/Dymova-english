@@ -193,4 +193,15 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(public_copy.polish(changed,revise),changed)
         self.assertIsNone(r.reviser("about"))
 
+
+    def test_archive_news_and_calendar_scope(self):
+        import public_copy_round12 as r
+        old='<p>День открытых дверей в сентябре 2026: приходите знакомиться</p><a href="/novosti-den-otkrytyh-dverej-sentyabr-2026" data-fxb-subject="Запись на занятия">День открытых дверей в сентябре 2026: приходите знакомиться</a>'
+        revised=public_copy.polish(old,r.reviser("novosti"))
+        self.assertIn("День открытых дверей: анонс сентября 2026 года",revised)
+        self.assertIn('href="/novosti-den-otkrytyh-dverej-sentyabr-2026" data-fxb-subject="Запись на занятия"',revised)
+        self.assertEqual(public_copy.polish(revised,r.reviser("novosti")),revised)
+        self.assertIsNone(r.reviser("about"))
+        self.assertIn("In summer или in the summer.", r.reviser("blog-vremena-goda-na-anglijskom")("In summer."))
+
 if __name__=='__main__': unittest.main()
