@@ -201,7 +201,7 @@ class TestFreeOnlineTrial(unittest.TestCase):
             self.assertEqual(final.count("window.fxbTrackLead()"),1,alias)
             self.assertNotIn("Мария Прокудина",raw,alias)
             self.assertNotIn("Кальченко",raw,alias)
-    def test_nine_editorial_articles_preserve_quiz_ad_and_seo(self):
+    def test_twelve_editorial_articles_preserve_quiz_ad_and_seo(self):
         import re
         import json
         import website_article_editorial as editorial
@@ -210,7 +210,10 @@ class TestFreeOnlineTrial(unittest.TestCase):
         from pathlib import Path
         meta=json.loads((Path(build.DIR)/"seo_meta_live.json").read_text())
         aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
-        self.assertEqual(len(editorial.TITLES),9)
+        self.assertEqual(meta["blog-present-simple-dlya-roditelej"]["title"],"Present Simple: как объяснить ребёнку — правила, ошибки, игры")
+        self.assertEqual(meta["blog-frazy-na-anglijskom-dlya-detej"]["title"],"Простые фразы на английском для детей: 40 фраз на каждый день")
+        self.assertEqual(meta["blog-skolko-slov-shkolniku"]["title"],"Сколько английских слов нужно знать школьнику: нормы по классам")
+        self.assertEqual(len(editorial.TITLES),12)
         for alias,title in editorial.TITLES.items():
             raw=build.read(aliases[alias])
             self.assertIn("foxi-article-v2",raw,alias)

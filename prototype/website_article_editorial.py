@@ -2,6 +2,9 @@
 import re,json
 from website_online_hub import CSS,esc,heading,action,MODAL
 TITLES={
+ "blog-present-simple-dlya-roditelej":"Как объяснить ребёнку Present Simple",
+ "blog-frazy-na-anglijskom-dlya-detej":"40 английских фраз для детей",
+ "blog-skolko-slov-shkolniku":"Сколько английских слов должен знать школьник",
  "blog-kak-prohodit-urok-onlajn":"Как проходит онлайн-урок английского",
  "blog-onlajn-podgotovka-k-oge-anglijskij":"Подготовка к ОГЭ по английскому онлайн",
  "blog-skolko-stoyat-onlajn-zanyatiya-anglijskim":"Сколько стоит английский онлайн для детей",
@@ -83,3 +86,4 @@ def render(legacy,alias):
 <section class="fh-section fh-tinted"><div class="fh-wrap"><div class="fh-reading"><div class="fxb-related">{heading("Читайте также","Полезные материалы")}<div class="fh-useful">{rel}</div></div></div></div></section>
 <section class="fh-section"><div class="fh-wrap"><div class="fh-reading">{heading("Вопросы и ответы","Частые вопросы")}<div class="fh-faq">{faq}</div></div></div></section>
 <section class="fh-final" id="fxb-cta"><div class="fh-wrap fh-final-layout"><div><h2>Попробуйте живой онлайн-урок бесплатно</h2><p>Если нужно определить уровень ребёнка, методист поможет подобрать программу на бесплатной диагностике.</p></div><div class="fh-actions"><a class="fh-button fh-button-primary" href="/online-zanyatiya">Узнать об онлайн-занятиях</a>{action("Бесплатная диагностика","Бесплатная диагностика",False,"Блог")}<a class="fh-contact" href="https://max.ru/id611904726658_bot" target="_blank" rel="noopener">Написать в Max</a></div></div></section></main></div>'''+''.join(schemas)+MODAL+modal
+
