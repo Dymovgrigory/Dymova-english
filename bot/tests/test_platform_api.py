@@ -91,3 +91,29 @@ def test_booking_validation(client):
     r = client.post("/api/platform/booking", json={"parent_name": "Я", "phone": "123",
                                                    "group_id": 1, "lesson_id": 55})
     assert r.status_code == 422  # pydantic-валидация до бизнес-логики
+
+
+@pytest.mark.parametrize('path', ['/api/platform/schedule?days=30', '/api/platform/groups?all=true'])
+def test_group_metadata_loaded_once_per_response(client, monkeypatch, path):
+    _seed()
+    original = bb_store.group_meta_map
+    calls = []
+
+    def counted():
+        calls.append(True)
+        return original()
+
+    monkeypatch.setattr(bb_store, 'group_meta_map', counted)
+    response = client.get(path)
+    assert response.status_code == 200
+    assert len(calls) == 1
+
+
+def test_group_teacher_uses_preloaded_metadata_and_keeps_fallback(monkeypatch):
+    from app.platform import booking
+    monkeypatch.setattr('app.config.settings.GROUP_TEACHER_MAP_JSON', '{"2":"Тестовый педагог"}')
+    monkeypatch.setattr(bb_store, 'group_meta_map', lambda: {1:{'teacher':'Иванов Иван Иванович'}})
+    expected = booking.group_teacher(1,'English A1')
+    assert expected
+    assert booking.group_teacher(1,'English A1',meta={'teacher':'Иванов Иван Иванович'}) == expected
+    assert booking.group_teacher(2,'English A1',meta={}) == 'Тестовый педагог'

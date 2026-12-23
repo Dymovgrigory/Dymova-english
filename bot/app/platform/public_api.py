@@ -96,7 +96,7 @@ def _group_card(g: dict, duration_min: int | None = None,
         "course": course,
         "level": level,
         "level_rank": booking.level_rank(level) if level else 999,
-        "teacher": booking.group_teacher(g["id"], caption),
+        "teacher": booking.group_teacher(g["id"], caption, meta=meta),
         "duration_min": duration_min,
         "trial_price_rub": price,
         "online_trial_request": online_trial_request,
@@ -153,7 +153,7 @@ async def groups(filial_id: int | None = Query(default=None),
     metas = await asyncio.to_thread(bb_store.group_meta_map)
     return {"data": [_group_card(g, durations.get(g["id"]),
                                  periods.get(g["id"]),
-                                 metas.get(g["id"])) for g in items]}
+                                 metas.get(g["id"], {})) for g in items]}
 
 
 @router.get("/schedule")
@@ -173,7 +173,7 @@ async def schedule(
     periods = await asyncio.to_thread(bb_store.group_period_map)
     metas = await asyncio.to_thread(bb_store.group_meta_map)
     cards = {g["id"]: _group_card(g, durations.get(g["id"]), periods.get(g["id"]),
-                                  metas.get(g["id"]))
+                                  metas.get(g["id"], {}))
              for g in groups
              if not _is_kindergarten(g.get("caption", ""), g.get("filial_caption", ""))
              and not _is_individual(g.get("caption", ""))}
