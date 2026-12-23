@@ -419,4 +419,20 @@ def after_write(out_dir):
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(redesigned)
                 n += 1
+    # Apply the same editorial design only to these two commercial pages.
+    import website_trial_editorial
+    import website_pricing_editorial
+    for name, renderer in (
+        ("page_probnoe_zanyatie.html", website_trial_editorial.render),
+        ("page_tseny.html", website_pricing_editorial.render),
+    ):
+        path = os.path.join(out_dir, name)
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                original = f.read()
+            redesigned = renderer(original)
+            if redesigned != original:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(redesigned)
+                n += 1
     return n
