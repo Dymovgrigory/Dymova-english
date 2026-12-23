@@ -62,7 +62,7 @@ fs.mkdirSync(out,{recursive:true});
         await page.evaluate(async()=>{await document.fonts.ready;});
         await page.waitForTimeout(300);
         const stats=await page.evaluate(()=>{
-          const root=document.querySelector("#fxb-page.foxi-hub-v2") || document.querySelector(".fxo") || document.querySelector("#fxb-page") || document.body;
+          const root=document.querySelector("#fxb-diagnostics-page.foxi-diagnostics-v2") || document.querySelector("#fxb-page.foxi-hub-v2") || document.querySelector(".fxo") || document.querySelector("#fxb-page") || document.body;
           const visible=[...root.querySelectorAll("a,button,h1,h2,h3,p,article,section")].filter(e=>{
             const r=e.getBoundingClientRect(),s=getComputedStyle(e);
             return r.width>0&&r.height>0&&s.visibility!=="hidden"&&s.display!=="none";
@@ -87,7 +87,7 @@ fs.mkdirSync(out,{recursive:true});
             firstTrialBottom:firstTrial?Math.round(firstTrial.getBoundingClientRect().bottom):null,
             singleAge:root.classList.contains("foxi-single-age-v2"),
             pageHeight:document.documentElement.scrollHeight, contentHeight:Math.round(root.getBoundingClientRect().height),
-            redesigned:root.classList.contains("foxi-hub-v2"),
+            redesigned:root.classList.contains("foxi-hub-v2")||root.classList.contains("foxi-diagnostics-v2"),
             sections:root.querySelectorAll("section").length,
             h1:root.querySelectorAll("h1").length,
             longParagraphs:visible.filter(e=>e.tagName==="P"&&e.textContent.trim().length>280).map(describe).slice(0,12),

@@ -1,4 +1,4 @@
-<div id="fxb-diagnostics-page" data-fxb-glow="violet">
+<div id="fxb-diagnostics-page" class="foxi-diagnostics-v2" data-fxb-glow="violet">
   <div class="fxb-section">
     <div class="fxb-head">
       <span class="fxb-eyebrow"><span class="fxb-dot"></span>Диагностика</span>
@@ -7,7 +7,7 @@
       <p class="fxb-sub">Определим уровень ребёнка, подберём программу и группу, ответим на вопросы. Выберите филиал и удобное время — заявка сразу уходит методисту.</p>
     </div>
 
-    <div id="fxb-diag" role="region" aria-label="Запись на диагностику"></div>
+    <section class="fxd-form-shell" aria-labelledby="fxd-form-title"><h2 id="fxd-form-title">Записаться на диагностику</h2><p>Оставьте контакты и выберите удобный филиал.</p><div id="fxb-diag" role="region" aria-label="Запись на диагностику"></div></section>
 
     <div class="fxb-note" style="margin-top:24px;text-align:center">
       <p>Остались вопросы? <a href="/kontakty">Напишите нам</a> — ответим в течение рабочего дня.</p>
@@ -32,6 +32,41 @@
 #fxb-diag .fxd-ok{text-align:center;padding:16px 0}
 #fxb-diag .fxd-ok .fxd-ico{font-size:44px;margin-bottom:10px}
 #fxb-diag .fxd-note{font-size:13px;color:#94a3b8;margin-top:10px}
+/* Scoped public diagnostic page, no global reset or form logic changes. */
+#fxb-diagnostics-page.foxi-diagnostics-v2{--diag-ink:#302040;--diag-muted:#655b70;--diag-plum:#662d92;--diag-paper:#faf7f2;--diag-line:#e6dfeb;background:var(--diag-paper);color:var(--diag-ink);font-family:Montserrat,Arial,sans-serif}
+#fxb-diagnostics-page.foxi-diagnostics-v2 *{box-sizing:border-box}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-section{width:min(100%,1180px);margin-inline:auto;padding:clamp(36px,6vw,78px) clamp(18px,4vw,36px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.93fr);gap:clamp(24px,6vw,76px);align-items:start}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-head{min-width:0;text-align:left;padding-top:clamp(0px,2vw,24px)}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-eyebrow{display:inline-flex;align-items:center;gap:8px;color:#662d92;font-size:13px;font-weight:800;letter-spacing:.08em;margin-bottom:18px}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-dot{width:8px;height:8px;background:#662d92;border-radius:50%;flex:none}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-h1{font-size:clamp(34px,4vw,54px);line-height:1.1;letter-spacing:-.045em;margin:0 0 24px;font-weight:850;color:var(--diag-ink)}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-h2{font-size:clamp(22px,2.1vw,30px);line-height:1.25;letter-spacing:-.025em;margin:0 0 16px;font-weight:800;color:var(--diag-ink)}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-accent{color:var(--diag-plum)}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-head p{font-size:17px;line-height:1.65;max-width:58ch;color:var(--diag-muted);margin:0 0 16px}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-head a,#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-note a{color:var(--diag-plum);font-weight:750;text-underline-offset:3px}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxd-form-shell{min-width:0;background:#fff;border:1px solid var(--diag-line);border-radius:22px;padding:clamp(18px,3vw,28px)}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxd-form-shell>h2{font-size:clamp(22px,2.1vw,28px);font-weight:800;margin:0 0 5px;letter-spacing:-.025em}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxd-form-shell>p{font-size:14px;line-height:1.5;color:var(--diag-muted);margin:0 0 20px}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-note{grid-column:1/-1;color:var(--diag-muted);font-size:15px;line-height:1.6;max-width:70ch;justify-self:center}
+#fxb-diagnostics-page.foxi-diagnostics-v2 #fxb-diag{max-width:none;font-family:inherit}
+#fxb-diagnostics-page.foxi-diagnostics-v2 #fxb-diag .fxd-card{border:0;padding:0;box-shadow:none}
+#fxb-diagnostics-page.foxi-diagnostics-v2 #fxb-diag label{font-size:14px;color:var(--diag-ink);font-weight:700}
+#fxb-diagnostics-page.foxi-diagnostics-v2 #fxb-diag input,#fxb-diagnostics-page.foxi-diagnostics-v2 #fxb-diag select{border-color:#ded4e6;border-radius:10px;font-family:inherit}
+#fxb-diagnostics-page.foxi-diagnostics-v2 #fxb-diag .fxd-btn{background:#f5ed75;color:#302040;font-weight:800;border:1px solid #e4db63;border-radius:12px;font-family:inherit}
+#fxb-diagnostics-page.foxi-diagnostics-v2 #fxb-diag .fxd-btn:hover:not(:disabled){background:#fff49c}
+#fxb-diagnostics-page.foxi-diagnostics-v2 #fxb-diag .fxd-note{color:var(--diag-muted);line-height:1.5}
+#fxb-diagnostics-page.foxi-diagnostics-v2 #fxb-diag a{color:#662d92;text-underline-offset:3px}
+@media(max-width:900px){#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-section{grid-template-columns:minmax(0,1fr);gap:28px}#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-head{padding-top:0}#fxb-diagnostics-page.foxi-diagnostics-v2 .fxd-form-shell{width:100%;max-width:600px;justify-self:start}}
+@media(max-width:660px){
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-section{padding-top:28px}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-h1{font-size:clamp(30px,8.2vw,40px);margin-bottom:18px}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-head p{font-size:16px}
+body:has(#fxb-diagnostics-page.foxi-diagnostics-v2) #fxb-shapka .fxb-contacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:2px 3px;padding:2px 0 10px}
+body:has(#fxb-diagnostics-page.foxi-diagnostics-v2) #fxb-shapka .fxb-contacts-group{width:100%;min-width:0}
+body:has(#fxb-diagnostics-page.foxi-diagnostics-v2) #fxb-shapka .fxb-contacts .fxb-addr,body:has(#fxb-diagnostics-page.foxi-diagnostics-v2) #fxb-shapka .fxb-hours{display:none}
+body:has(#fxb-diagnostics-page.foxi-diagnostics-v2) #fxb-shapka .fxb-tel{display:flex;align-items:center;min-height:34px;color:#fff;background:none;font-size:12px;padding:3px 5px;white-space:nowrap}
+body:has(#fxb-diagnostics-page.foxi-diagnostics-v2) #fxb-shapka .fxb-maxbot{grid-column:auto;justify-self:end;display:inline-flex;align-items:center;min-height:34px;margin:0;padding:4px 9px;border-radius:8px;background:#f5ed75;color:#241a36;white-space:nowrap}
+}
 </style>
 
 <script>

@@ -331,6 +331,16 @@ class TestOnlineForm(unittest.TestCase):
         self.assertEqual(seo_online_events.prepare_general("custom","base",footer,skip=True),("base",footer))
         self.assertEqual(seo_online_events.prepare_general("custom",seo_online_events.MODAL,footer),(seo_online_events.MODAL,footer))
 class TestDiagnosticBridge(unittest.TestCase):
+    def test_public_diagnostic_editorial_layout_keeps_form(self):
+        diag=build.read("page_diagnostika.html")
+        self.assertIn('class="foxi-diagnostics-v2"',diag)
+        self.assertEqual(diag.count('id="fxb-diag"'),1)
+        self.assertEqual(diag.count('id="fxd-form"'),1)
+        self.assertEqual(diag.count('window.fxbTrackLead()'),1)
+        self.assertEqual(diag.count('fetch(`${API}/diagnostics`'),1)
+        self.assertEqual(diag.count('fetch(`${API}/diagnostics/slots`'),1)
+        self.assertIn('id="fxd-form-title"',diag)
+
     def test_hide_home_and_internal_diagnostic_form_without_behavior_change(self):
         home=build.read("main_combined_v7.html")
         changed=seo_diagnostic_bridge.inject("index",home)
