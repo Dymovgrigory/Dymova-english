@@ -6,6 +6,7 @@ import json
 from html.parser import HTMLParser
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import public_copy
+import public_copy_round2
 
 class CopyTests(unittest.TestCase):
     def test_only_visitor_copy(self):
@@ -39,4 +40,19 @@ class CopyTests(unittest.TestCase):
     def test_entities_and_markup(self):
         before='<p a="1">План &amp; <em>Персональный маршрут</em> &nbsp; 9 000 ₽</p>'
         self.assertEqual(public_copy.polish(before),'<p a="1">План &amp; <em>Программа по уровню знаний</em> &nbsp; 9 000 ₽</p>')
+    def test_round2_preserves_payload_and_reviews(self):
+        before = '<a href="/online" data-fxb-subject="Max Bot">Max Bot</a><select name="branch"><option value="likh">Офлайн — Лихачевский</option><option>Оффлайн</option></select><p>по методике Фоксинбург и по методике Фоксинбурга.</p><blockquote>Написать в Max</blockquote>'
+        result = public_copy.polish(before, public_copy_round2.revise_core)
+        self.assertIn('href="/online" data-fxb-subject="Max Bot">Бот в MAX</a>', result)
+        self.assertIn('<option value="likh">Очно — Лихачёвский</option><option>Оффлайн</option>', result)
+        self.assertIn('по методике Фоксинбурга и по методике Фоксинбурга.', result)
+        self.assertIn('<blockquote>Написать в Max</blockquote>', result)
+        self.assertEqual(result, public_copy.polish(result, public_copy_round2.revise_core))
+    def test_home_heading_preserves_markup(self):
+        before='<h2 class="fxb-h2">Как начинается обучение <span class="fxb-accent">в Фоксинбург</span></h2>'
+        self.assertEqual(public_copy_round2.polish_home_headings(before), '<h2 class="fxb-h2">Как начать обучение <span class="fxb-accent">в Фоксинбурге</span></h2>')
+    def test_round2_shared_only(self):
+        self.assertEqual(public_copy_round2.revise_shared('Max Bot — Та же программа'), 'Бот в MAX — Та же программа')
+        self.assertEqual(public_copy_round2.revise_core('Max Bot — Та же программа'), 'Бот в MAX — Мини-группа')
+
 if __name__=='__main__': unittest.main()

@@ -212,17 +212,18 @@ def revise(text):
 
 _PATTERN = re.compile("|".join(re.escape(s) for s, _ in _REPLACERS))
 
-def _structured(data):
+def _structured(data, revise_text=revise):
     if isinstance(data, list):
-        return [_structured(x) for x in data]
+        return [_structured(x, revise_text) for x in data]
     if isinstance(data, dict):
-        return {k: revise(v) if k in _KEYS and isinstance(v, str) else _structured(v) for k,v in data.items()}
+        return {k: revise_text(v) if k in _KEYS and isinstance(v, str) else _structured(v, revise_text) for k,v in data.items()}
     return data
 
 class _Editor(HTMLParser):
-    def __init__(self, source):
+    def __init__(self, source, revise_text=revise):
         super().__init__(convert_charrefs=False)
         self.source = source
+        self.revise_text = revise_text
         self.offsets = [0] + [m.end() for m in re.finditer("\n", source)]
         self.stack = []
         self.edits = []
@@ -234,7 +235,7 @@ class _Editor(HTMLParser):
             self.edits.append((start, start+len(original), updated))
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        skip = tag in _SKIP or bool(_REVIEW.search(a.get("class", "") or "")) or a.get("id") == "fxb-yandex-reviews"
+        skip = (tag == "option" and "value" not in a) or tag in _SKIP or bool(_REVIEW.search(a.get("class", "") or "")) or a.get("id") == "fxb-yandex-reviews"
         ld = tag == "script" and a.get("type") == "application/ld+json"
         # Only public attributes. Never change form option values, URL/data or
         # hidden input values. Preserve the source tag byte-for-byte otherwise.
@@ -245,7 +246,7 @@ class _Editor(HTMLParser):
             raw = self.get_starttag_text()
             new = re.sub(r'(?P<prefix>\s)(?P<key>[\w:-]+)(?P<eq>\s*=\s*)(?P<quote>["\'])(?P<value>.*?)(?P=quote)', lambda m:
                 m.group(0) if m.group("key").lower() not in allowed else
-                m.group("prefix")+m.group("key")+m.group("eq")+m.group("quote")+revise(m.group("value"))+m.group("quote"), raw, flags=re.S)
+                m.group("prefix")+m.group("key")+m.group("eq")+m.group("quote")+self.revise_text(m.group("value"))+m.group("quote"), raw, flags=re.S)
             self._edit(raw,new)
         if tag not in _VOID: self.stack.append((tag,skip,ld))
     def handle_startendtag(self, tag, attrs):
@@ -261,29 +262,35 @@ class _Editor(HTMLParser):
             try:
                 before = json.loads(data)
             except (ValueError, TypeError): return
-            after = _structured(before)
+            after = _structured(before, self.revise_text)
             if before != after:
                 self._edit(data, json.dumps(after, ensure_ascii=False).replace("</","<\\/"))
         elif not any(x[1] for x in self.stack):
-            self._edit(data, revise(data))
+            self._edit(data, self.revise_text(data))
     def output(self):
         source=self.source
         for a,b,t in sorted(self.edits,reverse=True): source=source[:a]+t+source[b:]
         return source
 
-def polish(source):
-    parser = _Editor(source)
+def polish(source, revise_text=revise):
+    parser = _Editor(source, revise_text)
     parser.feed(source)
     parser.close()
     return parser.output()
 
 def run(out_dir):
+    from public_copy_round2 import ROUTES, revise_core, polish_home_headings
     n=0
     for p in Path(out_dir).rglob("index.html"):
         if p.parent.name == "policy" or any(k in p.parts for k in ("assets","mascot","media")):
             continue
         s=p.read_text(encoding="utf-8")
         t=polish(s)
+        route = p.parent.relative_to(Path(out_dir)).as_posix()
+        if route == ".":
+            t=polish_home_headings(t)
+        if ("" if route == "." else route) in ROUTES:
+            t=polish(t, revise_core)
         if t!=s:
             p.write_text(t,encoding="utf-8")
             n+=1
