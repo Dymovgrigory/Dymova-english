@@ -491,5 +491,119 @@
     "title": "Последний снегопад — новогодний детективный квест 10–15 лет",
     "description": "19 декабря в 19:30. Секретные роли, поиск улик, допросы, загадки и шифры. Праздничный фуршет и подарок каждому включены.",
     "canonical": "https://dymova-english.ru/novogodnie-vecherinki/posledniy-snegopad"
+  },
+  "geo/moskva": {
+    "title": "Английский онлайн для детей и взрослых в Москве",
+    "description": "Онлайн-занятия английским для семей из Москвы: живые уроки в Zoom, мини-группы до 7 человек.",
+    "canonical": "https://dymova-english.ru/geo/moskva",
+    "status": "ok"
+  },
+  "geo/sankt-peterburg": {
+    "title": "Английский онлайн для детей и взрослых в Санкт-Петербурге",
+    "description": "Онлайн-занятия английским для семей из Санкт-Петербурга: живые уроки в Zoom, мини-группы до 7 человек.",
+    "canonical": "https://dymova-english.ru/geo/sankt-peterburg",
+    "status": "ok"
+  },
+  "geo/novosibirsk": {
+    "title": "Английский онлайн для детей и взрослых в Новосибирске",
+    "description": "Онлайн-занятия английским для семей из Новосибирска: живые уроки в Zoom, мини-группы до 7 человек.",
+    "canonical": "https://dymova-english.ru/geo/novosibirsk",
+    "status": "ok"
+  },
+  "geo/ekaterinburg": {
+    "title": "Английский онлайн для детей и взрослых в Екатеринбурге",
+    "description": "Онлайн-занятия английским для семей из Екатеринбурга: живые уроки в Zoom, мини-группы до 7 человек.",
+    "canonical": "https://dymova-english.ru/geo/ekaterinburg",
+    "status": "ok"
+  },
+  "geo/kazan": {
+    "title": "Английский онлайн для детей и взрослых в Казани",
+    "description": "Онлайн-занятия английским для семей из Казани: живые уроки в Zoom, мини-группы до 7 человек.",
+    "canonical": "https://dymova-english.ru/geo/kazan",
+    "status": "ok"
+  },
+  "geo/nizhnij-novgorod": {
+    "title": "Английский онлайн для детей и взрослых в Нижнем Новгороде",
+    "description": "Онлайн-занятия английским для семей из Нижнего Новгорода: живые уроки в Zoom, мини-группы до 7 человек.",
+    "canonical": "https://dymova-english.ru/geo/nizhnij-novgorod",
+    "status": "ok"
+  },
+  "geo/chelyabinsk": {
+    "title": "Английский онлайн для детей и взрослых в Челябинске",
+    "description": "Онлайн-занятия английским для семей из Челябинска: живые уроки в Zoom, мини-группы до 7 человек.",
+    "canonical": "https://dymova-english.ru/geo/chelyabinsk",
+    "status": "ok"
+  },
+  "geo/samara": {
+    "title": "Английский онлайн для детей и взрослых в Самаре",
+    "description": "Онлайн-занятия английским для семей из Самары: живые уроки в Zoom, мини-группы до 7 человек.",
+    "canonical": "https://dymova-english.ru/geo/samara",
+    "status": "ok"
+  },
+  "geo/omsk": {
+    "title": "Английский онлайн для детей и взрослых в Омске",
+    "description": "Онлайн-занятия английским для семей из Омска: живые уроки в Zoom, мини-группы до 7 человек.",
+    "canonical": "https://dymova-english.ru/geo/omsk",
+    "status": "ok"
+  },
+  "geo/rostov-na-donu": {
+    "title": "Английский онлайн для детей и взрослых в Ростове-на-Дону",
+    "description": "Онлайн-занятия английским для семей из Ростова-на-Дону: живые уроки в Zoom, мини-группы до 7 человек.",
+    "canonical": "https://dymova-english.ru/geo/rostov-na-donu",
+    "status": "ok"
+  },
+  "onlajn-anglijskij-dlya-detej-5-let": {
+    "title": "Онлайн-английский для ребёнка 5 лет: программа, формат, цена",
+    "description": "Английский онлайн для детей 5 лет из любого города: живой урок с педагогом, мини-группа до 7 детей, Старт онлайн (Pre-A1). Что умеет ребёнок в 5 лет и как заниматься.",
+    "canonical": "https://dymova-english.ru/onlajn-anglijskij-dlya-detej-5-let",
+    "status": "ok"
+  },
+  "onlajn-anglijskij-dlya-detej-6-let": {
+    "title": "Онлайн-английский для ребёнка 6 лет: программа, формат, цена",
+    "description": "Английский онлайн для детей 6 лет из любого города: живой урок с педагогом, мини-группа до 7 детей, My Level 1 (Pre-A1). Что умеет ребёнок в 6 лет и как заниматься.",
+    "canonical": "https://dymova-english.ru/onlajn-anglijskij-dlya-detej-6-let",
+    "status": "ok"
+  },
+  "onlajn-anglijskij-dlya-detej-7-let": {
+    "title": "Онлайн-английский для ребёнка 7 лет: программа, формат, цена",
+    "description": "Английский онлайн для детей 7 лет из любого города: живой урок с педагогом, мини-группа до 7 детей, My Level 1 (Pre-A1 → A1). Что умеет ребёнок в 7 лет и как заниматься.",
+    "canonical": "https://dymova-english.ru/onlajn-anglijskij-dlya-detej-7-let",
+    "status": "ok"
+  },
+  "onlajn-anglijskij-dlya-detej-8-let": {
+    "title": "Онлайн-английский для ребёнка 8 лет: программа, формат, цена",
+    "description": "Английский онлайн для детей 8 лет из любого города: живой урок с педагогом, мини-группа до 7 детей, My Level 1–2 (A1). Что умеет ребёнок в 8 лет и как заниматься.",
+    "canonical": "https://dymova-english.ru/onlajn-anglijskij-dlya-detej-8-let",
+    "status": "ok"
+  },
+  "onlajn-anglijskij-dlya-detej-9-let": {
+    "title": "Онлайн-английский для ребёнка 9 лет: программа, формат, цена",
+    "description": "Английский онлайн для детей 9 лет из любого города: живой урок с педагогом, мини-группа до 7 детей, My Level 2–3 (A1). Что умеет ребёнок в 9 лет и как заниматься.",
+    "canonical": "https://dymova-english.ru/onlajn-anglijskij-dlya-detej-9-let",
+    "status": "ok"
+  },
+  "onlajn-anglijskij-dlya-detej-10-let": {
+    "title": "Онлайн-английский для ребёнка 10 лет: программа, формат, цена",
+    "description": "Английский онлайн для детей 10 лет из любого города: живой урок с педагогом, мини-группа до 7 детей, My Level 3–4 (A1 → A2). Что умеет ребёнок в 10 лет и как заниматься.",
+    "canonical": "https://dymova-english.ru/onlajn-anglijskij-dlya-detej-10-let",
+    "status": "ok"
+  },
+  "onlajn-anglijskij-dlya-detej-11-let": {
+    "title": "Онлайн-английский для ребёнка 11 лет: программа, формат, цена",
+    "description": "Английский онлайн для детей 11 лет из любого города: живой урок с педагогом, мини-группа до 7 детей, My Level 4 или Get Involved A1+. Что умеет ребёнок в 11 лет и как заниматься.",
+    "canonical": "https://dymova-english.ru/onlajn-anglijskij-dlya-detej-11-let",
+    "status": "ok"
+  },
+  "onlajn-anglijskij-dlya-detej-12-let": {
+    "title": "Онлайн-английский для ребёнка 12 лет: программа, формат, цена",
+    "description": "Английский онлайн для детей 12 лет из любого города: живой урок с педагогом, мини-группа до 7 детей, Get Involved A2. Что умеет ребёнок в 12 лет и как заниматься.",
+    "canonical": "https://dymova-english.ru/onlajn-anglijskij-dlya-detej-12-let",
+    "status": "ok"
+  },
+  "probnoe-zanyatie": {
+    "title": "Пробное занятие в Фоксинбурге: как проходит и что входит",
+    "description": "Пробное занятие в школе Фоксинбург в Долгопрудном: 60 минут с педагогом в мини-группе или индивидуально, очно или онлайн. Очно 1 125 ₽, первый пробный онлайн-урок — бесплатно.",
+    "canonical": "https://dymova-english.ru/probnoe-zanyatie",
+    "status": "ok"
   }
 }

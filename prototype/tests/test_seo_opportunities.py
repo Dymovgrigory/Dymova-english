@@ -162,6 +162,45 @@ class TestFreeOnlineTrial(unittest.TestCase):
             self.assertNotIn("/wow/foxi-atmos.js",final,alias)
             self.assertEqual(final.count(seo_online_events.MODAL),1,alias)
             self.assertEqual(final.count("window.fxbTrackLead()"),1,alias)
+    def test_editorial_h1_keeps_explicit_original_search_title(self):
+        import json
+        import re
+        from pathlib import Path
+        meta=json.loads((Path(build.DIR)/"seo_meta_live.json").read_text())
+        for n in range(5,13):
+            alias=f"onlajn-anglijskij-dlya-detej-{n}-let"
+            raw=build.read("page_"+alias.replace("-","_")+".html")
+            headline=next(json.loads(x)["headline"] for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>',raw,re.S) if json.loads(x).get("@type")=="Article")
+            self.assertEqual(meta[alias]["title"],headline,alias)
+            self.assertTrue(meta[alias]["description"],alias)
+        self.assertEqual(meta["probnoe-zanyatie"]["title"],"Пробное занятие в Фоксинбурге: как проходит и что входит")
+    def test_ten_regional_pages_use_actual_locations_and_preserve_forms(self):
+        import ast
+        import re
+        import website_city_editorial as editorial
+        from pathlib import Path
+        tree=ast.parse((Path(build.DIR)/"pages_geo_cities.py").read_text())
+        cities=next(ast.literal_eval(x.value) for x in tree.body if isinstance(x,ast.Assign) and any(isinstance(t,ast.Name) and t.id=="CITIES" for t in x.targets))
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        self.assertEqual(len(cities),10)
+        for slug,prep,name,shift in cities:
+            alias="geo/"+slug
+            raw=build.read(aliases[alias])
+            self.assertIn("foxi-city-v2",raw,alias)
+            self.assertEqual(editorial.render(raw,slug,prep,name,shift),raw,alias)
+            self.assertIn(f'<h1>Английский онлайн <span>в {prep}</span></h1>',raw,alias)
+            self.assertIn("Пример пересчёта времени, не расписание конкретной группы.",raw,alias)
+            self.assertEqual(raw.count('class="fh-city-teacher"'),6,alias)
+            self.assertEqual(raw.count('type="application/ld+json"'),4,alias)
+            self.assertEqual(raw.count(seo_online_events.MODAL),1,alias)
+            self.assertEqual(raw.count('data-fxb-subject="Первое бесплатное пробное занятие онлайн"'),2,alias)
+            self.assertIn(f'data-fxb-subject="Запись онлайн из {name} (geo-страница)"',raw,alias)
+            final=build.wrap_page(alias,raw,build.read("block_shapka.html"),build.read("block_footer.html"),{},False)
+            self.assertNotIn("/wow/foxi-atmos.js",final,alias)
+            self.assertEqual(final.count(seo_online_events.MODAL),1,alias)
+            self.assertEqual(final.count("window.fxbTrackLead()"),1,alias)
+            self.assertNotIn("Мария Прокудина",raw,alias)
+            self.assertNotIn("Кальченко",raw,alias)
     def test_edited_trial_pricing_preserve_offer_and_application(self):
         aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
         for alias,marker in (("probnoe-zanyatie","foxi-trial-v2"),("tseny","foxi-pricing-v2")):
