@@ -84,7 +84,17 @@ const pages = {
   "/spotlight-3-klass/": ["Чему учимся в течение года", "Грамматика и чтение"],
   "/spotlight-4-klass/": ["Чему учимся в течение года", "Грамматика и чтение"],
   "/spotlight-5-klass/": ["Чему учимся в течение года", "Грамматика и чтение"],
-  "/blog-present-simple-detyam/": ["Проверь себя: 6 предложений"]
+  "/blog-present-simple-detyam/": ["Проверь себя: 6 предложений"],
+  "/blog-schot-na-anglijskom/": ["Как различать thirteen и thirty"],
+  "/blog-anglijskij-alfavit-dlya-detej/": ["Как перейти к чтению слов"],
+  "/blog-transkripciya-dlya-detej/": ["Как познакомить ребёнка с транскрипцией"],
+  "/blog-vpr-po-anglijskomu-4-klass/": ["Как готовиться к ВПР"],
+  "/blog-kriterii-oge-anglijskij/": ["Основные баллы ОГЭ 2027 года"],
+  "/blog-present-simple-dlya-roditelej/": ["Три основных правила"],
+  "/anglijskij-alfavit/bukva-a/": ["Слова с буквой A для детей"],
+  "/anglijskij-alfavit/bukva-c/": ["Слова с буквой C для детей"],
+  "/anglijskij-alfavit/bukva-q/": ["Слова с буквой Q для детей"],
+  "/anglijskij-alfavit/bukva-y/": ["Слова с буквой Y для детей"]
 };
 (async () => {
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROME_BIN});

@@ -47,6 +47,15 @@ if __name__=="__main__":
             bad.append((str(path),"incorrect or missing example"))
         if "I'm one years old." in source or f"the {ordinal(number)[0]} floor</b> — {number}-й этаж" in source:
             bad.append((str(path),"legacy incorrect English or translation"))
+    for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+        path=root/"anglijskij-alfavit"/f"bukva-{ch.lower()}"/"index.html"
+        if not path.is_file():
+            bad.append((str(path),"missing letter page"))
+            continue
+        source=path.read_text()
+        if f"Слова с буквой {ch} для детей" not in source or f"Слова на букву {ch} для детей" in source:
+            bad.append((str(path),"incorrect letter example heading"))
+    print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
     if bad:
