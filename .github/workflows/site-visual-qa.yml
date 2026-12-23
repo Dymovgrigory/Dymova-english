@@ -4,6 +4,7 @@ on:
     paths:
       - 'qa/site_visual_audit.cjs'
       - 'qa/editorial_copy_audit.cjs'
+      - 'qa/christmas_booking_audit.cjs'
       - '.github/workflows/site-visual-qa.yml'
       - 'prototype/**'
       - 'PRODUCT/WEBSITE_DESIGN_STANDARD.md'
@@ -44,6 +45,7 @@ jobs:
           trap 'kill "$server_pid" || true' EXIT
           for i in {1..10}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           node qa/editorial_copy_audit.cjs "$RUNNER_TEMP/visual-audit/editorial"
+          node qa/christmas_booking_audit.cjs
           node qa/lead_modal_audit.cjs "$RUNNER_TEMP/visual-audit/lead-modal"
           node qa/site_visual_audit.cjs "$RUNNER_TEMP/visual-audit"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

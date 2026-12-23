@@ -51,6 +51,8 @@ jobs:
           python -B prototype/tests/test_number_copy.py
       - name: Test three local quiz runtimes
         run: FOX_PROTOTYPE="$PWD/prototype" node prototype/tests/test_quiz_runtime.cjs
+      - name: Test local Christmas session guard
+        run: node prototype/tests/test_christmas_booking.cjs
       - name: Build and verify every public URL
         shell: bash
         run: |

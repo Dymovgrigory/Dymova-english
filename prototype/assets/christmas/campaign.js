@@ -297,6 +297,36 @@
     });
   }
 
+  // Session starts are supplied as valid ISO timestamps with Moscow offset.
+  // A missing/invalid timestamp is never bookable; a session closes at its start.
+  function isBookable(start, now = Date.now()) {
+    const stamp = Date.parse(start || '');
+    return Number.isFinite(stamp) && now < stamp;
+  }
+
+  function updateAvailability() {
+    document.querySelectorAll('[data-party-slot]').forEach(button => {
+      const open = isBookable(button.dataset.sessionStart);
+      button.disabled = !open;
+      button.setAttribute('aria-disabled', String(!open));
+      const action = button.querySelector('.ny-slot__action');
+      if (action && !open) action.textContent = 'Запись завершена';
+    });
+    const slots = [...document.querySelectorAll('[data-party-slot]')];
+    const note = document.querySelector('[data-party-booking-note]');
+    if (note && slots.length && !slots.some(button => !button.disabled)) {
+      note.textContent = 'Запись на эти даты завершена. Расписание сохранено для знакомства с программой.';
+    }
+    document.querySelectorAll('[data-party-program][data-party-end]').forEach(card => {
+      if (isBookable(card.dataset.partyEnd)) return;
+      const link = card.querySelector('[data-party-booking-link]');
+      if (link) {
+        link.textContent = 'Расписание';
+        link.setAttribute('aria-label', 'Расписание прошедших дат');
+      }
+    });
+  }
+
   function bindBooking(dialog) {
 
     const form = dialog.querySelector('[data-party-form]');
@@ -308,13 +338,16 @@
     const sessionPrice = dialog.querySelector('[data-party-session-price]');
     const priceFormat = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
     let slot;
+    let slotStart;
     let pending = false;
     form.elements.birth.max = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Moscow' });
 
     document.querySelectorAll('[data-party-slot]').forEach(button => {
       button.addEventListener('click', () => {
-        if (pending) return;
+        updateAvailability();
+        if (pending || !isBookable(button.dataset.sessionStart)) return;
         slot = button.dataset.partySlot;
+        slotStart = button.dataset.sessionStart;
         selection.textContent = button.dataset.sessionTitle;
         sessionDate.textContent = button.dataset.sessionDate;
         sessionPrice.textContent = priceFormat.format(Number(button.dataset.sessionPrice));
@@ -335,6 +368,11 @@
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (pending || !slot || !form.reportValidity()) return;
+      if (!isBookable(slotStart)) {
+        status.textContent = "Запись на этот сеанс завершена. Выберите другую доступную дату.";
+        updateAvailability();
+        return;
+      }
       const data = new FormData(form);
       const parent = data.get('parent').trim();
       const child = data.get('child').trim();
@@ -377,7 +415,12 @@
   const poster = document.querySelector('[data-party-poster]');
   const story = document.querySelector('[data-party-story]');
   const dialog = document.querySelector('[data-party-dialog]');
+  updateAvailability();
   if (dialog) bindBooking(dialog);
+  if (dialog || document.querySelector('[data-party-program]')) {
+    setInterval(updateAvailability, 60_000);
+    addEventListener('focus', updateAvailability);
+  }
   if ('ResizeObserver' in window && 'IntersectionObserver' in window) {
     document.querySelectorAll('[data-party-stage]').forEach(bindCity);
     if (story) bindStory(story);

@@ -12,6 +12,7 @@ import public_copy_round4
 import public_copy_round5
 import public_copy_round6
 import public_copy_round7
+import public_copy_round8
 
 class CopyTests(unittest.TestCase):
     def test_only_visitor_copy(self):
@@ -137,5 +138,16 @@ class CopyTests(unittest.TestCase):
         old='<s><span lang="en">I am 10 years old.</span></s>'
         self.assertEqual(r.polish_age_article_markup(old,"about"),old)
         self.assertEqual(r.polish_age_article_markup(old,"blog-mne-10-let-na-anglijskom"),'<span lang="en">I am 10 years old.</span>')
+
+
+    def test_expired_offer_retains_data_but_hides_trigger(self):
+        r=public_copy_round8
+        before='<h2>Запишитесь на бесплатное пробное <span class="fxb-accent">до 26 сентября</span></h2><button data-fxb-subject="Неделя знакомства — Английский язык">Попробовать</button><button data-fxb-subject="Запись на занятия">Записаться</button>'
+        updated=public_copy.polish(r.polish_markup(before,"nedelya-znakomstva"),r.reviser("nedelya-znakomstva"))
+        self.assertIn('data-fxb-subject="Неделя знакомства — Английский язык" hidden',updated)
+        self.assertIn('<button data-fxb-subject="Запись на занятия">Записаться</button>',updated)
+        self.assertIn('href="/probnoe-zanyatie"',updated)
+        self.assertEqual(updated,r.polish_markup(updated,"nedelya-znakomstva"))
+        self.assertEqual(before,r.polish_markup(before,"about"))
 
 if __name__=='__main__': unittest.main()
