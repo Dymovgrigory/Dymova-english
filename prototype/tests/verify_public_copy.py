@@ -9,7 +9,7 @@ class Check(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True);self.stack=[];self.bad=[]
     def check(self,t):
-        if t and BAD.search(t): self.bad.append(' '.join(t.split())[:180])
+        if t and (BAD.search(t) or 'перезвоним, расскажем расписание и подберём удобный формат.' in t.casefold()): self.bad.append(' '.join(t.split())[:180])
     def handle_starttag(self,t,attrs):
         a=dict(attrs)
         skip=t in c._SKIP or bool(c._REVIEW.search(a.get("class","") or ""))

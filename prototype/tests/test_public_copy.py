@@ -9,6 +9,7 @@ import public_copy
 import public_copy_round2
 import public_copy_round3
 import public_copy_round4
+import public_copy_round5
 
 class CopyTests(unittest.TestCase):
     def test_only_visitor_copy(self):
@@ -81,5 +82,19 @@ class CopyTests(unittest.TestCase):
         self.assertIn('href="/online" data-fxb-subject="Первый пробный онлайн">Пробное занятие онлайн</a>',result)
         self.assertNotIn("about",public_copy_round4.ONLINE_ROUTES)
         self.assertEqual(result,public_copy.polish(result,public_copy_round4.revise_online))
+
+    def test_round5_common_only_visitor_text(self):
+        old="Перезвоним, расскажем расписание и подберём удобный формат."
+        before=f'<p>{old}</p><a href="/signup" data-fxb-subject="{old}">Запись</a><input name="subject" value="{old}"><blockquote>{old}</blockquote>'
+        result=public_copy.polish(before,public_copy_round5.revise_common)
+        self.assertIn("Позвоним, расскажем о занятиях и предложим удобное расписание.",result)
+        self.assertIn(f'data-fxb-subject="{old}"',result)
+        self.assertIn(f'value="{old}"',result)
+        self.assertIn(f'<blockquote>{old}</blockquote>',result)
+        self.assertEqual(result,public_copy.polish(result,public_copy_round5.revise_common))
+    def test_round5_split_scope(self):
+        old='<h2 class="fxb-h2">К концу года ребёнок <span class="fxb-accent">сможет сам</span></h2>'
+        self.assertEqual(public_copy_round5.polish_split(old,"about"),old)
+        self.assertIn("Чему учимся",public_copy_round5.polish_split(old,"spotlight-2-klass"))
 
 if __name__=='__main__': unittest.main()
