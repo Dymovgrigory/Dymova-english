@@ -845,6 +845,27 @@ def _remember_deeplink(user_id: str, platform: str, text: str) -> None:
     logger.info("deeplink: source=%s user_id=%s", ",".join(utm), user_id)
 
 
+async def _telegram_homework_text(telegram, chat_id, conv, task_text: str) -> str:
+    """Keep the homework conversation active when the tutor asks for a retry."""
+    store = get_store()
+    conv.awaiting_homework = False
+    store.save(conv)
+    try:
+        reply = await _reply_while_alive(
+            telegram, chat_id, lambda: explain_homework_text(task_text)
+        )
+    except Exception:
+        logger.exception("telegram: не удалось разобрать текст домашнего задания")
+        reply = None
+    if not reply:
+        # Fallback explicitly asks for a reformulated task. It must reach
+        # the tutor on the next message, not the ordinary sales consultant.
+        conv.awaiting_homework = True
+        store.save(conv)
+        return HOMEWORK_TEXT_FALLBACK
+    return reply
+
+
 async def _process_telegram_update(update: dict, telegram) -> None:
     runtime.set_request_id(runtime.new_request_id())
     if update.get("callback_query"):
@@ -942,11 +963,7 @@ async def _process_telegram_update(update: dict, telegram) -> None:
             conv = get_store().get(user_id, platform=TELEGRAM_PLATFORM)
             task_text = _homework_task_text(text)
             if task_text:
-                conv.awaiting_homework = False
-                get_store().save(conv)
-                reply = await _reply_while_alive(
-                    telegram, chat_id, lambda: explain_homework_text(task_text)
-                ) or HOMEWORK_TEXT_FALLBACK
+                reply = await _telegram_homework_text(telegram, chat_id, conv, task_text)
             else:
                 conv.awaiting_homework = True
                 get_store().save(conv)
@@ -958,11 +975,7 @@ async def _process_telegram_update(update: dict, telegram) -> None:
         # задание, даже без слов «домашка»: сразу разбираем в режиме тьютора.
         conv = get_store().get(user_id, platform=TELEGRAM_PLATFORM)
         if conv.awaiting_homework and I.detect_intent(text) in (None, I.QUESTION, I.HOMEWORK):
-            conv.awaiting_homework = False
-            get_store().save(conv)
-            reply = await _reply_while_alive(
-                telegram, chat_id, lambda: explain_homework_text(text)
-            ) or HOMEWORK_TEXT_FALLBACK
+            reply = await _telegram_homework_text(telegram, chat_id, conv, text)
             await _send_tg_logged(telegram, chat_id, reply, crm_ctx, buttons=_telegram_buttons(text, reply) or None)
             return
 
@@ -1344,6 +1357,48 @@ async def _process_update_safe(update: dict, update_type: str, max_client) -> No
                 logger.exception("MAX: не удалось отправить фолбэк об ошибке")
 
 
+async def _handle_max_homework_image(
+    update: dict, message: dict, sender: dict, user_id: str,
+    attachment: dict, note: str, max_client,
+) -> None:
+    """Route private MAX photo messages through the existing homework tutor."""
+    _remember_sender(user_id, sender)
+    crm_ctx = crm_ingest.ingest_inbound(
+        PLATFORM, user_id, f"[фото] {note}".strip(),
+        external_event_id=_extract_update_id(update),
+        external_message_id=_max_message_external_id(message),
+        name=str(sender.get("name") or ""),
+        username=str(sender.get("username") or ""),
+    )
+    payload = attachment.get("payload")
+    url = payload.get("url") if isinstance(payload, dict) else None
+    download = getattr(max_client, "download_homework_image", None)
+    explanation = None
+
+    async def produce():
+        if not isinstance(url, str) or not callable(download):
+            return None
+        received = await download(url, MAX_HOMEWORK_IMAGE_BYTES)
+        if received is None:
+            return None
+        image_bytes, content_type = received
+        return await explain_homework_image(image_bytes, content_type, note)
+
+    try:
+        explanation = await _reply_while_alive(max_client, user_id, produce)
+    except Exception:
+        # Do not log exception details: they may contain signed media URLs.
+        logger.warning("MAX homework image processing failed")
+    conv = get_store().get(user_id)
+    conv.awaiting_homework = not bool(explanation)
+    get_store().save(conv)
+    reply = explanation or (
+        "Не удалось разобрать фото задания. Пришлите снимок ещё раз "
+        "при хорошем освещении или напишите само задание текстом — помогу."
+    )
+    await _send_max_logged(max_client, user_id, reply, crm_ctx)
+
+
 async def _process_update(update: dict, update_type: str, max_client) -> None:
     if update_type == "bot_started":
         user_id = _extract_user_id(update)
@@ -1374,7 +1429,19 @@ async def _process_update(update: dict, update_type: str, max_client) -> None:
         user_id = str(sender.get("user_id")) if sender.get("user_id") else None
         if not user_id:
             return
-        text = (message.get("body") or {}).get("text", "").strip()
+        body = message.get("body") or {}
+        text = str(body.get("text") or "").strip()
+        attachments = body.get("attachments") or []
+        image = next(
+            (attachment for attachment in attachments
+             if isinstance(attachment, dict) and attachment.get("type") == "image"),
+            None,
+        ) if isinstance(attachments, list) else None
+        intent = I.detect_intent(text) if text else I.HOMEWORK
+        if (image is not None and not group_chat.is_group_message(message)
+                and intent in (None, I.QUESTION, I.HOMEWORK)):
+            await _handle_max_homework_image(update, message, sender, user_id, image, text, max_client)
+            return
         if not text:
             return
         _remember_sender(user_id, sender)
