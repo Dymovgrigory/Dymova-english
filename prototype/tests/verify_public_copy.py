@@ -202,6 +202,21 @@ if __name__=="__main__":
         bad.append(("video","unexpected number of video archive cards"))
     print(f"Rendered original media verified on {len(VIDEOS)} video pages; {cards_checked} cards, {unknown_cards} with unknown shooting date")
 
+
+    # Reviewed online articles must not promise formal diagnoses, uniform
+    # learning outcomes or misstate the school's actual online age/price.
+    online_checks = {
+        "blog-kak-prohodit-urok-onlajn": (("Задания и разговорная практика","Ребёнок подключается по ссылке"),("Ребёнок заходит в Zoom",)),
+        "blog-skolko-stoyat-onlajn-zanyatiya-anglijskim": (("Стоимость онлайн-занятий в Фоксинбурге","9 000 ₽","8 200 ₽","2 500 ₽"),("налоговый вычет 13%","почти всегда это вебинар")),
+        "blog-kak-proverit-uroven": (("Когда лучше обратиться к методисту","предварительный ориентир"),("Норма для начальной школы — 8 из 10","Точный замер делают два инструмента")),
+        "blog-effektivnost-onlajn": (("В Фоксинбурге онлайн-занятия доступны детям от пяти лет","Что важно для изучения языка"),("breakout-комнатах","результат сопоставим с очным обучением","Дошкольникам онлайн работает плохо")),
+        "blog-gruppa-ili-individualno": (("Как различаются форматы занятий","С чего можно начать"),("индивидуальный маршрут объективно эффективнее","жениться на выбранном формате")),
+    }
+    for route,(required,forbidden) in online_checks.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in required) or any(x in source for x in forbidden):
+            bad.append((route,"stale or missing reviewed online article copy"))
+    print("Reviewed online articles verified on five pages")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")

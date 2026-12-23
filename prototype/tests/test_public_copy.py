@@ -181,4 +181,16 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(r.polish_dates(broken,"video"),broken)
         self.assertIsNone(r.reviser("about"))
 
+
+    def test_online_article_copy_scoped_and_links_preserved(self):
+        import public_copy_round11 as r
+        original='<p>Ребёнок заходит в Zoom по ссылке за несколько минут до начала. <a href="/online-zanyatiya" data-fxb-subject="Онлайн">Подробнее</a></p><blockquote>Ребёнок заходит в Zoom по ссылке за несколько минут до начала.</blockquote>'
+        revise=r.reviser("blog-kak-prohodit-urok-onlajn")
+        changed=public_copy.polish(original,revise)
+        self.assertIn("Ребёнок подключается по ссылке",changed)
+        self.assertIn('<a href="/online-zanyatiya" data-fxb-subject="Онлайн">Подробнее</a>',changed)
+        self.assertIn('<blockquote>Ребёнок заходит в Zoom по ссылке за несколько минут до начала.</blockquote>',changed)
+        self.assertEqual(public_copy.polish(changed,revise),changed)
+        self.assertIsNone(r.reviser("about"))
+
 if __name__=='__main__': unittest.main()
