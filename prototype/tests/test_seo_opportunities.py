@@ -358,4 +358,17 @@ class TestDiagnosticBridge(unittest.TestCase):
         self.assertIn('ym-hide-content ym-disable-submit" id="fxd-form"',output)
         self.assertEqual(seo_diagnostic_bridge.inject("other",diag),diag)
         self.assertEqual(output.count("fetch("),diag.count("fetch("))
+class TestCourseEditorial(unittest.TestCase):
+    def test_legacy_course_layout_preserves_booking_and_price(self):
+        cases=(("page_spotlight_5_klass.html","Spotlight 5 — английский для 5 класса","7 600 ₽"),("page_podderzhivayushchie_online.html","Поддерживающие онлайн-занятия","июне 2027"))
+        for filename,subject,term in cases:
+            with self.subTest(filename=filename):
+                content=build.read(filename)
+                self.assertIn('class="foxi-hub-v2 foxi-course-v2"',content)
+                self.assertEqual(content.count('data-fxb-subject="'+subject+'"'),2)
+                self.assertEqual(content.count('id="fxb-zayavka-modal"'),1)
+                self.assertEqual(content.count('id="fxbZform"'),1)
+                self.assertIn(term,content)
+                self.assertIn('fxb-cta-box fh-final-layout',content)
+                self.assertNotIn('data-fxb-glow="blue"',content)
 if __name__=="__main__":unittest.main()
