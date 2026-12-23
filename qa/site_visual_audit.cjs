@@ -20,6 +20,15 @@ const pages=[
   ["online-single-11","/onlajn-anglijskij-dlya-detej-11-let/"],
   ["online-single-12","/onlajn-anglijskij-dlya-detej-12-let/"],
   ["online-city","/geo/moskva/"],
+  ["online-city-sankt-peterburg","/geo/sankt-peterburg/"],
+  ["online-city-novosibirsk","/geo/novosibirsk/"],
+  ["online-city-ekaterinburg","/geo/ekaterinburg/"],
+  ["online-city-kazan","/geo/kazan/"],
+  ["online-city-nizhnij-novgorod","/geo/nizhnij-novgorod/"],
+  ["online-city-chelyabinsk","/geo/chelyabinsk/"],
+  ["online-city-samara","/geo/samara/"],
+  ["online-city-omsk","/geo/omsk/"],
+  ["online-city-rostov-na-donu","/geo/rostov-na-donu/"],
   ["trial","/probnoe-zanyatie/"],
   ["pricing","/tseny/"],
   ["article","/blog-kak-vybrat-onlajn-shkolu-anglijskogo/"]
@@ -50,9 +59,20 @@ fs.mkdirSync(out,{recursive:true});
           const describe=e=>({tag:e.tagName,cls:String(e.className).slice(0,90),text:(e.textContent||"").trim().slice(0,95),right:Math.round(e.getBoundingClientRect().right),left:Math.round(e.getBoundingClientRect().left)});
           const heroTitle=root.querySelector(".fh-hero h1");
           const lineHeight=heroTitle?parseFloat(getComputedStyle(heroTitle).lineHeight):0;
+          const final=root.querySelector(".fh-final-layout");
+          const finalTitle=final?.querySelector("h2");
+          const finalActions=final?.querySelector(".fh-actions");
+          let finalLayout=null;
+          if(finalTitle&&finalActions){
+            const text=finalTitle.parentElement, box=text.getBoundingClientRect(), actions=finalActions.getBoundingClientRect();
+            const range=document.createRange();range.selectNodeContents(finalTitle);
+            const lines=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+            const overlaps=lines.some(r=>r.left<actions.right&&r.right>actions.left&&r.top<actions.bottom&&r.bottom>actions.top);
+            finalLayout={titleLines:Math.round(finalTitle.getBoundingClientRect().height/parseFloat(getComputedStyle(finalTitle).lineHeight)),titleWidth:Math.round(box.width),overlaps,clipped:lines.some(r=>r.right>box.right+2||r.left<box.left-2)};
+          }
           const firstTrial=visible.find(e=>e.getAttribute("data-fxb-subject")==="Первое бесплатное пробное занятие онлайн");
           return {viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,
-            heroTitleLines:heroTitle&&lineHeight?Math.round(heroTitle.getBoundingClientRect().height/lineHeight):null,
+            finalLayout,heroTitleLines:heroTitle&&lineHeight?Math.round(heroTitle.getBoundingClientRect().height/lineHeight):null,
             firstTrialBottom:firstTrial?Math.round(firstTrial.getBoundingClientRect().bottom):null,
             singleAge:root.classList.contains("foxi-single-age-v2"),
             pageHeight:document.documentElement.scrollHeight, contentHeight:Math.round(root.getBoundingClientRect().height),
@@ -84,6 +104,9 @@ fs.mkdirSync(out,{recursive:true});
   // Set SITE_VISUAL_STRICT=1 on subsequent release candidates.
   if (rows.some(r=>(r.redesigned||process.env.SITE_VISUAL_STRICT==="1") && (r.scrollWidth>r.viewport+4||r.h1!==1||r.trialButtons.some(x=>x.height<44)))) {
     throw new Error("Visual geometric checks failed; inspect screenshots before release.");
+  }
+  if(rows.some(r=>r.redesigned&&r.finalLayout&&(r.finalLayout.overlaps||r.finalLayout.clipped||(r.width>=1200&&(r.finalLayout.titleWidth<280||r.finalLayout.titleLines>4))))){
+    throw new Error("Final call-to-action overlaps, clips or squeezes its heading.");
   }
   if (rows.some(r=>r.singleAge && (r.heroTitleLines===null||r.heroTitleLines>4||r.firstTrialBottom===null||r.firstTrialBottom>900))) {
     throw new Error("Single-age hero title or primary action extends beyond the editorial first-screen budget.");

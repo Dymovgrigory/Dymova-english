@@ -1352,12 +1352,12 @@
     "lastmod": "2026-12-22"
   },
   "geo/chelyabinsk": {
-    "fingerprint": "1769aad3fc432e512fcfc78793ddb71e5c6d96c5a17b30eec795a5e13952c5a1",
-    "lastmod": "2026-12-22"
+    "fingerprint": "8ab33b23d51818bd765214de17129b38053c3f7da44809d7119d607fbce8c77e",
+    "lastmod": "2026-12-23"
   },
   "geo/ekaterinburg": {
-    "fingerprint": "ef5076e32f32ebd9461f8c1229e0889afb9ff5be533d3a333096e454d62427a2",
-    "lastmod": "2026-12-22"
+    "fingerprint": "dc968be08c297b8d10d1f295267a71f43c7ac9e80d8f56dc1fe2e3f9ea71a231",
+    "lastmod": "2026-12-23"
   },
   "geo/granitnyj": {
     "fingerprint": "fca20d13399098aa74d6e03c90b65a06db8452195cc25b1b883b829a41c76c99",
@@ -1376,8 +1376,8 @@
     "lastmod": "2026-12-22"
   },
   "geo/kazan": {
-    "fingerprint": "d0dda572fda6a65983a26248fc9c45665bba49bbfd90e8c018b457df4ea84c10",
-    "lastmod": "2026-12-22"
+    "fingerprint": "9e2bff61d9b4c994cccbab78781a14c6b43c7ad1921f87bb22f5d1d5188afd6d",
+    "lastmod": "2026-12-23"
   },
   "geo/kotovo": {
     "fingerprint": "1b6bf61048ceb695f7982461b29565bd5d7a21ca9381dea0c81809ed059a5d65",
@@ -1392,8 +1392,8 @@
     "lastmod": "2026-12-22"
   },
   "geo/moskva": {
-    "fingerprint": "197b23ad8920c39dd56db2fb83a2a620476c87ba7acad87677f5a9fb31765886",
-    "lastmod": "2026-12-22"
+    "fingerprint": "54250b19236b950f17187fe27293abb7f1e2823a93254442709d25ded970ec5b",
+    "lastmod": "2026-12-23"
   },
   "geo/moskva-sao": {
     "fingerprint": "23cbe874fff9b05f61b52bdf4f138d204fe8fbd8c580a1b497c2bb36c5e6ab71",
@@ -1404,36 +1404,36 @@
     "lastmod": "2026-12-22"
   },
   "geo/nizhnij-novgorod": {
-    "fingerprint": "0c66944d5a2ada19b7d2edec31f1f40748b582fbca42efffe29dc870c43b66a5",
-    "lastmod": "2026-12-22"
+    "fingerprint": "73c530d00b21a8081859166a52db832100cfc0d655d533b7c97d5e7e861cee6a",
+    "lastmod": "2026-12-23"
   },
   "geo/novaya-dacha": {
     "fingerprint": "011ef75b4cc98aab2b9e2413e50e4e1bc571aaccb6b0047f6d03b9c917503887",
     "lastmod": "2026-12-22"
   },
   "geo/novosibirsk": {
-    "fingerprint": "9c1df89bdb58143897469b7e62ec05cd4c46e9c140c624184214546d8b5ccea4",
-    "lastmod": "2026-12-22"
+    "fingerprint": "89d27be4129ca20ed1ff457e5a5c2eb82571790156c78ebaa417d4d74651f0be",
+    "lastmod": "2026-12-23"
   },
   "geo/omsk": {
-    "fingerprint": "c571db16928d3b7e5e00ca50c560ba87c73fbcb79e76e4d351093c8d2492e78a",
-    "lastmod": "2026-12-22"
+    "fingerprint": "14ce391a1cefbc31ff40178f1bd2d58c5158923814dcec2170c5de3e8b120e23",
+    "lastmod": "2026-12-23"
   },
   "geo/pavelcevo": {
     "fingerprint": "6ba36d965d38971c284b8b76cfd6295ea054787cba721220aa86d9681e0d9d01",
     "lastmod": "2026-12-22"
   },
   "geo/rostov-na-donu": {
-    "fingerprint": "f13ff5af3db618e2937d318ef168e5bb7e798895274fcd80c142694beee941d3",
-    "lastmod": "2026-12-22"
+    "fingerprint": "80ba6acd4e05b6a19e7c201f3d750f613f9744fd6da75048c12dfb7ee4f7c594",
+    "lastmod": "2026-12-23"
   },
   "geo/samara": {
-    "fingerprint": "3ca8b2f978243409c64a960d1643888bf23ff471bcf2e5cab543e10abad80040",
-    "lastmod": "2026-12-22"
+    "fingerprint": "4b4f2274b43cee8b7f2461245ef516e2f027e1e04fe2aca7d81103a22ef98597",
+    "lastmod": "2026-12-23"
   },
   "geo/sankt-peterburg": {
-    "fingerprint": "cab6b2845d502e284377afea970beaeb9dd725954238aec95a2a210589fd6cb7",
-    "lastmod": "2026-12-22"
+    "fingerprint": "8e43b5b9ef9fd7997ff306a4927d1816afd877dadf8081e908f749089edc5cc5",
+    "lastmod": "2026-12-23"
   },
   "geo/sheremetevskij": {
     "fingerprint": "773a4d4ff0196e3278b630d11df2b4a7703e86015279193f50f86670f3042e17",
@@ -1716,36 +1716,36 @@
     "lastmod": "2026-12-22"
   },
   "onlajn-anglijskij-dlya-detej-10-let": {
-    "fingerprint": "e4ff7cdd53a30ef92ff3e3bddf07286d8974776cd4b30329fd5d254060110135",
-    "lastmod": "2026-12-22"
+    "fingerprint": "8103747dbcffcf8819e4e4a9845c7fee05bb98fd26dda0c1d6954a9d479806a5",
+    "lastmod": "2026-12-23"
   },
   "onlajn-anglijskij-dlya-detej-11-let": {
-    "fingerprint": "c3a2591b43c29524afb9c87047aea137e5a3998573ec7f7d3cb995baaf9b477b",
-    "lastmod": "2026-12-22"
+    "fingerprint": "de77c4b55cb47bbed9de2b394d95ee3a393361d246f52c74869f42604e5a1237",
+    "lastmod": "2026-12-23"
   },
   "onlajn-anglijskij-dlya-detej-12-let": {
-    "fingerprint": "bcf23e79b2d70da5ffd16d3b6b26f58016382aece3b3a52ddd7bf7a360366517",
-    "lastmod": "2026-12-22"
+    "fingerprint": "1320804b48a04f06e4ed8e7348ee4bb582cb4b479e1efb687a41123128706ea7",
+    "lastmod": "2026-12-23"
   },
   "onlajn-anglijskij-dlya-detej-5-let": {
-    "fingerprint": "dd1117ea8a8159b4ed16e3062e7b2f50784f6e4e2b31adecf5efa3d393a6caa1",
-    "lastmod": "2026-12-22"
+    "fingerprint": "e7835c58815f827638037c7e152b78d6d75380737ecd12b760264d720302cb20",
+    "lastmod": "2026-12-23"
   },
   "onlajn-anglijskij-dlya-detej-6-let": {
-    "fingerprint": "e7dc5ef785320ae06ce70ccc04f0309fa9ef699631b9388f20b62b23839fc4ab",
-    "lastmod": "2026-12-22"
+    "fingerprint": "69fabc1c793b5950faef4d8f8c56f0bca4a3bb025676284a74e64d20e221e958",
+    "lastmod": "2026-12-23"
   },
   "onlajn-anglijskij-dlya-detej-7-let": {
-    "fingerprint": "dd85352b7653c0a3983f032f6c9e1d83d8c5debea63b4d5567776d9c9235ab47",
-    "lastmod": "2026-12-22"
+    "fingerprint": "3105a364285d23450bbdd99dc5f9e67c9313bf4253d4f16c2f40f44affab32f2",
+    "lastmod": "2026-12-23"
   },
   "onlajn-anglijskij-dlya-detej-8-let": {
-    "fingerprint": "e34fd307cc07630d8be7b2f3f37354840072dad87a769a0589c413e21bcb0b05",
-    "lastmod": "2026-12-22"
+    "fingerprint": "9a2d624f1f324c3dbb1aa52679426b28e1ae83f25f76af90082948c2e9ff95b2",
+    "lastmod": "2026-12-23"
   },
   "onlajn-anglijskij-dlya-detej-9-let": {
-    "fingerprint": "62b890413323368727326025447fbbde0a16cac8fcb7b8057821c610670672b6",
-    "lastmod": "2026-12-22"
+    "fingerprint": "43e2c342e8f6c7f7aa251845e7604281e3cc47fa85e6bc6e0113a4e7e731abb5",
+    "lastmod": "2026-12-23"
   },
   "online-zanyatiya": {
     "fingerprint": "439a2a2e433ea119f25e6eaffd52b47dee40ac487b5dd56b82d40ad2a80955f9",
@@ -1780,7 +1780,7 @@
     "lastmod": "2026-11-02"
   },
   "probnoe-zanyatie": {
-    "fingerprint": "7b85be3af82c85bca0bffa10c68d9b390f583979ced2fabff8550df76aa50fd0",
+    "fingerprint": "9d309fb88300f7e2eb57e237f2e20b3dfd4c2f13538e56687623ede8463bd6a7",
     "lastmod": "2026-12-23"
   },
   "raspisanie": {

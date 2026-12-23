@@ -435,4 +435,17 @@ def after_write(out_dir):
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(redesigned)
                 n += 1
+    # Existing regional online landings only: retain their lead routing and content.
+    import pages_geo_cities
+    import website_city_editorial
+    for slug, prep, name, shift in pages_geo_cities.CITIES:
+        path = os.path.join(out_dir, "page_geo_" + slug.replace("-", "_") + ".html")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                original = f.read()
+            redesigned = website_city_editorial.render(original, slug, prep, name, shift)
+            if redesigned != original:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(redesigned)
+                n += 1
     return n

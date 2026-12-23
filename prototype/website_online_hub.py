@@ -123,17 +123,17 @@ CSS = r"""<style>
 #fxb-page.foxi-hub-v2 .fh-useful a{min-height:54px;background:white;border:1px solid var(--fh-line);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;color:var(--fh-plum);font-size:14px;font-weight:700;text-decoration:none;line-height:1.45}
 #fxb-page.foxi-hub-v2 .fh-useful a:hover{border-color:var(--fh-accent)}
 #fxb-page.foxi-hub-v2 .fh-final{padding-block:clamp(34px,5.5vw,70px);background:#392852;color:white}
-#fxb-page.foxi-hub-v2 .fh-final-layout{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+#fxb-page.foxi-hub-v2 .fh-final-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 #fxb-page.foxi-hub-v2 .fh-final h2{font-size:clamp(26px,3vw,40px);color:white;margin-bottom:10px}
 #fxb-page.foxi-hub-v2 .fh-final p{color:#efe9f5;max-width:58ch}
-#fxb-page.foxi-hub-v2 .fh-final .fh-actions{align-items:stretch;justify-content:flex-end}
+#fxb-page.foxi-hub-v2 .fh-final .fh-actions{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:10px;min-width:0;width:100%;max-width:520px;justify-self:end}
 #fxb-page.foxi-hub-v2 .fh-final a.fh-contact{color:white;font-size:14px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-underline-offset:4px}
 @media(max-width:900px){
 #fxb-page.foxi-hub-v2 .fh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 #fxb-page.foxi-hub-v2 .fh-hero-grid,#fxb-page.foxi-hub-v2 .fh-video-grid,#fxb-page.foxi-hub-v2 .fh-lesson{gap:24px}
 #fxb-page.foxi-hub-v2 .fh-price-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 #fxb-page.foxi-hub-v2 .fh-final-layout{grid-template-columns:1fr}
-#fxb-page.foxi-hub-v2 .fh-final .fh-actions{justify-content:flex-start}
+#fxb-page.foxi-hub-v2 .fh-final .fh-actions{justify-self:start}
 }
 @media(max-width:660px){
 body:has(#fxb-page.foxi-hub-v2) #fxb-shapka .fxb-contacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:2px 3px;padding:2px 0 10px}
