@@ -13,6 +13,7 @@ import public_copy_round5
 import public_copy_round6
 import public_copy_round7
 import public_copy_round8
+import public_copy_round9
 
 class CopyTests(unittest.TestCase):
     def test_only_visitor_copy(self):
@@ -149,5 +150,17 @@ class CopyTests(unittest.TestCase):
         self.assertIn('href="/probnoe-zanyatie"',updated)
         self.assertEqual(updated,r.polish_markup(updated,"nedelya-znakomstva"))
         self.assertEqual(before,r.polish_markup(before,"about"))
+
+
+    def test_quiz_result_copy_only_changes_words(self):
+        r=public_copy_round9
+        arr=[{"min":i*4,"max":i*4+3,"title":"old","text":"old","links":[["/p","Program"]]} for i in range(4)]
+        raw='<script>window.FXB_TEST_LEVELS = '+json.dumps(arr)+';</script>'
+        revised=r.polish_config(raw,"test-uroven")
+        result=json.loads(revised.split(" = ",1)[1].split(";</script>",1)[0])
+        self.assertEqual([(x["min"],x["max"],x["links"]) for x in result],[(x["min"],x["max"],x["links"]) for x in arr])
+        self.assertIn("Ориентир",result[-1]["title"])
+        self.assertEqual(raw,r.polish_config(raw,"about"))
+        self.assertEqual(revised,r.polish_config(revised,"test-uroven"))
 
 if __name__=='__main__': unittest.main()

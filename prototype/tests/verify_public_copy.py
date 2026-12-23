@@ -128,6 +128,42 @@ if __name__=="__main__":
             except (TypeError,ValueError,AssertionError):
                 bad.append((route,"invalid Moscow session timestamp"))
     print("Expired campaign archive and 8 Moscow session timestamps verified")
+
+    # Verify that the rendered quizzes use careful copy without changing their
+    # score ranges, option weights, answer indices or original programme links.
+    import json
+    prototype=Path(__file__).resolve().parents[1]
+    def quiz_config(text):
+        out={}
+        for match in re.finditer(r"window\.(FXB_(?:TEST|GOTOV|FORMAT)_[A-Z_]+)\s*=\s*",text):
+            try: out[match.group(1)]=json.JSONDecoder().raw_decode(text[match.end():])[0]
+            except ValueError: continue
+        return out
+    for route,file in (("test-uroven","uroven"),("test-gotov-k-shkole","gotov_k_shkole"),("test-format","format")):
+        source=(prototype/f"page_test_{file}.html").read_text()
+        actual=(root/route/"index.html").read_text()
+        a,b=quiz_config(source),quiz_config(actual)
+        if not a or a.keys()!=b.keys():
+            bad.append((route,"quiz configuration missing"));continue
+        for key,x in a.items():
+            y=b[key]
+            if key in ("FXB_TEST_LEVELS","FXB_GOTOV_LEVELS"):
+                stable=lambda values:[{k:v for k,v in row.items() if k not in ("title","text")} for row in values]
+                if stable(x)!=stable(y) or x==y:bad.append((route,"changed score ranges/links or stale quiz result"))
+            elif key=="FXB_TEST_QUESTIONS":
+                if [q["answer"] for q in x]!=[q["answer"] for q in y] or len(y)!=15 or any(x[i]!=y[i] for i in range(15) if i not in (12,14)) or y[12]["options"][1]!="I lived" or "years ago" not in y[14]["q"]:
+                    bad.append((route,"changed scores or ambiguous test questions"))
+            elif key=="FXB_GOTOV_QUESTIONS":
+                if len(y)!=12 or any(x[i]!=y[i] for i in range(12) if i!=1):
+                    bad.append((route,"changed readiness question structure"))
+            elif key=="FXB_FORMAT_QUESTIONS":
+                weights=lambda rows:[[{k:v for k,v in o.items() if k!="t"} for o in q["options"]] for q in rows]
+                if weights(x)!=weights(y):bad.append((route,"changed option weights"))
+            elif key=="FXB_FORMAT_RESULTS":
+                stable=lambda rows:{n:{k:v for k,v in row.items() if k!="text"} for n,row in rows.items()}
+                if stable(x)!=stable(y) or x==y:bad.append((route,"changed result links/prices or stale result copy"))
+            elif x!=y:bad.append((route,"changed quiz routing values"))
+    print("Rendered quiz configurations preserve score ranges, links, answer indices and weights")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")

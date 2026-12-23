@@ -10,7 +10,9 @@ function mockNode(){
 }
 function mockNodePlain(){let click;return{addEventListener(e,cb){click=cb},click(){if(click)click()}}}
 for(const [file,kind,total] of [['uroven','english',15],['gotov_k_shkole','readiness',12],['format','format',7]]){
- const html=fs.readFileSync(root+'page_test_'+file+'.html','utf8');
+ const builtRoute={uroven:'test-uroven',gotov_k_shkole:'test-gotov-k-shkole',format:'test-format'}[file];
+ const realPage=process.env.FOX_BUILD ? require('node:path').join(process.env.FOX_BUILD,builtRoute,'index.html') : root+'page_test_'+file+'.html';
+ const html=fs.readFileSync(realPage,'utf8');
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
  const config=scripts.find(s=>s.startsWith('window.FXB_'));
  const runtime=scripts.find(s=>s.includes('var qs = window.FXB_'));
