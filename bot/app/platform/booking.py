@@ -113,11 +113,14 @@ def short_teacher_name(fio: str) -> str:
     return fio or ""
 
 
-def group_teacher(group_id: int, caption: str) -> str:
+def group_teacher(group_id: int, caption: str, *, meta: dict | None = None) -> str:
     """Педагог: bb_group_meta (внутренний API, источник истины) →
     таблица соответствия (GROUP_TEACHER_MAP_JSON) → фамилия в названии."""
-    from app.platform import bb_store as _st
-    meta = _st.group_meta_map().get(group_id)
+    # Public schedule already loaded the entire map once, in a worker.
+    # An explicit empty dict means that the group has no metadata.
+    if meta is None:
+        from app.platform import bb_store as _st
+        meta = _st.group_meta_map().get(group_id)
     if meta and meta.get("teacher"):
         return public_teacher(short_teacher_name(meta["teacher"]))
     import json as _json
