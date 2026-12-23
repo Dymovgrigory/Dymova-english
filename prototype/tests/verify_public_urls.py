@@ -22,6 +22,7 @@ print(f"Verified {len(expected)} baseline URLs, {len(actual)} current URLs")
 # Missing dates remain valid for deliberately unreviewed content; a published
 # date, however, must be supported by the corresponding reviewed fingerprint.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from datetime import date
 from seo_lastmod import load_manifest, lastmod_for, signature
 manifest = load_manifest(Path(__file__).resolve().parents[1] / "seo_lastmod.json")
 entries = ET.parse(p / "sitemap.xml").findall("{*}url")
@@ -37,5 +38,15 @@ for entry in entries:
     if actual_date:
         dated += 1
     elif alias in manifest:
-        print(f"Review date omitted for {alias}: built fingerprint {signature(rendered)}, reviewed {manifest[alias].get('fingerprint')}")
+        row = manifest[alias]
+        built_fingerprint = signature(rendered)
+        raw_date = row.get("lastmod")
+        print(f"Review date omitted for {alias}: built fingerprint {built_fingerprint}, reviewed {row.get('fingerprint')}, raw date {raw_date!r}")
+        if row.get("fingerprint") == built_fingerprint:
+            try:
+                reviewed_date = date.fromisoformat(raw_date).isoformat()
+            except (ValueError, KeyError, TypeError) as exc:
+                print(f"Invalid reviewed date for {alias}: {type(exc).__name__}")
+            else:
+                raise SystemExit(f"Matching reviewed content has valid date {reviewed_date}, but sitemap omitted it: {alias}")
 print(f"Verified {dated}/{len(entries)} factual sitemap dates against final rendered pages")
