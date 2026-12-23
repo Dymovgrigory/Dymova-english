@@ -17,3 +17,25 @@ for f in p.rglob("*"):
     if former.search(f.name) or (f.suffix.lower() in {".html",".json",".xml",".js",".txt",".css"} and former.search(f.read_text(errors="replace"))):
         raise SystemExit(f"Former teacher reference in public output: {f.relative_to(p)}")
 print(f"Verified {len(expected)} baseline URLs, {len(actual)} current URLs")
+
+# Report date fingerprints from the exact final build, not from the checkout.
+# Missing dates remain valid for deliberately unreviewed content; a published
+# date, however, must be supported by the corresponding reviewed fingerprint.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from seo_lastmod import load_manifest, lastmod_for, signature
+manifest = load_manifest(Path(__file__).resolve().parents[1] / "seo_lastmod.json")
+entries = ET.parse(p / "sitemap.xml").findall("{*}url")
+dated = 0
+for entry in entries:
+    alias = urlsplit(entry.findtext("{*}loc")).path.strip("/") or "index"
+    page = p / ("index.html" if alias == "index" else alias + "/index.html")
+    rendered = page.read_text(encoding="utf-8")
+    expected_date = lastmod_for(manifest, alias, rendered)
+    actual_date = entry.findtext("{*}lastmod")
+    if expected_date != actual_date:
+        raise SystemExit(f"Sitemap date disagrees with final rendered page: {alias}; expected {expected_date}, got {actual_date}")
+    if actual_date:
+        dated += 1
+    elif alias in manifest:
+        print(f"Review date omitted for {alias}: built fingerprint {signature(rendered)}, reviewed {manifest[alias].get('fingerprint')}")
+print(f"Verified {dated}/{len(entries)} factual sitemap dates against final rendered pages")
