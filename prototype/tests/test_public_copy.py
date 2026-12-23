@@ -204,4 +204,15 @@ class CopyTests(unittest.TestCase):
         self.assertIsNone(r.reviser("about"))
         self.assertIn("In summer или in the summer.", r.reviser("blog-vremena-goda-na-anglijskom")("In summer."))
 
+
+    def test_early_registration_archive_copy_is_idempotent(self):
+        import public_copy_round13 as r
+        revise=r.reviser("novosti-nabor-2026-2027")
+        old='<h2>Бонус за раннюю запись</h2><a href="/raspisanie" data-fxb-subject="Запись на занятия">Записаться</a>'
+        revised=public_copy.polish(old,revise)
+        self.assertIn("Бонус за раннюю запись в сентябре",revised)
+        self.assertEqual(public_copy.polish(revised,revise),revised)
+        self.assertIn('href="/raspisanie" data-fxb-subject="Запись на занятия"',revised)
+        self.assertIsNone(r.reviser("about"))
+
 if __name__=='__main__': unittest.main()

@@ -245,6 +245,22 @@ if __name__=="__main__":
     if "первый пробный онлайн-урок бесплатный" not in current or "налоговый вычет 13%" in current or "ссылка на Zoom" in current:
         bad.append(("novosti-nabor-onlajn-anglijskij-rossiya","stale online offer"))
     print("Five calendar articles and five news articles plus the news list verified")
+
+    # The autumn enrollment announcement must not promise old discounts.
+    enrollment = {
+        "novosti-nabor-2026-2027": ("Это предложение больше не актуально.", "Бонус за раннюю запись в сентябре"),
+        "novosti-novye-gruppy-2026": ("На момент публикации абонемент стоил 7000 ₽ в месяц.",),
+        "novosti-start-novogo-uchebnogo-goda-2026": ("Как подготовиться к первому уроку",),
+        "novosti-otkryt-nabor-na-novyj-uchebnyj-god-2026": ("Когда можно присоединиться к группе",),
+        "novosti-zapis-na-novyj-uchebnyj-god-anglijskij-nemeckij-kitajskij": ("При соблюдении установленных условий",),
+    }
+    for route,expected in enrollment.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected) or "социальным налоговым вычетом 13%" in source:
+            bad.append((route,"stale enrollment wording or missing historic conditions"))
+    for heading in ("Набор на 2026/27 учебный год: группы и условия записи","Новые группы в сентябре 2026: подготовка к школе, испанский и китайский","Занятия в Фоксинбурге в 2026/27 учебном году"):
+        if heading not in news:bad.append(("novosti","enrollment news list mismatch"))
+    print("Five enrollment news articles and index checked")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
