@@ -164,6 +164,44 @@ if __name__=="__main__":
                 if stable(x)!=stable(y) or x==y:bad.append((route,"changed result links/prices or stale result copy"))
             elif x!=y:bad.append((route,"changed quiz routing values"))
     print("Rendered quiz configurations preserve score ranges, links, answer indices and weights")
+    # The video archive must retain its original media and distinguish a
+    # documented shooting date from a technical upload or fallback date.
+    from pages_wave43 import VIDEOS, media_url, human_date
+    from public_copy_round10 import UNKNOWN_FILM_DATES
+    video_by_alias = {v["alias"]: v for v in VIDEOS}
+    if {a for a,v in video_by_alias.items() if not v["it"].get("date")} != UNKNOWN_FILM_DATES:
+        bad.append(("video","review archive dates against the manifest before updating"))
+    cards_checked = unknown_cards = 0
+    old_video_claims = ("Снято в школе Фоксинбург в Долгопрудном.",
+                        "не устают за час занятия.",
+                        "Хотите посмотреть, как это будет у вашего ребёнка?")
+    for route in ("video", *video_by_alias):
+        source = (root/route/"index.html").read_text()
+        if any(claim in source for claim in old_video_claims):
+            bad.append((route,"stale or unverified video wording"))
+        if route != "video":
+            item = video_by_alias[route]["it"]
+            main = re.search(r'<section class="fxv-main[^"]*">(.*?)</section>',source,re.S)
+            if not main or not re.search(r'<video\b[^>]*poster="'+re.escape(media_url(item["poster"]))+r'"',main.group(1)) or not re.search(r'<source\b[^>]*src="'+re.escape(media_url(item["src"]))+r'"',main.group(1)):
+                bad.append((route,"original video/poster missing"))
+            if "На бесплатной диагностике педагог оценит знания и предложит подходящую программу." not in source:
+                bad.append((route,"missing reviewed conversion copy"))
+        for match in re.finditer(r'<a class="fxv-card" href="/([^"]+)"[^>]*>.*?<small>([^<]*)</small></a>',source,re.S):
+            target, label = match.groups()
+            item = video_by_alias.get(target)
+            if item is None:
+                bad.append((route,"unknown related video"))
+                continue
+            actual_date = item["it"].get("date")
+            expected = human_date(actual_date) if actual_date else "Дата съёмки не указана"
+            if label != expected:
+                bad.append((route,"incorrect shooting date for "+target))
+            cards_checked += 1
+            unknown_cards += int(not actual_date)
+    if cards_checked != len(VIDEOS)*7 + 8 or unknown_cards == 0:
+        bad.append(("video","unexpected number of video archive cards"))
+    print(f"Rendered original media verified on {len(VIDEOS)} video pages; {cards_checked} cards, {unknown_cards} with unknown shooting date")
+
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")

@@ -120,7 +120,11 @@ const pages = {
   "/blog-past-simple-detyam/": ["Правильные и неправильные глаголы"],
   "/blog-future-simple-detyam/": ["Вопросы и отрицания"],
   "/blog-present-continuous-detyam/": ["Главная пара: Simple против Continuous"],
-  "/blog-v-kakom-klasse-prohodyat-present-simple/": ["Что искать в учебнике"]
+  "/blog-v-kakom-klasse-prohodyat-present-simple/": ["Что искать в учебнике"],
+  "/video/": ["116 видео из архива Фоксинбурга: занятия дошкольников, школьников и подростков, подготовка к экзаменам, онлайн-уроки, праздники и отзыв родителя."],
+  "/video/igra-flashlight-nazyvaem-slovo-na-kartochke-f2744/": ["Хотите узнать больше о занятиях? На бесплатной диагностике педагог оценит знания и предложит подходящую программу."],
+  "/video/pedagog-igraet-s-malyshami-na-myagkom-kovre-2fadd/": ["Хотите узнать больше о занятиях? На бесплатной диагностике педагог оценит знания и предложит подходящую программу."],
+  "/video/rabota-v-parah-voprosy-i-otvety-na-2d102/": ["Хотите узнать больше о занятиях? На бесплатной диагностике педагог оценит знания и предложит подходящую программу."]
 };
 (async () => {
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROME_BIN});

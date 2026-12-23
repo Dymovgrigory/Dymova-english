@@ -163,4 +163,22 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(raw,r.polish_config(raw,"about"))
         self.assertEqual(revised,r.polish_config(revised,"test-uroven"))
 
+
+    def test_video_date_copy_does_not_invent_or_touch_known_dates(self):
+        import public_copy_round10 as r
+        from pages_wave43 import VIDEOS,card,human_date
+        unknown=next(v for v in VIDEOS if not v["it"].get("date"))
+        known=next(v for v in VIDEOS if v["it"].get("date"))
+        old_unknown=card(unknown).replace("Дата съёмки не указана","23 августа 2026 года")
+        old_known=card(known)
+        expected=card(unknown)+old_known
+        old=old_unknown+old_known
+        self.assertEqual(r.polish_dates(old,"video"),expected)
+        self.assertEqual(r.polish_dates(old,"about"),old)
+        self.assertEqual(r.polish_dates(expected,"video"),expected)
+        self.assertIn(human_date(known["it"]["date"]),old_known)
+        broken=f'<a class="fxv-card" href="/{unknown["alias"]}"><span>Без даты</span></a>'+old_known
+        self.assertEqual(r.polish_dates(broken,"video"),broken)
+        self.assertIsNone(r.reviser("about"))
+
 if __name__=='__main__': unittest.main()
