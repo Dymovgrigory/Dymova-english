@@ -31,7 +31,18 @@ const pages=[
   ["online-city-rostov-na-donu","/geo/rostov-na-donu/"],
   ["trial","/probnoe-zanyatie/"],
   ["pricing","/tseny/"],
-  ["article","/blog-kak-vybrat-onlajn-shkolu-anglijskogo/"]
+  ["article","/blog-kak-vybrat-onlajn-shkolu-anglijskogo/"],
+  ["article-kak-prohodit-urok-onlajn","/blog-kak-prohodit-urok-onlajn/"],
+  ["article-onlajn-podgotovka-k-oge-anglijskij","/blog-onlajn-podgotovka-k-oge-anglijskij/"],
+  ["article-skolko-stoyat-onlajn-zanyatiya-anglijskim","/blog-skolko-stoyat-onlajn-zanyatiya-anglijskim/"],
+  ["article-onlajn-anglijskij-chasovye-poyasa","/blog-onlajn-anglijskij-chasovye-poyasa/"],
+  ["article-vpr-po-anglijskomu-4-klass","/blog-vpr-po-anglijskomu-4-klass/"],
+  ["article-present-simple-detyam","/blog-present-simple-detyam/"],
+  ["article-vremena-dlya-shkolnikov","/blog-vremena-dlya-shkolnikov/"],
+  ["article-transkripciya-dlya-detej","/blog-transkripciya-dlya-detej/"],
+  ["spotlight5-baseline","/spotlight-5-klass/"],
+  ["summer-online-baseline","/podderzhivayushchie-online/"],
+  ["diagnostic-baseline","/diagnostika/"]
 ];
 const widths=[360,390,768,1440];
 fs.mkdirSync(out,{recursive:true});
