@@ -162,6 +162,30 @@ class TestFreeOnlineTrial(unittest.TestCase):
             self.assertNotIn("/wow/foxi-atmos.js",final,alias)
             self.assertEqual(final.count(seo_online_events.MODAL),1,alias)
             self.assertEqual(final.count("window.fxbTrackLead()"),1,alias)
+    def test_edited_trial_pricing_preserve_offer_and_application(self):
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        for alias,marker in (("probnoe-zanyatie","foxi-trial-v2"),("tseny","foxi-pricing-v2")):
+            raw=build.read(aliases[alias])
+            self.assertIn(marker,raw,alias)
+            self.assertEqual(raw.count("<h1>"),1,alias)
+            self.assertIn("1 125 ₽",raw,alias)
+            self.assertIn("9 000 ₽",raw,alias)
+            self.assertIn('href="/online-zanyatiya"',raw,alias)
+            self.assertEqual(raw.count(seo_online_events.MODAL),1,alias)
+            final=build.wrap_page(alias,raw,build.read("block_shapka.html"),build.read("block_footer.html"),{},False)
+            self.assertNotIn("/wow/foxi-atmos.js",final,alias)
+            self.assertEqual(final.count(seo_online_events.MODAL),1,alias)
+            self.assertEqual(final.count("window.fxbTrackLead()"),1,alias)
+        trial=build.read(aliases["probnoe-zanyatie"])
+        self.assertEqual(trial.count('type="application/ld+json"'),4)
+        self.assertEqual(trial.count('data-fxb-subject="Запись на пробное занятие"'),3)
+        self.assertIn('Первое пробное онлайн-занятие',trial)
+        self.assertNotIn('"price": "1125"',trial)
+        pricing=build.read(aliases["tseny"])
+        self.assertEqual(pricing.count('class="fh-price"')+pricing.count('class="fh-price fh-price-prime"'),15)
+        self.assertIn("8 200 ₽",pricing)
+        self.assertIn("6 500 ₽",pricing)
+        self.assertIn("11 500 ₽",pricing)
     def test_offline_prices_and_no_ambiguous_offer_schema(self):
         aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
         for alias in ("tseny","probnoe-zanyatie","standartnye-offline"):
