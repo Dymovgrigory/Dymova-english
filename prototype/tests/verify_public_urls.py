@@ -25,6 +25,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from datetime import date
 from seo_lastmod import load_manifest, lastmod_for, signature
 manifest = load_manifest(Path(__file__).resolve().parents[1] / "seo_lastmod.json")
+for alias, row in manifest.items():
+    if not re.fullmatch(r"[0-9a-f]{64}", row.get("fingerprint", "")):
+        raise SystemExit(f"Malformed reviewed SHA-256 fingerprint: {alias}")
 entries = ET.parse(p / "sitemap.xml").findall("{*}url")
 dated = 0
 for entry in entries:
