@@ -40,6 +40,9 @@ const pages=[
   ["article-present-simple-detyam","/blog-present-simple-detyam/"],
   ["article-vremena-dlya-shkolnikov","/blog-vremena-dlya-shkolnikov/"],
   ["article-transkripciya-dlya-detej","/blog-transkripciya-dlya-detej/"],
+  ["article-present-simple-dlya-roditelej","/blog-present-simple-dlya-roditelej/"],
+  ["article-frazy-na-anglijskom-dlya-detej","/blog-frazy-na-anglijskom-dlya-detej/"],
+  ["article-skolko-slov-shkolniku","/blog-skolko-slov-shkolniku/"],
   ["spotlight5-baseline","/spotlight-5-klass/"],
   ["summer-online-baseline","/podderzhivayushchie-online/"],
   ["diagnostic-baseline","/diagnostika/"]
