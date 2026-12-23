@@ -54,21 +54,39 @@ fs.mkdirSync(out,{recursive:true});
       for (const [key,route] of pages) {
         const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1,
                                               isMobile:width<500,hasTouch:width<500,reducedMotion:"reduce"});
-        await context.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
+        await context.route("**/*",r=>{
+          const req=r.request();
+          if(req.url().startsWith(origin+"/")) return r.continue();
+          if(key==="diagnostic-baseline"&&req.method()==="GET"&&req.url()==="https://bot.dymova-english.ru/api/platform/diagnostics/slots"){
+            return r.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({filials:[{id:101,caption:"Тестовый филиал"}],data:[{label:"09:30",filial:"Тестовый филиал"},{label:"16:00",filial:"Тестовый филиал"}]})});
+          }
+          return r.abort();
+        });
         await context.addInitScript(()=>localStorage.setItem("fxb_cookie_consent_v1",JSON.stringify({v:"decline",t:Date.now()})));
         const page=await context.newPage();
         const response=await page.goto(origin+route,{waitUntil:"domcontentloaded",timeout:30000});
         if (!response || response.status()!==200) throw new Error(key+" HTTP "+response?.status());
         await page.evaluate(async()=>{await document.fonts.ready;});
         await page.waitForTimeout(300);
+        if(key==="diagnostic-baseline"){
+          const field=page.locator("#fxd-form input[name=parent_name]");
+          await field.fill("Synthetic QA");
+          await page.locator("#fxd-form [data-slot='1']").click();
+          if(await field.inputValue()!=="Synthetic QA") throw new Error("Diagnostic slot erased typed field");
+          if(await page.locator("#fxd-form [data-slot='1']").getAttribute("aria-pressed")!=="true") throw new Error("Diagnostic slot state not accessible");
+          await field.fill("");
+          await page.evaluate(()=>scrollTo(0,0));
+        }
         const stats=await page.evaluate(()=>{
-          const root=document.querySelector("#fxb-page.foxi-hub-v2") || document.querySelector(".fxo") || document.querySelector("#fxb-page") || document.body;
+          const root=document.querySelector("#fxb-diagnostics-page.foxi-diagnostics-v2") || document.querySelector("#fxb-page.foxi-hub-v2") || document.querySelector(".fxo") || document.querySelector("#fxb-page") || document.body;
           const visible=[...root.querySelectorAll("a,button,h1,h2,h3,p,article,section")].filter(e=>{
             const r=e.getBoundingClientRect(),s=getComputedStyle(e);
             return r.width>0&&r.height>0&&s.visibility!=="hidden"&&s.display!=="none";
           });
           const describe=e=>({tag:e.tagName,cls:String(e.className).slice(0,90),text:(e.textContent||"").trim().slice(0,95),right:Math.round(e.getBoundingClientRect().right),left:Math.round(e.getBoundingClientRect().left)});
-          const heroTitle=root.querySelector(".fh-hero h1");
+          const diagnostic=root.classList.contains("foxi-diagnostics-v2");
+          const heroTitle=root.querySelector(".fh-hero h1")||(diagnostic?root.querySelector(".fxb-head h1"):null);
+          const diagForm=diagnostic?root.querySelector(".fxd-form-shell"):null;
           const lineHeight=heroTitle?parseFloat(getComputedStyle(heroTitle).lineHeight):0;
           const final=root.querySelector(".fh-final-layout");
           const finalTitle=final?.querySelector("h2");
@@ -83,11 +101,11 @@ fs.mkdirSync(out,{recursive:true});
           }
           const firstTrial=visible.find(e=>e.getAttribute("data-fxb-subject")==="Первое бесплатное пробное занятие онлайн");
           return {viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,
-            finalLayout,heroTitleLines:heroTitle&&lineHeight?Math.round(heroTitle.getBoundingClientRect().height/lineHeight):null,
+            diagnostic,diagnosticFormTop:diagForm?Math.round(diagForm.getBoundingClientRect().top):null,finalLayout,heroTitleLines:heroTitle&&lineHeight?Math.round(heroTitle.getBoundingClientRect().height/lineHeight):null,
             firstTrialBottom:firstTrial?Math.round(firstTrial.getBoundingClientRect().bottom):null,
             singleAge:root.classList.contains("foxi-single-age-v2"),
             pageHeight:document.documentElement.scrollHeight, contentHeight:Math.round(root.getBoundingClientRect().height),
-            redesigned:root.classList.contains("foxi-hub-v2"),
+            redesigned:root.classList.contains("foxi-hub-v2")||root.classList.contains("foxi-diagnostics-v2"),
             sections:root.querySelectorAll("section").length,
             h1:root.querySelectorAll("h1").length,
             longParagraphs:visible.filter(e=>e.tagName==="P"&&e.textContent.trim().length>280).map(describe).slice(0,12),
@@ -118,6 +136,9 @@ fs.mkdirSync(out,{recursive:true});
   }
   if(rows.some(r=>r.redesigned&&r.finalLayout&&(r.finalLayout.overlaps||r.finalLayout.clipped||(r.width>=1200&&(r.finalLayout.titleWidth<280||r.finalLayout.titleLines>4))))){
     throw new Error("Final call-to-action overlaps, clips or squeezes its heading.");
+  }
+  if(rows.some(r=>r.diagnostic&&(r.heroTitleLines===null||r.heroTitleLines>3||r.diagnosticFormTop===null||(r.width<=660&&r.diagnosticFormTop>850)))){
+    throw new Error("Diagnostic title or form extends beyond first-screen budget.");
   }
   if (rows.some(r=>r.singleAge && (r.heroTitleLines===null||r.heroTitleLines>4||r.firstTrialBottom===null||r.firstTrialBottom>900))) {
     throw new Error("Single-age hero title or primary action extends beyond the editorial first-screen budget.");
