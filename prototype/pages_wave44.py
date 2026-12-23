@@ -448,4 +448,15 @@ def after_write(out_dir):
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(redesigned)
                 n += 1
+    import website_article_editorial
+    for alias in website_article_editorial.TITLES:
+        path = os.path.join(out_dir, "page_" + alias.replace("-", "_") + ".html")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                original = f.read()
+            redesigned = website_article_editorial.render(original, alias)
+            if redesigned != original:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(redesigned)
+                n += 1
     return n

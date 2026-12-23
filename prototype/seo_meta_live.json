@@ -605,5 +605,35 @@
     "description": "Пробное занятие в школе Фоксинбург в Долгопрудном: 60 минут с педагогом в мини-группе или индивидуально, очно или онлайн. Очно 1 125 ₽, первый пробный онлайн-урок — бесплатно.",
     "canonical": "https://dymova-english.ru/probnoe-zanyatie",
     "status": "ok"
+  },
+  "blog-kak-prohodit-urok-onlajn": {
+    "title": "Как проходит онлайн-урок английского с ребёнком: по минутам",
+    "description": "Что происходит на онлайн-уроке английского для ребёнка от начала до конца: подключение, структура занятия, роль родителя и почему это работает.",
+    "canonical": "https://dymova-english.ru/blog-kak-prohodit-urok-onlajn",
+    "status": "ok"
+  },
+  "blog-onlajn-podgotovka-k-oge-anglijskij": {
+    "title": "Подготовка к ОГЭ по английскому онлайн: план на девять классов",
+    "description": "Как готовиться к ОГЭ по английскому онлайн: структура экзамена, план занятий на весну, что делать с устной частью и как не выгореть перед экзаменом.",
+    "canonical": "https://dymova-english.ru/blog-onlajn-podgotovka-k-oge-anglijskij",
+    "status": "ok"
+  },
+  "blog-skolko-stoyat-onlajn-zanyatiya-anglijskim": {
+    "title": "Сколько стоят онлайн-занятия английским для детей: из чего складывается цена",
+    "description": "Что влияет на цену онлайн-английского для ребёнка: формат (группа/индивидуально), размер группы, лицензия. Прозрачные цены Фоксинбурга — от 2 500 ₽.",
+    "canonical": "https://dymova-english.ru/blog-skolko-stoyat-onlajn-zanyatiya-anglijskim",
+    "status": "ok"
+  },
+  "blog-onlajn-anglijskij-chasovye-poyasa": {
+    "title": "Онлайн-английский и часовые пояса: как выбрать время урока из любого региона России",
+    "description": "Как подобрать время онлайн-занятий английским, если вы не в московском часовом поясе: что писать в заявке и почему группу собирают по уровню, а не по региону.",
+    "canonical": "https://dymova-english.ru/blog-onlajn-anglijskij-chasovye-poyasa",
+    "status": "ok"
+  },
+  "blog-kak-vybrat-onlajn-shkolu-anglijskogo": {
+    "title": "Как выбрать онлайн-школу английского для ребёнка и не купить бренд",
+    "description": "Почему BKC, Inglex, Skyeng и Яндекс держат верх поиска, и какие 7 вопросов про программу, лицензию и цену важнее названия школы.",
+    "canonical": "https://dymova-english.ru/blog-kak-vybrat-onlajn-shkolu-anglijskogo",
+    "status": "ok"
   }
 }

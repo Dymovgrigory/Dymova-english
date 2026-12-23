@@ -201,6 +201,34 @@ class TestFreeOnlineTrial(unittest.TestCase):
             self.assertEqual(final.count("window.fxbTrackLead()"),1,alias)
             self.assertNotIn("Мария Прокудина",raw,alias)
             self.assertNotIn("Кальченко",raw,alias)
+    def test_nine_editorial_articles_preserve_quiz_ad_and_seo(self):
+        import re
+        import json
+        import website_article_editorial as editorial
+        import blog_check
+        import blog_rtb
+        from pathlib import Path
+        meta=json.loads((Path(build.DIR)/"seo_meta_live.json").read_text())
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        self.assertEqual(len(editorial.TITLES),9)
+        for alias,title in editorial.TITLES.items():
+            raw=build.read(aliases[alias])
+            self.assertIn("foxi-article-v2",raw,alias)
+            self.assertEqual(raw.count("<h1>"),1,alias)
+            self.assertEqual(raw.count('class="fxb-article-body"'),1,alias)
+            self.assertEqual(raw.count('class="fxb-related"'),1,alias)
+            self.assertEqual(raw.count('type="application/ld+json"'),4,alias)
+            self.assertEqual(raw.count(seo_online_events.MODAL),1,alias)
+            self.assertTrue(meta[alias]["title"] and meta[alias]["description"],alias)
+            content=blog_check.inject(alias,seo_online_links.inject(alias,seo_opportunities.inject(alias,raw)))
+            if alias in blog_check.CHECKS:
+                self.assertEqual(content.count('class="fxb-chk"'),1,alias)
+                self.assertLess(content.index('class="fxb-chk"'),content.index('class="fxb-related"'),alias)
+            final=blog_rtb.inject(alias,build.wrap_page(alias,content,build.read("block_shapka.html"),build.read("block_footer.html"),meta[alias],False))
+            self.assertEqual(final.count(seo_online_events.MODAL),1,alias)
+            self.assertEqual(final.count("window.fxbTrackLead()"),1,alias)
+            self.assertNotIn("/wow/foxi-atmos.js",final,alias)
+            self.assertEqual(final.count('id="'+blog_rtb.RENDER_ID+'"'),1,alias)
     def test_edited_trial_pricing_preserve_offer_and_application(self):
         aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
         for alias,marker in (("probnoe-zanyatie","foxi-trial-v2"),("tseny","foxi-pricing-v2")):
