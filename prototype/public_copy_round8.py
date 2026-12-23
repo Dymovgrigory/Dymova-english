@@ -191,14 +191,14 @@ def polish_markup(source, route):
                               '<h2 class="fxb-h2">Видео с <span class="fxb-accent">Летней Академии</span></h2>')
     if route == "nedelya-znakomstva":
         source=source.replace('<h1 class="fxb-h1">Неделя знакомства: выгода до <span class="fxb-accent">2 125 ₽</span></h1>',
-                              '<h1 class="fxb-h1">Неделя знакомства: <span class="fxb-accent">акция завершилась</span></h1>')
+                              '<h1 class="fxb-h1">Неделя знакомства: акция <span class="fxb-accent">завершилась</span></h1>')
         source=source.replace('<h2>Запишитесь на бесплатное пробное <span class="fxb-accent">до 26 сентября</span></h2>',
-                              '<h2>Актуальные <span class="fxb-accent">пробные занятия</span></h2>')
+                              '<h2>Актуальные пробные <span class="fxb-accent">занятия</span></h2>')
         # Hide only old promo triggers. Keep all original form routing data;
         # normal global signup buttons remain untouched.
         source=re.sub(r'<(a|button)\b(?=[^>]*data-fxb-subject="Неделя знакомства —)[^>]*>', lambda m: m.group(0) if ' hidden' in m.group(0) else m.group(0).replace(' tabindex="0"','')[:-1]+' hidden aria-hidden="true" style="display:none!important"'+(' disabled' if m.group(1)=='button' else ' tabindex="-1"')+'>',source)
         # Existing public URL used as a new explicit link for the archived offer.
-        marker='<h2>Актуальные <span class="fxb-accent">пробные занятия</span></h2>'
+        marker='<h2>Актуальные пробные <span class="fxb-accent">занятия</span></h2>'
         if marker in source and 'data-fxb-archive-link' not in source:
             source=source.replace(marker,marker+'<p><a data-fxb-archive-link href="/probnoe-zanyatie">Посмотреть условия пробных занятий</a></p>',1)
     return source
