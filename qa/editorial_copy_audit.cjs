@@ -112,7 +112,15 @@ const pages = {
   "/ekskursii/": ["Экскурсии для учеников"],
   "/prazdniki/": ["Праздники и мастер-классы"],
   "/vesennyaya-akademiya-2026/": ["Что было в программе"],
-  "/podarochnyj-sertifikat/": ["Подарок для обучения"]
+  "/podarochnyj-sertifikat/": ["Подарок для обучения"],
+  "/test-uroven/": ["Как проходит тест"],
+  "/test-gotov-k-shkole/": ["12 вопросов о навыках ребёнка"],
+  "/test-format/": ["7 вопросов для выбора формата"],
+  "/blog-vremena-dlya-shkolnikov/": ["Как устроена таблица английских времён"],
+  "/blog-past-simple-detyam/": ["Правильные и неправильные глаголы"],
+  "/blog-future-simple-detyam/": ["Вопросы и отрицания"],
+  "/blog-present-continuous-detyam/": ["Главная пара: Simple против Continuous"],
+  "/blog-v-kakom-klasse-prohodyat-present-simple/": ["Что искать в учебнике"]
 };
 (async () => {
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROME_BIN});
