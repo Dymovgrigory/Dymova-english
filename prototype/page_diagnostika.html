@@ -2,7 +2,7 @@
   <div class="fxb-section">
     <div class="fxb-head">
       <span class="fxb-eyebrow"><span class="fxb-dot"></span>Диагностика</span>
-      <h1 class="fxb-h1">Бесплатная диагностика уровня английского в Фоксинбурге</h1>
+      <h1 class="fxb-h1">Бесплатная диагностика английского</h1>
       <h2 class="fxb-h2">30 минут с методистом — <span class="fxb-accent">и точный план обучения</span></h2>
       <p class="fxb-sub">Определим уровень ребёнка, подберём программу и группу, ответим на вопросы. Выберите филиал и удобное время — заявка сразу уходит методисту.</p>
     </div>
@@ -43,6 +43,7 @@
 #fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-h2{font-size:clamp(22px,2.1vw,30px);line-height:1.25;letter-spacing:-.025em;margin:0 0 16px;font-weight:800;color:var(--diag-ink)}
 #fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-accent{color:var(--diag-plum)}
 #fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-head p{font-size:17px;line-height:1.65;max-width:58ch;color:var(--diag-muted);margin:0 0 16px}
+#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-head p[data-seo-online-diagnostic]{background:#eee8f5;border:1px solid #e1d5e9;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5;margin-bottom:0}
 #fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-head a,#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-note a{color:var(--diag-plum);font-weight:750;text-underline-offset:3px}
 #fxb-diagnostics-page.foxi-diagnostics-v2 .fxd-form-shell{min-width:0;background:#fff;border:1px solid var(--diag-line);border-radius:22px;padding:clamp(18px,3vw,28px)}
 #fxb-diagnostics-page.foxi-diagnostics-v2 .fxd-form-shell>h2{font-size:clamp(22px,2.1vw,28px);font-weight:800;margin:0 0 5px;letter-spacing:-.025em}
@@ -56,7 +57,7 @@
 #fxb-diagnostics-page.foxi-diagnostics-v2 #fxb-diag .fxd-btn:hover:not(:disabled){background:#fff49c}
 #fxb-diagnostics-page.foxi-diagnostics-v2 #fxb-diag .fxd-note{color:var(--diag-muted);line-height:1.5}
 #fxb-diagnostics-page.foxi-diagnostics-v2 #fxb-diag a{color:#662d92;text-underline-offset:3px}
-@media(max-width:900px){#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-section{grid-template-columns:minmax(0,1fr);gap:28px}#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-head{padding-top:0}#fxb-diagnostics-page.foxi-diagnostics-v2 .fxd-form-shell{width:100%;max-width:600px;justify-self:start}}
+@media(max-width:900px){#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-section{grid-template-columns:minmax(0,1fr);gap:28px}#fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-head{padding-top:0}#fxb-diagnostics-page.foxi-diagnostics-v2 .fxd-form-shell{width:100%;max-width:none;justify-self:stretch}}
 @media(max-width:660px){
 #fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-section{padding-top:28px}
 #fxb-diagnostics-page.foxi-diagnostics-v2 .fxb-h1{font-size:clamp(30px,8.2vw,40px);margin-bottom:18px}
@@ -82,7 +83,7 @@ body:has(#fxb-diagnostics-page.foxi-diagnostics-v2) #fxb-shapka .fxb-maxbot{grid
     const filialOpts = filials.map((f) => `<option value="${f.id}">${esc(f.caption)}</option>`).join("");
     const slotBtns = slots.length
       ? `<label>Удобное время</label><div class="fxd-slots">${slots.map((s, i) =>
-          `<button type="button" class="fxd-slot ${picked === i ? "active" : ""}" data-slot="${i}">${esc(s.filial ? s.filial + " · " : "")}${esc(s.label)}</button>`).join("")}</div>`
+          `<button type="button" class="fxd-slot ${picked === i ? "active" : ""}" data-slot="${i}" aria-pressed="${picked === i}">${esc(s.filial ? s.filial + " · " : "")}${esc(s.label)}</button>`).join("")}</div>`
       : `<p class="fxd-note">Выберите филиал — методист предложит ближайшее время диагностики.</p>`;
     root.innerHTML = `<div class="fxd-card"><form id="fxd-form" novalidate>
       <div data-f="parent_name"><label>Имя родителя</label>
@@ -100,7 +101,14 @@ body:has(#fxb-diagnostics-page.foxi-diagnostics-v2) #fxb-shapka .fxb-maxbot{grid
     </form></div>`;
     root.querySelector("#fxd-form").addEventListener("submit", onSubmit);
     root.querySelectorAll("[data-slot]").forEach((b) =>
-      b.addEventListener("click", () => { picked = Number(b.getAttribute("data-slot")); render(); }));
+      b.addEventListener("click", () => {
+        picked = Number(b.getAttribute("data-slot"));
+        root.querySelectorAll("[data-slot]").forEach((slot) => {
+          const selected = Number(slot.getAttribute("data-slot")) === picked;
+          slot.classList.toggle("active", selected);
+          slot.setAttribute("aria-pressed", String(selected));
+        });
+      }));
   }
 
   function renderDone() {
@@ -124,7 +132,10 @@ body:has(#fxb-diagnostics-page.foxi-diagnostics-v2) #fxb-shapka .fxb-maxbot{grid
     mark("parent_name", val("parent_name").length >= 2);
     mark("phone", val("phone").replace(/\D/g, "").length >= 10);
     if (!ok) return;
-    sending = true; render();
+    const submit = form.querySelector('button[type="submit"]');
+    sending = true;
+    submit.disabled = true;
+    submit.textContent = "Отправляем…";
     const slot = picked !== null && slots[picked]
       ? `${slots[picked].filial ? slots[picked].filial + " · " : ""}${slots[picked].label}` : "";
     try {
@@ -146,7 +157,9 @@ body:has(#fxb-diagnostics-page.foxi-diagnostics-v2) #fxb-shapka .fxb-maxbot{grid
     } catch (err) {
       alert("Не удалось отправить заявку. Проверьте интернет и попробуйте ещё раз.");
     }
-    sending = false; render();
+    sending = false;
+    submit.disabled = false;
+    submit.textContent = "Записаться на диагностику";
   }
 
   fetch(`${API}/diagnostics/slots`).then((r) => r.json()).then((d) => {
@@ -156,3 +169,4 @@ body:has(#fxb-diagnostics-page.foxi-diagnostics-v2) #fxb-shapka .fxb-maxbot{grid
   }).catch(() => render());
 })();
 </script>
+

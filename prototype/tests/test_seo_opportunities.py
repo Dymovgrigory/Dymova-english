@@ -331,6 +331,9 @@ class TestOnlineForm(unittest.TestCase):
         self.assertEqual(seo_online_events.prepare_general("custom","base",footer,skip=True),("base",footer))
         self.assertEqual(seo_online_events.prepare_general("custom",seo_online_events.MODAL,footer),(seo_online_events.MODAL,footer))
 class TestDiagnosticBridge(unittest.TestCase):
+    def test_diagnostic_slot_preserves_inputs_and_failed_request_can_retry(self):
+        subprocess.run(["node",str(SOURCE/"tests/test_diagnostic_form_runtime.cjs"),str(SOURCE/"page_diagnostika.html")],check=True)
+
     def test_public_diagnostic_editorial_layout_keeps_form(self):
         diag=build.read("page_diagnostika.html")
         self.assertIn('class="foxi-diagnostics-v2"',diag)
