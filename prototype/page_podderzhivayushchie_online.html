@@ -8,7 +8,7 @@
 <div class="fxb-hero-btns">
 <a data-fxb-zayavka data-fxb-subject="Поддерживающие онлайн-занятия" data-fxb-window="Блок героя" role="button" tabindex="0" class="fxb-btn-main">Оставить контакты</a>
 <a href="#fxb-program" class="fxb-btn-sec">Подробнее о программе</a>
-</div></div><figure class="fxb-hero-art"><img src="/media/life/tg/2026-09-15/4294972684.poster.webp" alt="Фрагмент онлайн-занятия школы Фоксинбург" fetchpriority="high" decoding="async"></figure></div></section>
+</div></div><figure class="fxb-hero-art"><img src="/article-images/online/how.webp" alt="Иллюстрация: ноутбук, наушники и карточки для онлайн-занятий" fetchpriority="high" decoding="async"></figure></div></section>
 <section class="fxb-section" id="fxb-program"><div class="fxb-wrap">
 <div class="fxb-head"><span class="fxb-kicker"><span class="fxb-dot"></span>Зачем это нужно</span>
 <h2 class="fxb-h2">Что даёт формат поддержки</h2>
@@ -455,4 +455,25 @@ body:has(#fxb-page.foxi-course-v2) #fxb-shapka .fxb-contacts .fxb-addr,body:has(
 body:has(#fxb-page.foxi-course-v2) #fxb-shapka .fxb-tel{display:flex;align-items:center;min-height:34px;color:#fff;background:none;font-size:12px;padding:3px 5px;white-space:nowrap}
 body:has(#fxb-page.foxi-course-v2) #fxb-shapka .fxb-maxbot{grid-column:auto;justify-self:end;display:inline-flex;align-items:center;min-height:34px;margin:0;padding:4px 9px;border-radius:8px;background:#f5ed75;color:#241a36;white-space:nowrap}
 }
+/* Final visual polish: prevent orphaned product name and balance course modules. */
+#fxb-page.foxi-course-v2 .fxb-h1 .fxb-accent{white-space:nowrap}
+#fxb-page.foxi-course-v2 .fxb-sp-mod--starter{grid-column:1/-1}
+#fxb-page.foxi-course-v2 .fxb-lead[data-seo-online],#fxb-page.foxi-course-v2 .fxb-lead[data-seo-opportunity]{max-width:820px;background:#f4eff8;border:1px solid #e5dcec;border-radius:13px;padding:14px 17px;font-size:15px;line-height:1.6}
+#fxb-page.foxi-course-v2 .fxb-lead[data-seo-online] a,#fxb-page.foxi-course-v2 .fxb-lead[data-seo-opportunity] a{color:var(--purple-2);font-weight:750;text-decoration:underline;text-underline-offset:3px}
+#fxb-page.foxi-course-v2 .fxb-hero-art:not(.book){padding:0;overflow:hidden}
+#fxb-page.foxi-course-v2 .fxb-hero-art:not(.book) img{border-radius:21px;aspect-ratio:16/10;object-fit:cover}
+#fxb-page.foxi-course-v2 .fxb-lm-v p{font-size:15px;line-height:1.55;color:var(--muted)}
+#fxb-page.foxi-course-v2 .fxb-lm-grid:has(img:only-child){grid-template-columns:minmax(0,1fr)}
+@media(min-width:661px){
+ #fxb-page.foxi-course-v2 .fxb-hero-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ #fxb-page.foxi-course-v2 .fxb-hero-btns>a{width:100%;min-width:0}
+ #fxb-page.foxi-course-v2 .fxb-lm-v{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.75fr);align-items:center;gap:20px}
+ #fxb-page.foxi-course-v2 .fxb-lm-v video,#fxb-page.foxi-course-v2 .fxb-lm-v.is-land video{width:100%;max-width:none;max-height:440px;object-fit:contain}
+ #fxb-page.foxi-course-v2 .fxb-lm:has(.fxb-lm-grid>img:only-child){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;align-items:start}
+ #fxb-page.foxi-course-v2 .fxb-lm:has(.fxb-lm-grid>img:only-child)>h2,#fxb-page.foxi-course-v2 .fxb-lm:has(.fxb-lm-grid>img:only-child)>p{grid-column:1/-1}
+ #fxb-page.foxi-course-v2 .fxb-lm:has(.fxb-lm-grid>img:only-child)>.fxb-lm-grid{grid-column:2;grid-row:2;margin:0}
+ #fxb-page.foxi-course-v2 .fxb-lm:has(.fxb-lm-grid>img:only-child)>.fxb-lm-v{grid-column:1;grid-row:2;margin:0;grid-template-columns:1fr}
+}
+@media(max-width:900px){#fxb-page.foxi-course-v2 .fxb-hero-art{max-width:none;justify-self:stretch}}
+@media(max-width:660px){#fxb-page.foxi-course-v2 .fxb-lm:has(.fxb-lm-grid>img:only-child){display:flex;flex-direction:column;gap:10px}#fxb-page.foxi-course-v2 .fxb-lm:has(.fxb-lm-grid>img:only-child)>.fxb-lm-v{order:1}#fxb-page.foxi-course-v2 .fxb-lm:has(.fxb-lm-grid>img:only-child)>.fxb-lm-grid{order:2;margin:0}#fxb-page.foxi-course-v2 .fxb-lm:has(.fxb-lm-grid>img:only-child)>p{order:3}}
 </style>
