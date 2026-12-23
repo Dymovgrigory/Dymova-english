@@ -105,13 +105,13 @@ ANS_CSS = ('<style>.fxb-answer{background:linear-gradient(135deg,#f6f0fc,#fff7ef
 def how_built(n):
     if n <= 12:
         return (f"Числа от 0 до 12 — базовые слова: их не собирают из частей, а запоминают. "
-                f"{n} — <b>{word(n)}</b> [{ipa(n)}]. На них строятся все остальные числа до 100.")
+                f"{n} — <b>{word(n)}</b> [{ipa(n)}]. Запомните это слово. Для чисел от 13 до 100 полезно знать правила образования числительных.")
     if n < 20:
         base = n - 10
         note = {13: "не threeteen, а <b>thir</b>teen", 15: "не fiveteen, а <b>fif</b>teen",
                 18: "одна буква t: eigh<b>t</b>een, а не eightteen"}.get(n, f"{UNITS[base]} + teen")
         return (f"Числа 13–19 строятся по схеме «основа + <b>-teen</b>». {n}: {note}. "
-                f"Ударение — на <b>-teen</b>: [{ipa(n)}]. По ударению их отличают на слух от десятков: "
+                f"При отдельном произнесении ударение обычно на <b>-teen</b>: [{ipa(n)}]. По ударению их отличают на слух от десятков: "
                 f"{word(n)} ({n}) и {TENS[base * 10][0]} ({base * 10}).")
     if n == 100:
         return ("100 — <b>one hundred</b> или <b>a hundred</b>. После числа слово hundred не получает -s: "
@@ -150,7 +150,8 @@ def number_page(n):
     else:
         ex.append(f"<b>{w} apples</b> — {n} {rus_items(n)} (после чисел больше одного — окончание -s)")
     if 1 <= n:
-        ex.append(f"<b>I am {w}.</b> / <b>I'm {w} years old.</b> — Мне {n} {rus_years(n)}.")
+        age_unit = "year" if n == 1 else "years"
+        ex.append(f"<b>I am {w}.</b> / <b>I'm {w} {age_unit} old.</b> — Мне {n} {rus_years(n)}.")
     if 1 <= n <= 31:
         ex.append(f"<b>the {o[0]} of May</b> / <b>May {short_ord(n)}</b> — {n} мая")
     if 1 <= n <= 12:
@@ -158,7 +159,7 @@ def number_page(n):
     if n:
         ex.append(f"<b>page {w}</b>, <b>room {w}</b> — страница {n}, кабинет {n} (здесь нужно количественное число)")
     if o:
-        ex.append(f"<b>the {o[0]} floor</b> — {n}-й этаж; <b>the {o[0]} place</b> — {n}-е место")
+        ex.append(f"<b>the {o[0]} page</b> — {n}-я страница; <b>the {o[0]} place</b> — {n}-е место")
     body += [("h2", f"Примеры с числом {n}"), ("ul", ex)]
     tips = []
     if n in (3, 13, 30) or (n % 10 == 3 and n > 20):
@@ -166,7 +167,7 @@ def number_page(n):
     if 13 <= n <= 19 or n in (30, 40, 50, 60, 70, 80, 90):
         a, b = (n, (n - 10) * 10) if n < 20 else (n // 10 + 10, n)
         tips.append(f"Не путайте {a} и {b}: {word(a)} — {word(b)}. "
-                    "В -teen ударение на конце, в -ty — в начале.")
+                    "При отдельном произнесении у чисел на -teen ударение обычно в конце, у десятков на -ty — в начале.")
     if 40 <= n < 50 or n == 14 or n == 4:
         tips.append("four и fourteen пишутся с u, а forty — без неё.")
     if n % 10 == 9 and n > 0:
