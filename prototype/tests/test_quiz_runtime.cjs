@@ -38,3 +38,59 @@ for(const [file,kind,total] of [['uroven','english',15],['gotov_k_shkole','readi
  ids['fxb-qz-again'].click();assert.deepEqual(events,[]);
 }
 console.log('Three quiz scripts: double-click lock, completion, local feedback, CTA, restart and zero new tracking PASS');
+
+// The Present Simple article practice is separate from level diagnostics.
+// Exercise the real generated script: six answers, duplicate clicks, reset,
+// and consented aggregate goals only, with no per-answer or score payload.
+{
+ const cp=require('node:child_process');
+ const html=cp.execFileSync('python',['-B','-c','from present_simple_practice import render; print(render())'],{cwd:root,encoding:'utf8'});
+ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+ function node() {
+   const handlers={},classes=new Set();
+   return {hidden:false,disabled:false,dataset:{},textContent:'',value:0,
+     classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x)},
+     addEventListener(name,cb){(handlers[name]??=[]).push(cb)},
+     click(){for(const cb of handlers.click??[])cb()},focus(){}};
+ }
+ for(const consent of ['accept','decline']){
+   const nodes={},steps=[],events=[];
+   const keys=[1,0,2,0,2,1];
+   for(let i=0;i<6;i++){
+     const step=node(), legend=node(),buttons=Array.from({length:3},(_,j)=>{
+       const button=node();button.dataset.correct=String(j===keys[i]);return button;
+     });
+     step.dataset.explanation='explanation '+i;
+     step.querySelector=()=>legend;step.querySelectorAll=()=>buttons;
+     steps.push(step);
+   }
+   const rootNode=node(),fallback=node();
+   rootNode.querySelector=sel=>nodes[sel]??=node();
+   rootNode.querySelectorAll=()=>steps;
+   const document={querySelector:sel=>sel==='[data-ps-practice]'?rootNode:fallback};
+   const window={FXBConsent:{get:()=>({v:consent})},ym:(...args)=>events.push(args)};
+   vm.runInNewContext(script,{document,window,Set});
+   assert.equal(rootNode.hidden,false);assert.equal(fallback.hidden,true);
+   for(let i=0;i<6;i++){
+     assert.equal(steps.filter(x=>!x.hidden).length,1);
+     assert.equal(steps[i].hidden,false);
+     const buttons=steps[i].querySelectorAll();
+     buttons[i===1?1:keys[i]].click();buttons[keys[i]].click();
+     assert.ok(buttons.every(x=>x.disabled));
+     assert.equal(nodes.progress.value,i+1);
+     nodes['[data-ps-next]'].click();
+   }
+   assert.equal(nodes['[data-ps-result]'].hidden,false);
+   assert.equal(nodes['[data-ps-score]'].textContent,'5 из 6 верных ответов');
+   nodes['.ps-link'].click();
+   nodes['[data-ps-restart]'].click();
+   assert.equal(nodes['[data-ps-counter]'].textContent,'Задание 1 из 6');
+   assert.equal(nodes.progress.value,0);
+   assert.ok(steps[0].querySelectorAll().every(x=>!x.disabled));
+   assert.deepEqual(events.map(x=>Array.from(x)),consent==='accept'?[
+      [109945462,'reachGoal','blog_check_start'],
+      [109945462,'reachGoal','blog_check_done'],
+      [109945462,'reachGoal','blog_check_cta']]:[]);
+ }
+ console.log('Present Simple practice: six answer choices, double-click guard, score, restart, consent gate and no score egress PASS');
+}
