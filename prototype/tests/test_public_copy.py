@@ -11,6 +11,7 @@ import public_copy_round3
 import public_copy_round4
 import public_copy_round5
 import public_copy_round6
+import public_copy_round7
 
 class CopyTests(unittest.TestCase):
     def test_only_visitor_copy(self):
@@ -111,5 +112,30 @@ class CopyTests(unittest.TestCase):
                 self.assertIn(f'data-fxb-subject="Слова на букву {ch} для детей"',result)
                 self.assertEqual(result,public_copy.polish(result,revise))
         self.assertIsNone(public_copy_round6.letter_reviser("about"))
+
+
+    def test_vocabulary_copy_scope_and_actual_counts(self):
+        r=public_copy_round7
+        self.assertEqual(sum(x[1] for x in r.TOPICS.values()),455)
+        self.assertEqual(r.TOPICS["semya"][1],29)
+        revise=r.vocabulary_reviser("english-words/semya")
+        text='<p>Для уровня A1 достаточно 25–35 самых частотных слов темы — вся наша подборка. Важно не количество, а умение использовать слово в простом предложении.</p><a href="/words" data-fxb-subject="A1">A1</a><input value="A1"><blockquote>A1</blockquote>'
+        updated=public_copy.polish(text,revise)
+        self.assertIn("Единого обязательного количества слов",updated)
+        self.assertIn('data-fxb-subject="A1"',updated)
+        self.assertIn('<input value="A1">',updated)
+        self.assertIn('<blockquote>A1</blockquote>',updated)
+        self.assertIsNone(r.vocabulary_reviser("about"))
+        self.assertIsNone(r.age_reviser("onlajn-anglijskij-5-6-let"))
+
+    def test_age_copy_preserves_valid_form(self):
+        r=public_copy_round7
+        for route,n in r.AGE_ROUTES.items():
+            with self.subTest(route=route):
+                from pages_wave35 import rus_years
+                self.assertEqual(r.age_reviser(route)(f"Мне {n} с половиной."),f"Мне {n} с половиной {rus_years(n)}.")
+        old='<s><span lang="en">I am 10 years old.</span></s>'
+        self.assertEqual(r.polish_age_article_markup(old,"about"),old)
+        self.assertEqual(r.polish_age_article_markup(old,"blog-mne-10-let-na-anglijskom"),'<span lang="en">I am 10 years old.</span>')
 
 if __name__=='__main__': unittest.main()

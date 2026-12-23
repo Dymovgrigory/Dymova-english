@@ -234,10 +234,10 @@ def age_page(n):
         (f"Ей {n} {ry}.", f"She is {w}. / She's {w}."),
         (f"Тебе {n} {ry}?", f"Are you {w}?"),
         (f"Моему брату {n} {ry}.", f"My brother is {w}."),
-        (f"Мне {n} с половиной.", f"I'm {w} and a half."),
-        (f"Мне почти {n + 1}.", f"I'm almost {nx}."),
-        (f"Мне только что исполнилось {n}.", f"I've just turned {w}."),
-        (f"Скоро мне будет {n + 1}.", f"I'll be {nx} soon."),
+        (f"Мне {n} с половиной {ry}.", f"I'm {w} and a half."),
+        (f"Мне почти {n + 1} {rus_years(n + 1)}.", f"I'm almost {nx}."),
+        (f"Мне только что исполнилось {n} {ry}.", f"I've just turned {w}."),
+        (f"Скоро мне будет {n + 1} {rus_years(n + 1)}.", f"I'll be {nx} soon."),
         (f"В {n} {ry}", f"at {w} / at the age of {w}"),
         (f"{n}-летний мальчик", f"a {w}-year-old boy"),
     ]
@@ -250,11 +250,11 @@ def age_page(n):
         ("html", ANS_CSS + f'<div class="fxb-answer"><p><b>«Мне {n} {ry}» по-английски — I am {w} years old</b> '
                  f'[aɪ æm {pp} jɪəz əʊld]. Коротко: <b>I\'m {w}</b> [aɪm {pp}].</p></div>'),
         ("h2", f"Как сказать «мне {n} {ry}»"),
-        ("p", f"Возраст по-английски говорят через глагол <b>to be</b>: I <b>am</b> {w}. "
+        ("p", f"Чтобы назвать возраст по-английски, используют глагол <b>to be</b>: I <b>am</b> {w}. "
               f"Слова years old можно добавить, можно опустить — оба варианта правильные. "
               f"Число {n} пишется <b>{w}</b> и произносится [{p}]."),
-        ("h2", f"Все варианты фразы про {n} {ry}"), ("html", table),
-        ("h2", "Три ошибки, которые делают почти все"),
+        ("h2", "Как говорить о возрасте"), ("html", table),
+        ("h2", "Три распространённые ошибки"),
         ("ul", [f"<b>I have {w} years</b> — так нельзя: по-английски возраст не «имеют». Правильно: I am {w}.",
                 f"<b>I am {w} year old</b> — после чисел больше одного нужно years: {w} years old.",
                 f"<b>a {w}-years-old boy</b> — в прилагательном через дефис year без s: a {w}-year-old boy."]),
@@ -265,7 +265,7 @@ def age_page(n):
         ("ul", ["— How old are you? [haʊ əʊld ɑː juː] — Сколько тебе лет?",
                 f"— I'm {w}. And you? — Мне {n}. А тебе?",
                 f"— I'm {nx}. — Мне {n + 1}."]),
-        ("h2", "Другие возрасты"),
+        ("h2", "Как сказать о другом возрасте"),
         ("p", " · ".join(f'<a href="/{age_alias(k)}">Мне {k} {rus_years(k)}</a>' for k in AGES if k != n)),
         ("p", f"Число {n} отдельно: <a href=\"/chisla/{n}\">{n} на английском — {w}</a>. "
               f"Все числа — «{HUB}». Подробный разбор темы — «{AGE_HUB}»."),
@@ -278,8 +278,8 @@ def age_page(n):
         "type": "article", "feed_alias": "blog-mne-10-let-na-anglijskom", "feed_label": "Возраст по-английски",
         "alias": age_alias(n),
         "title": f"Мне {n} {ry} на английском: I am {w} years old",
-        "description": f"Как сказать «мне {n} {ry}» по-английски: I am {w} years old [aɪ æm {pp}]. "
-                       f"Ему и ей {n} {ry}, {n} с половиной, {n}-летний — с примерами.",
+        "description": f"Как сказать «мне {n} {ry}» по-английски: I am {w} years old [aɪ æm {pp} jɪəz əʊld]. "
+                       f"Ему и ей {n} {ry}, {n} с половиной {ry}, {n}-летний — с примерами.",
         "category": "Учим английский", "date": "2026-10-30", "reading_time": "3 минуты чтения",
         "hero_grad": "linear-gradient(135deg,#1f4e8c 0%,#392852 55%,#c24712 100%)",
         "body": body, "faq": faq,

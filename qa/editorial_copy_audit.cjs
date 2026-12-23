@@ -94,7 +94,15 @@ const pages = {
   "/anglijskij-alfavit/bukva-a/": ["Слова с буквой A для детей"],
   "/anglijskij-alfavit/bukva-c/": ["Слова с буквой C для детей"],
   "/anglijskij-alfavit/bukva-q/": ["Слова с буквой Q для детей"],
-  "/anglijskij-alfavit/bukva-y/": ["Слова с буквой Y для детей"]
+  "/anglijskij-alfavit/bukva-y/": ["Слова с буквой Y для детей"],
+  "/english-words/": ["16 тем, 455 слов и выражений"],
+  "/english-words/semya/": ["Родственники и слова для рассказа о семье."],
+  "/english-words/sport/": ["Виды спорта, игры и действия."],
+  "/english-words/zhivotnye/": ["Названия домашних и диких животных."],
+  "/mne-3-goda-na-anglijskom/": ["Как говорить о возрасте", "Три распространённые ошибки"],
+  "/mne-18-let-na-anglijskom/": ["Как говорить о возрасте"],
+  "/blog-mne-10-let-na-anglijskom/": ["Таблица возрастов от 5 до 18 лет"],
+  "/blog-slova-po-temam/": ["Пример занятий на неделю"]
 };
 (async () => {
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROME_BIN});
@@ -139,7 +147,7 @@ const pages = {
           assert.ok(item.lineBounds.every(l=>l.left>=-4&&l.right<=item.viewport+4),route+" editorial text exceeds viewport: "+item.text);
         }
         const key=route==="/"?"home":route.replaceAll("/","");
-        await page.screenshot({path:path.join(output,key+"-"+width+".png"),animations:"disabled"});
+        await page.screenshot({path:path.join(output,key+"-"+width+".jpg"),type:"jpeg",quality:84,animations:"disabled"});
         rows.push({route,width,found});
         await page.close();
       }

@@ -55,6 +55,44 @@ if __name__=="__main__":
         source=path.read_text()
         if f"Слова с буквой {ch} для детей" not in source or f"Слова на букву {ch} для детей" in source:
             bad.append((str(path),"incorrect letter example heading"))
+
+    # Verify actual rendered vocabulary and age examples. The 455 entries
+    # include repeated words across themes, so this is not a unique-word count.
+    from public_copy_round7 import TOPICS, AGE_ROUTES
+    from pages_wave35 import rus_years
+    from html import unescape
+    total=0
+    for slug,(_,expected,_) in TOPICS.items():
+        path=root/"english-words"/slug/"index.html"
+        if not path.is_file():
+            bad.append((str(path),"missing vocabulary theme"))
+            continue
+        source=path.read_text()
+        tables=re.findall(r"<table(?:\s[^>]*)?>(.*?)</table>",source,re.S)
+        actual=len(re.findall(r"<tr(?:\s[^>]*)?>\s*<td",tables[0])) if tables else 0
+        total+=actual
+        if actual!=expected:
+            bad.append((str(path),f"expected {expected} examples, got {actual}"))
+        if any(old in source for old in ("вся тема осваивается за неделю","Для уровня A1 достаточно 25–35","The guitar is a music instrument.","Basketball is a tall game.","The hedgehog has needles.")):
+            bad.append((str(path),"unsupported claim or incorrect vocabulary example"))
+    if total!=455:
+        bad.append(("english-words",f"expected 455 entries, got {total}"))
+    index=(root/"english-words"/"index.html").read_text()
+    if "455 слов и выражений" not in index or "460+ слов" in index or "33 слова: от mum" in index:
+        bad.append(("english-words","inconsistent vocabulary index totals"))
+    for route,age in AGE_ROUTES.items():
+        path=root/route/"index.html"
+        if not path.is_file():
+            bad.append((str(path),"missing age guide"))
+            continue
+        source=unescape(path.read_text())
+        if f"Мне {age} с половиной {rus_years(age)}." not in source or "Как говорить о возрасте" not in source:
+            bad.append((str(path),"missing corrected age example"))
+    age_article=(root/"blog-mne-10-let-na-anglijskom"/"index.html").read_text()
+    if '<s><span lang="en">I am 10 years old.</span></s>' in age_article or "отличаются только ударением" in age_article:
+        bad.append(("blog-mne-10-let-na-anglijskom","incorrect age article example"))
+    print("Rendered vocabulary entries checked on 16 theme pages:",total)
+    print("Rendered age examples checked on 16 guides")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
