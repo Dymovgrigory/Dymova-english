@@ -133,6 +133,25 @@ class TestOnlineLinks(unittest.TestCase):
             with self.assertRaises(ValueError): seo_online_links.inject(alias,anchor+anchor)
             with self.assertRaises(ValueError): seo_online_links.inject(alias,addition+addition)
         self.assertEqual(seo_online_links.inject("other","unchanged"),"unchanged")
+class TestOnlineTimeConverter(unittest.TestCase):
+    def test_zone_converter_and_scoped_copy(self):
+        import online_time_converter as tz
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        raw=build.read(aliases[tz.ALIAS])
+        result=tz.inject(tz.ALIAS,raw)
+        self.assertEqual(tz.inject(tz.ALIAS,result),result)
+        self.assertEqual(raw[raw.index(seo_online_events.MODAL):],result[result.index(seo_online_events.MODAL):])
+        self.assertEqual(len(tz.ZONES),11)
+        for old,new,count in tz.COPY:
+            self.assertNotIn(old,result)
+            self.assertEqual(result.count(new),count)
+        hub=build.read(aliases["online-zanyatiya"])
+        updated=tz.inject("online-zanyatiya",hub)
+        self.assertEqual(updated.count('/blog-onlajn-anglijskij-chasovye-poyasa#online-time-tool'),1)
+        self.assertEqual(tz.inject("kontakty","unchanged"),"unchanged")
+        with tempfile.TemporaryDirectory() as d:
+            f=Path(d)/"widget.html";f.write_text(tz.render())
+            subprocess.run(["node",str(SOURCE/"tests/test_time_converter.cjs"),str(f)],check=True)
 class TestFreeOnlineTrial(unittest.TestCase):
     def test_fixed_trial_cta_and_separate_diagnosis(self):
         aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
@@ -240,7 +259,26 @@ class TestFreeOnlineTrial(unittest.TestCase):
             headline=next(json.loads(x)["headline"] for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>',raw,re.S) if json.loads(x).get("@type")=="Article")
             self.assertEqual(meta[alias]["title"],headline,alias)
             self.assertTrue(meta[alias]["description"],alias)
-        self.assertEqual(meta["probnoe-zanyatie"]["title"],"Пробное занятие в Фоксинбурге: как проходит и что входит")
+        self.assertEqual(meta["probnoe-zanyatie"]["title"],"Пробное занятие в Фоксинбурге — первый онлайн-урок бесплатно")
+    def test_national_online_snippets_reflect_real_free_trial(self):
+        import json
+        from pathlib import Path
+        meta=json.loads((Path(build.DIR)/"seo_meta_live.json").read_text())
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        routes=("online-zanyatiya","probnoe-zanyatie","onlajn-anglijskij-5-6-let",
+                "onlajn-anglijskij-7-10-let","onlajn-anglijskij-11-14-let","onlajn-anglijskij-15-17-let")
+        self.assertEqual(meta["online-zanyatiya"]["title"],
+                         "Английский онлайн для детей 5–17 лет — первый урок бесплатно | Фоксинбург")
+        self.assertEqual(len({meta[a]["description"] for a in routes}),len(routes))
+        for alias in routes:
+            raw=build.read(aliases[alias])
+            self.assertIn('data-fxb-subject="Первое бесплатное пробное занятие онлайн"',raw,alias)
+            self.assertIn("бесплатно",meta[alias]["description"],alias)
+            final=build.wrap_page(alias,raw,build.read("block_shapka.html"),build.read("block_footer.html"),meta[alias],False)
+            self.assertIn('<title>'+meta[alias]["title"]+'</title>',final,alias)
+            self.assertIn('<meta name="description" content="'+meta[alias]["description"]+'">',final,alias)
+            self.assertIn('<link rel="canonical" href="https://dymova-english.ru/'+alias+'">',final,alias)
+            self.assertEqual(final.count(seo_online_events.MODAL),1,alias)
     def test_ten_regional_pages_use_actual_locations_and_preserve_forms(self):
         import ast
         import re
