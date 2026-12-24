@@ -395,6 +395,18 @@ if __name__=="__main__":
         if not all(x in source for x in expected) or any(x in source for x in forbidden):
             bad.append((route,"stale primary-school learning copy"))
     print("Four primary-school guides and blog index verified")
+    middle_checks={
+        "blog-probely-po-anglijskomu-5-klass": (("Почему английский в пятом классе может стать сложнее","Как составить план повторения"),("Обычно 2–4 месяца","через 6–8 недель")),
+        "blog-probely-po-anglijskomu-6-klass": (("Какие навыки проверить у шестиклассника","I play football every day"),("Не хватает 300–500 активных слов","дети проходят это за 2 месяца")),
+        "blog-probely-po-anglijskomu-7-klass": (("Какие навыки проверить у семиклассника","I saw him yesterday"),("за 2–3 месяца: месяц на систему времён","восстановят систему времён за четверть")),
+        "blog-probely-po-anglijskomu-8-klass": (("Английский относится к предметам по выбору","электронное письмо объёмом 100–120 слов","К ОГЭ в Фоксинбурге готовим индивидуально."),("Формат осваивается за 10–12 писем","за 2 месяца закрывают фундамент")),
+        "blog": (("Пробелы по английскому в 5 классе: почему появляются и как помочь","Как помочь шестикласснику с английским"),()),
+    }
+    for route,(expected,forbidden) in middle_checks.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected) or any(x in source for x in forbidden):
+            bad.append((route,"stale middle-school learning copy"))
+    print("Four middle-school guides and blog index verified")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
