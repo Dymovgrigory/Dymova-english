@@ -297,6 +297,19 @@ if __name__=="__main__":
         if allowed_refund in source:payment_claims+=1
     if payment_claims!=1:bad.append(("blog-skolko-stoit-anglijskij-dlya-rebenka","missing qualified tax refund example"))
     print("Sitewide visitor-facing tax refund language verified")
+    exam_checks={
+        "blog-bally-ege-anglijskij": ("Как оценить готовность к поступлению","82 первичных баллов","Обязательные предметы — русский язык и математика"),
+        "blog-struktura-ege-anglijskij": ("Структура ЕГЭ по английскому 2027","190 минут","17 минут","42 задания","82 первичных балла"),
+        "blog-bally-oge-anglijskij": ("Баллы ОГЭ по английскому в 2027 году","68 первичных баллов","53 за письменную часть и 15 за устную"),
+        "blog-struktura-oge-anglijskij": ("Структура ОГЭ по английскому 2027","120 минут","15 минут","38 заданий","68 первичных баллов","ответить на шесть вопросов телефонного опроса"),
+        "blog-struktura-oge-po-anglijskomu": ("38 заданий","68 первичных баллов","ответы на шесть вопросов телефонного опроса"),
+        "blog": ("Структура ЕГЭ по английскому 2027","Структура ОГЭ по английскому 2027","Баллы ОГЭ по английскому в 2027 году"),
+    }
+    for route, expected in exam_checks.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected):
+            bad.append((route,"missing current FIPI exam details"))
+    print("Five exam articles and blog index checked against FIPI 2027 specifications")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
