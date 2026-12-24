@@ -227,4 +227,15 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(public_copy.polish(new,revise),new)
         self.assertIsNone(r.reviser("policy"))
 
+
+    def test_sitewide_payment_claims_keep_routing_and_conditions(self):
+        import public_copy_round15 as r
+        old='<p>Оплата материнским капиталом и налоговый вычет 13%.</p><button data-fxb-subject="Налоговый вычет 13%">Записаться</button>'
+        rev=r.reviser("doshkolniki")
+        new=public_copy.polish(old,rev)
+        self.assertIn("социальный налоговый вычет при соблюдении условий",new)
+        self.assertIn('data-fxb-subject="Налоговый вычет 13%"',new)
+        self.assertEqual(public_copy.polish(new,rev),new)
+        self.assertIsNone(r.reviser("policy"))
+
 if __name__=='__main__': unittest.main()

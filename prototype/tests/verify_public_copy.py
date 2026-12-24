@@ -278,6 +278,25 @@ if __name__=="__main__":
         if not all(x in source for x in expected) or "налоговый вычет 13%" in source or "вернуть 13% налоговым вычетом" in source:
             bad.append((route,"stale payment/comparison copy"))
     print("Five comparison and four payment pages checked")
+
+    # A bare percentage is not a universal promise of a tax refund.
+    # Inspect all visible text and structured descriptions with the same
+    # parser used to preserve routing, reviews and legal documents.
+    allowed_refund = "до 13% подтверждённых расходов на обучение в пределах установленных лимитов и уплаченного НДФЛ"
+    payment_claims=0
+    for path in root.rglob("index.html"):
+        route=path.parent.relative_to(root).as_posix()
+        if any(k in route.split("/") for k in ("policy","assets","media","mascot")):continue
+        source=path.read_text()
+        if "13%" not in source:continue
+        def inspect_payment(text):
+            if "13%" in text and re.search(r"вычет|верн|возврат|НДФЛ|налог",text,re.I) and allowed_refund not in text:
+                bad.append((route,"unqualified tax refund percentage"))
+            return text
+        c.polish(source,inspect_payment)
+        if allowed_refund in source:payment_claims+=1
+    if payment_claims!=1:bad.append(("blog-skolko-stoit-anglijskij-dlya-rebenka","missing qualified tax refund example"))
+    print("Sitewide visitor-facing tax refund language verified")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
