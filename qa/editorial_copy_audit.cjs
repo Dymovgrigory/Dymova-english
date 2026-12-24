@@ -150,7 +150,10 @@ const pages = {
   "/blog-kak-vybrat-repetitora/": ["Шаг 2. Узнайте об опыте преподавателя", "Шаг 3. Шесть вопросов преподавателю"],
   "/blog-repetitor-ili-gruppa/": ["Как цель обучения влияет на выбор", "Когда можно сочетать оба формата"],
   "/blog-repetitor-ili-kursy/": ["Чем отличаются два формата", "Когда удобно совмещать форматы"],
-  "/blog-shkola-ili-repetitor-otlichiya/": ["Чем отличаются занятия в школе и с репетитором", "Как подобрать формат ребёнку"]
+  "/blog-shkola-ili-repetitor-otlichiya/": ["Чем отличаются занятия в школе и с репетитором", "Как подобрать формат ребёнку"],
+  "/blog-skolko-stoit-anglijskij-dlya-rebenka/": ["Стоимость занятий в Фоксинбурге", "Материнский капитал и налоговый вычет", "Зачем приходить на пробное занятие"],
+  "/blog-zapis-cherez-gosuslugi-i-navigator/": ["Где искать программу"],
+  "/novosti-programma-v-navigatore-i-zapis-cherez-gosuslugi/": ["Какие группы есть в Навигаторе"]
 };
 (async () => {
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROME_BIN});
