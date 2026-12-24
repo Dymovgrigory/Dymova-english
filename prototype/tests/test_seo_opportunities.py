@@ -133,6 +133,22 @@ class TestOnlineLinks(unittest.TestCase):
             with self.assertRaises(ValueError): seo_online_links.inject(alias,anchor+anchor)
             with self.assertRaises(ValueError): seo_online_links.inject(alias,addition+addition)
         self.assertEqual(seo_online_links.inject("other","unchanged"),"unchanged")
+class TestOnlineLessonGuide(unittest.TestCase):
+    def test_examples_are_scoped_and_form_is_unchanged(self):
+        import online_lesson_guide as guide
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        raw=build.read(aliases[guide.ALIAS])
+        updated=guide.inject(guide.ALIAS,raw)
+        self.assertEqual(guide.inject(guide.ALIAS,updated),updated)
+        self.assertEqual(guide.inject("online-zanyatiya",raw),raw)
+        for stamp in ("0–10 минут","10–25 минут","25–45 минут","45–60 минут"):
+            self.assertEqual(updated.count(stamp),1)
+        self.assertEqual(updated.count('href="#read-plan"'),1)
+        self.assertIn('href="/probnoe-zanyatie">запишитесь на первое бесплатное пробное онлайн-занятие',updated)
+        start='id="fxb-zayavka-modal"'
+        self.assertEqual(raw[raw.index(start):],updated[updated.index(start):])
+        self.assertIn("план конкретного занятия может отличаться",updated)
+
 class TestOnlineTimeConverter(unittest.TestCase):
     def test_zone_converter_and_scoped_copy(self):
         import online_time_converter as tz
