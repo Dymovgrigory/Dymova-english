@@ -260,4 +260,14 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(public_copy.polish(revised,revise),revised)
         self.assertIsNone(r.reviser("policy"))
 
+    def test_lexicon_guidance_has_no_unfounded_ball_conversion(self):
+        import public_copy_round18 as r
+        original='<p>Личное письмо и эссе с аргументацией</p><a href="/ege-anglijskij" data-fxb-subject="ЕГЭ">Подготовка</a>'
+        revise=r.reviser("blog-ege-na-80-ballov")
+        revised=public_copy.polish(original,revise)
+        self.assertIn("письменное высказывание по таблице или диаграмме",revised)
+        self.assertIn('href="/ege-anglijskij" data-fxb-subject="ЕГЭ"',revised)
+        self.assertEqual(public_copy.polish(revised,revise),revised)
+        self.assertIsNone(r.reviser("policy"))
+
 if __name__=='__main__': unittest.main()
