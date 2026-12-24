@@ -371,6 +371,18 @@ if __name__=="__main__":
         if not all(x in source for x in expected) or any(x in source for x in forbidden):
             bad.append((route,"stale half-year exam guidance"))
     print("Four half-year and high-school exam guides verified")
+    online_guides={
+        "blog-my-level-get-involved-onlajn": (("Почему группу подбирают по знаниям","9 000 ₽","8 200 ₽"),("онлайн-маршрут","год изображать уровень")),
+        "blog-onlajn-repetitor-ili-onlajn-shkola": (("Как выбрать подходящий формат","9 000 ₽","8 200 ₽","2 500 ₽"),("Диагностика раз в возраст/пробел","школа отвечает за маршрут")),
+        "blog-onlajn-bezopasnost-rebenka": (("Уточните у школы, как преподаватель ограничивает доступ","Обсудите с ребёнком"),("В Zoom включите зал ожидания","Запись без согласия всех участников не делается")),
+        "blog-anglijskij-dlya-raboty-i-pereezda": (("Четыре задачи, для которых нужен английский","результат за определённый срок заранее не гарантирован"),("40–50 готовых клише","срок до рабочего B1 — около года")),
+        "blog": (("Как устроена программа английского онлайн с 5 лет","Как выбрать между онлайн-репетитором и языковой школой"),()),
+    }
+    for route,(expected,forbidden) in online_guides.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected) or any(x in source for x in forbidden):
+            bad.append((route,"stale online course or adult learning copy"))
+    print("Four parent and adult learning guides plus blog index verified")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
