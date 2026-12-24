@@ -109,6 +109,33 @@ fs.mkdirSync(out,{recursive:true});
       await page.keyboard.press("Escape");
       assert.equal(await modal.isVisible(),false);
       console.log(width+"x"+height+": compact header, scroll, fields, mock submit, close/reopen PASS",initial,bottom);
+      // National city route: preserve the hidden source, show the actual
+      // diagnostic name, then verify the separate free-trial option.
+      const city=width===360?"moskva":width===390?"novosibirsk":width===768?"kazan":"rostov-na-donu";
+      await page.goto(origin+"/geo/"+city+"/",{waitUntil:"domcontentloaded"});
+      const cityModal=page.locator("#fxb-zayavka-modal");
+      assert.equal(await cityModal.count(),1);
+      const cityDiag=page.locator('[data-fxb-subject^="Запись онлайн из"]').first();
+      const citySubject=await cityDiag.getAttribute("data-fxb-subject");
+      assert.equal(await cityDiag.innerText(),"Бесплатная диагностика");
+      await cityDiag.click();
+      const ct=cityModal.locator(".fxb-zview--form .fxb-ztitle");
+      await ct.waitFor();
+      assert.equal(await ct.innerText(),"Бесплатная онлайн-диагностика");
+      assert.equal(await cityModal.locator('[name="Предмет"]').inputValue(),citySubject);
+      for(const name of ["ChildName","BirthDate","Experience","Name","Phone","Course"])
+        assert.equal(await cityModal.locator('[name="'+name+'"]').count(),1);
+      assert.equal(await cityModal.locator('[name="BirthDate"]').getAttribute("required"),"");
+      await cityModal.locator(".fxb-modal__x").click();
+      await page.locator('[data-fxb-subject="'+subject+'"]').first().click();
+      await ct.waitFor();
+      assert.equal(await ct.innerText(),"Бесплатный пробный онлайн-урок");
+      assert.equal(await cityModal.locator('[name="Предмет"]').inputValue(),subject);
+      await cityModal.locator(".fxb-modal__x").click();
+      assert.equal(await cityModal.isVisible(),false);
+      assert.equal(await page.locator('[data-seo-online="geo-program"]').count(),1);
+      assert.equal(posts.length,1,"No extra request from city page");
+      console.log("City "+city+": distinct diagnostic/trial labels and original fields PASS");
       await context.close();
     }
   } finally { await browser.close(); }

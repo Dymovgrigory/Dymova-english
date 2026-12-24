@@ -337,10 +337,11 @@ class TestFreeOnlineTrial(unittest.TestCase):
         self.assertIn('href="/online-zanyatiya">Записаться на первый бесплатный пробный онлайн-урок',trial)
 
 class TestOnlineForm(unittest.TestCase):
-    def test_all_14_routes_and_exactly_one_form(self):
+    def test_all_24_routes_and_exactly_one_form(self):
         aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
         footer=build.read("block_footer.html")
-        self.assertEqual(len(seo_online_events.ONLINE),14)
+        self.assertEqual(len(seo_online_events.ONLINE),24)
+        self.assertEqual(len(seo_online_events.GEO),10)
         compact=0
         for alias in seo_online_events.ONLINE:
             c=build.read(aliases[alias])
@@ -366,11 +367,25 @@ class TestOnlineForm(unittest.TestCase):
         self.assertEqual(compact,4)
         self.assertEqual(seo_online_events.prepare("kontakty","x",footer),("x",footer))
         self.assertEqual(seo_online_events.snippet("kontakty"),"")
+    def test_national_city_form_only_adds_fixed_hooks(self):
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        footer=build.read("block_footer.html")
+        for alias in seo_online_events.GEO:
+            source=build.read(aliases[alias])
+            old=seo_online_events._patch_form(source,compact=False,online=False)
+            new,f2=seo_online_events.prepare(alias,source,footer)
+            stripped=new.replace(seo_online_events.GEO_LINK_MARKED,seo_online_events.GEO_LINK).replace(
+                "if(window.FXBOnlineFunnel)window.FXBOnlineFunnel.mark('form_open');","").replace(
+                "if(window.FXBOnlineFunnel)window.FXBOnlineFunnel.mark('lead_ok');","")
+            self.assertEqual(stripped,old,alias)
+            self.assertEqual(f2,seo_online_events._remove_footer_modal(footer),alias)
+            self.assertEqual(new.count(seo_online_events.GEO_LINK_MARKED),1,alias)
+            self.assertEqual(seo_online_events.snippet(alias),seo_online_events.SCRIPT,alias)
     def test_mocked_runtime_no_network(self):
         aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
         footer=build.read("block_footer.html")
         fixtures={}
-        for name,alias in (("full","online-zanyatiya"),("compact","onlajn-anglijskij-7-10-let")):
+        for name,alias in (("full","online-zanyatiya"),("compact","onlajn-anglijskij-7-10-let"),("geo","geo/moskva")):
             c,f=seo_online_events.prepare(alias,build.read(aliases[alias]),footer)
             scripts=[s for s in re.findall(r"<script[^>]*>(.*?)</script>",c+f,re.S) if "var fxbZopen=" in s]
             self.assertEqual(len(scripts),1)

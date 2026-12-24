@@ -15,6 +15,9 @@
   for (var age = 5; age <= 12; age++) {
     ONLINE.push("/onlajn-anglijskij-dlya-detej-" + age + "-let");
   }
+  var CITIES = ["moskva", "sankt-peterburg", "novosibirsk", "ekaterinburg", "kazan",
+    "nizhnij-novgorod", "chelyabinsk", "samara", "omsk", "rostov-na-donu"];
+  CITIES.forEach(function (slug) { ONLINE.push("/geo/" + slug); });
   var PILOT = [
     "/blog-vpr-po-anglijskomu-4-klass", "/blog-present-simple-detyam",
     "/spotlight-5-klass", "/blog-kak-prohodit-urok-onlajn",
