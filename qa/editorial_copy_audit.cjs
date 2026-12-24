@@ -90,7 +90,7 @@ const pages = {
   "/blog-transkripciya-dlya-detej/": ["Как познакомить ребёнка с транскрипцией"],
   "/blog-vpr-po-anglijskomu-4-klass/": ["Как готовиться к ВПР", "Пример плана на четыре недели"],
   "/blog-kriterii-oge-anglijskij/": ["Основные баллы ОГЭ 2027 года"],
-  "/blog-present-simple-dlya-roditelej/": ["Три основных правила"],
+  "/blog-present-simple-dlya-roditelej/": ["Три основных правила", "Первый онлайн-урок бесплатно", "Программы и бесплатный урок"],
   "/anglijskij-alfavit/bukva-a/": ["Слова с буквой A для детей"],
   "/anglijskij-alfavit/bukva-c/": ["Слова с буквой C для детей"],
   "/anglijskij-alfavit/bukva-q/": ["Слова с буквой Q для детей"],
@@ -154,7 +154,7 @@ const pages = {
   "/blog/": ["Баллы ЕГЭ по английскому: как выбрать цель для поступления", "Структура ОГЭ по английскому 2027: разделы, задания, время"],
   "/blog-anglijskij-v-5-klasse-chto-zhdat/": ["Пять навыков, которые стоит проверить", "Как реагировать на оценки"],
   "/blog-rebenok-ne-ponimaet-anglijskij-v-shkole/": ["Пример плана на три месяца", "Первый месяц: понимание речи на слух"],
-  "/blog-domashka-po-anglijskomu-roditel-bez-yazyka/": ["1. Помогите организовать занятия", "2. Повторяйте вместе знакомые слова"],
+  "/blog-domashka-po-anglijskomu-roditel-bez-yazyka/": ["1. Помогите организовать занятия", "2. Повторяйте вместе знакомые слова", "Онлайн-занятия: первый урок бесплатно"],
   "/blog-rebenok-stesnyaetsya/": ["Почему ребёнку может быть трудно говорить", "Когда стоит поговорить с преподавателем"],
   "/blog-motivaciya-rebenka/": ["Шесть способов поддержать интерес", "Когда стоит обсудить формат занятий"],
   "/blog-kak-priuchit-rebenka/": ["Идеи для домашних занятий", "Как замечать успехи"],
@@ -236,6 +236,34 @@ const pages = {
         if(route==="/blog-present-simple-detyam/"){
           assert.equal(await page.locator("[data-ps-fallback]").isVisible(),false);
           assert.equal(await page.locator("[data-ps-practice]").isVisible(),true);
+        }
+        if(route==="/blog-present-simple-dlya-roditelej/" || route==="/blog-domashka-po-anglijskomu-roditel-bez-yazyka/"){
+          const links=page.locator('a[data-seo-online^="parent-"]');
+          assert.equal(await links.count(),route.includes("present-simple")?3:1);
+          for(const el of await links.all()){
+            assert.equal(await el.getAttribute("href"),"/online-zanyatiya");
+            assert.equal(await el.isVisible(),true);
+          }
+          const observed=await page.evaluate(()=>{
+            const link=document.querySelector('a[data-seo-online^="parent-"]');
+            const calls=[];
+            const previous=window.ym, key="fxb_cookie_consent_v1", saved=localStorage.getItem(key);
+            const prevent=e=>e.preventDefault();
+            link.addEventListener("click",prevent);
+            try {
+              window.ym=(...args)=>calls.push(args);
+              const click=()=>link.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true}));
+              localStorage.setItem(key,JSON.stringify({v:"decline"}));click();
+              const declined=calls.length;
+              localStorage.setItem(key,JSON.stringify({v:"accept"}));click();click();
+              return {declined,calls};
+            } finally {
+              window.ym=previous;
+              if(saved===null)localStorage.removeItem(key);else localStorage.setItem(key,saved);
+              link.removeEventListener("click",prevent);
+            }
+          });
+          assert.deepEqual(observed,{declined:0,calls:[[109945462,"params",{fxb_online_funnel_v1:"program_click"}]]});
         }
         // Shared labels are ordinary Russian; all existing link targets stay intact.
         for(const [selector,label] of [[".fxb-maxbot","Бот в MAX"],[".fxb-nav-lk","Личный кабинет"]]){

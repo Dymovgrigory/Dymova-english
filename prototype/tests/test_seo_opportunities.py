@@ -92,6 +92,26 @@ class TestOnlineLinks(unittest.TestCase):
                 self.assertIn(href,aliases)
             self.assertNotIn("http",addition)
             self.assertNotIn("data-fxb-zayavka",addition)
+    def test_parent_online_links_reuse_existing_ctas(self):
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        expected={
+            "blog-present-simple-dlya-roditelej":3,
+            "blog-domashka-po-anglijskomu-roditel-bez-yazyka":1,
+        }
+        for alias,count in expected.items():
+            source=build.read(aliases[alias])
+            result=seo_online_links.inject(alias,source)
+            self.assertEqual(result.count('href="/online-zanyatiya"'),source.count('href="/online-zanyatiya"'))
+            self.assertEqual(len(re.findall(r'<a [^>]*data-seo-online="parent-[^"]+"[^>]*href="/online-zanyatiya"',result)),count)
+            self.assertIn("Первый онлайн-урок бесплатно" if count==3 else "Онлайн-занятия: первый урок бесплатно", result)
+            self.assertEqual(seo_online_links.inject(alias,result),result)
+            self.assertEqual(seo_online_events.snippet(alias),seo_online_events.SCRIPT)
+            # Preserve form fields, routing, and all original destinations.
+            self.assertEqual(re.findall(r'\b(?:href|data-fxb-subject|data-fxb-window|name)="[^"]+"',source),
+                             re.findall(r'\b(?:href|data-fxb-subject|data-fxb-window|name)="[^"]+"',result))
+            self.assertEqual(source.count(seo_online_events.MODAL),result.count(seo_online_events.MODAL))
+            with self.assertRaises(ValueError):seo_online_links.inject(alias,"missing reviewed link")
+        self.assertEqual(seo_online_events.snippet("kontakty"),"")
     def test_guard_missing_or_duplicate_anchor(self):
         for alias,(anchor,addition) in seo_online_links.PAGES.items():
             with self.assertRaises(ValueError): seo_online_links.inject(alias,"missing")
