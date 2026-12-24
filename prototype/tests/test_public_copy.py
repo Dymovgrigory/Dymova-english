@@ -312,4 +312,14 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(public_copy.polish(revised,revise),revised)
         self.assertIsNone(r.reviser("policy"))
 
+    def test_online_safety_copy_keeps_links_without_service_assumptions(self):
+        import public_copy_round23 as r
+        original='<p>В Zoom включите зал ожидания, чтобы подключались только участники группы.</p><a href="/online-zanyatiya" data-fxb-subject="Онлайн">Курс</a>'
+        revise=r.reviser("blog-onlajn-bezopasnost-rebenka")
+        revised=public_copy.polish(original,revise)
+        self.assertIn("Уточните у школы, как преподаватель ограничивает доступ",revised)
+        self.assertIn('href="/online-zanyatiya" data-fxb-subject="Онлайн"',revised)
+        self.assertEqual(public_copy.polish(revised,revise),revised)
+        self.assertIsNone(r.reviser("policy"))
+
 if __name__=='__main__': unittest.main()
