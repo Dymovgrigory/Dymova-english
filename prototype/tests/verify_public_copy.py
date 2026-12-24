@@ -429,6 +429,16 @@ if __name__=="__main__":
         if not all(x in source for x in expected) or any(x in source for x in forbidden):
             bad.append((route,"stale VPR requirements"))
     print("Current VPR 2027 scope and assessment guidance verified")
+    parent_checks={
+        "blog-anglijskij-v-5-klasse-chto-zhdat": (("Английский в пятом классе: как помочь ребёнку освоиться","Пять навыков, которые стоит проверить","Как реагировать на оценки"),("факультативным по духу","вытянет оценки ко второй четверти","саботировать предмет годами")),
+        "blog-rebenok-ne-ponimaet-anglijskij-v-shkole": (("Ребёнок не понимает английский в школе: как помочь дома","Пример плана на три месяца","три месяца — только пример плана, а не обещание результата"),("открываем уши","перезапуск, а не финиш","закрыть базу")),
+        "blog": (("Английский в пятом классе: как помочь ребёнку освоиться","Ребёнок не понимает английский в школе: как помочь дома"),()),
+    }
+    for route,(expected,forbidden) in parent_checks.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected) or any(x in source for x in forbidden):
+            bad.append((route,"stale advice for parents"))
+    print("Two parent guides and blog index verified")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")

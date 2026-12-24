@@ -362,4 +362,14 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(public_copy.polish(revised,revise),revised)
         self.assertIsNone(r.reviser("policy"))
 
+    def test_parent_learning_advice_uses_practical_and_nonprescriptive_language(self):
+        import public_copy_round28 as r
+        old='<h3>Месяц 1: открываем уши</h3><a href="/diagnostika" data-fxb-subject="Диагностика">Записаться</a>'
+        revise=r.reviser("blog-rebenok-ne-ponimaet-anglijskij-v-shkole")
+        revised=public_copy.polish(old,revise)
+        self.assertIn("Первый месяц: понимание речи на слух",revised)
+        self.assertIn('href="/diagnostika" data-fxb-subject="Диагностика"',revised)
+        self.assertEqual(public_copy.polish(revised,revise),revised)
+        self.assertIsNone(r.reviser("policy"))
+
 if __name__=='__main__': unittest.main()
