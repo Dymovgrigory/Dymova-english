@@ -151,6 +151,12 @@ const pages = {
   "/blog-repetitor-ili-gruppa/": ["Как цель обучения влияет на выбор", "Когда можно сочетать оба формата"],
   "/blog-repetitor-ili-kursy/": ["Чем отличаются два формата", "Когда удобно совмещать форматы"],
   "/blog-shkola-ili-repetitor-otlichiya/": ["Чем отличаются занятия в школе и с репетитором", "Как подобрать формат ребёнку"],
+  "/blog/": ["Баллы ЕГЭ по английскому: как выбрать цель для поступления", "Структура ОГЭ по английскому 2027: разделы, задания, время"],
+  "/blog-bally-ege-anglijskij/": ["Как оценить готовность к поступлению", "Как спланировать подготовку"],
+  "/blog-struktura-ege-anglijskij/": ["Структура ЕГЭ по английскому 2027: разделы и задания"],
+  "/blog-bally-oge-anglijskij/": ["Баллы ОГЭ по английскому в 2027 году: как узнать нужную оценку"],
+  "/blog-struktura-oge-anglijskij/": ["Что учитывать в 2027 году", "Устная часть: задания и время"],
+  "/blog-struktura-oge-po-anglijskomu/": ["Структура ОГЭ по английскому: разделы и формат заданий"],
   "/blog-skolko-stoit-anglijskij-dlya-rebenka/": ["Стоимость занятий в Фоксинбурге", "Материнский капитал и налоговый вычет", "Зачем приходить на пробное занятие"],
   "/blog-zapis-cherez-gosuslugi-i-navigator/": ["Где искать программу"],
   "/novosti-programma-v-navigatore-i-zapis-cherez-gosuslugi/": ["Какие группы есть в Навигаторе"]
@@ -187,7 +193,7 @@ const pages = {
         const found=await page.evaluate(expected=>{
           const normalize=s=>s.replace(/\s+/g," ").trim();
           return expected.map(text=>{
-            const matches=[...document.querySelectorAll("h1,h2,h3,h4,p,span,a,button,b,strong")].filter(e=>{
+            const matches=[...document.querySelectorAll("h1,h2,h3,h4,p,span,a,button,b,strong,td,th,li")].filter(e=>{
               const r=e.getBoundingClientRect(),s=getComputedStyle(e);
               return normalize(e.innerText||"")===text && r.width>0&&r.height>0&&s.display!=="none"&&s.visibility!=="hidden";
             });
