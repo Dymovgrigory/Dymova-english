@@ -332,4 +332,14 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(public_copy.polish(revised,revise),revised)
         self.assertIsNone(r.reviser("policy"))
 
+    def test_middle_school_guidance_has_no_fixed_timeline(self):
+        import public_copy_round25 as r
+        original='<p>Обычно 2–4 месяца занятий 2 раза в неделю. В 5 классе объём утраченного ещё небольшой — чем раньше начать, тем быстрее.</p><a href="/diagnostika">Диагностика</a>'
+        revise=r.reviser("blog-probely-po-anglijskomu-5-klass")
+        revised=public_copy.polish(original,revise)
+        self.assertIn("Срок зависит от текущих знаний",revised)
+        self.assertIn('href="/diagnostika"',revised)
+        self.assertEqual(public_copy.polish(revised,revise),revised)
+        self.assertIsNone(r.reviser("policy"))
+
 if __name__=='__main__': unittest.main()
