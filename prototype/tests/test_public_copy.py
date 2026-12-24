@@ -215,4 +215,16 @@ class CopyTests(unittest.TestCase):
         self.assertIn('href="/raspisanie" data-fxb-subject="Запись на занятия"',revised)
         self.assertIsNone(r.reviser("about"))
 
+
+    def test_payment_conditions_and_comparison_copy_scope(self):
+        import public_copy_round14 as r
+        old='<p>Оплата материнским капиталом и налоговый вычет 13% — подробнее <a href="/tseny" data-fxb-subject="Запись">на странице цен</a>.</p>'
+        revise=r.reviser("probnoe-zanyatie")
+        new=public_copy.polish(old,revise)
+        self.assertIn("социальный налоговый вычет при соблюдении условий",new)
+        self.assertNotIn("13%",new)
+        self.assertIn('href="/tseny" data-fxb-subject="Запись"',new)
+        self.assertEqual(public_copy.polish(new,revise),new)
+        self.assertIsNone(r.reviser("policy"))
+
 if __name__=='__main__': unittest.main()

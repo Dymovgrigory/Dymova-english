@@ -261,6 +261,23 @@ if __name__=="__main__":
     for heading in ("Набор на 2026/27 учебный год: группы и условия записи","Новые группы в сентябре 2026: подготовка к школе, испанский и китайский","Занятия в Фоксинбурге в 2026/27 учебном году"):
         if heading not in news:bad.append(("novosti","enrollment news list mismatch"))
     print("Five enrollment news articles and index checked")
+
+    selection_checks={
+        "blog-kak-vybrat-kursy":("1. Программа обучения","5. Связь с родителями"),
+        "blog-kak-vybrat-repetitora":("Шаг 2. Узнайте об опыте преподавателя",),
+        "blog-repetitor-ili-gruppa":("Как цель обучения влияет на выбор",),
+        "blog-repetitor-ili-kursy":("Когда удобно совмещать форматы","2 500 ₽"),
+        "blog-shkola-ili-repetitor-otlichiya":("Как подобрать формат ребёнку",),
+        "probnoe-zanyatie":("социальный налоговый вычет при соблюдении условий","1 125 ₽"),
+        "tseny":("Вычет возможен при соблюдении установленных условий.","1 125 ₽"),
+        "online-zanyatiya":("Да, при соблюдении установленных условий.","9 000 ₽","8 200 ₽","2 500 ₽"),
+        "about":("При соблюдении установленных условий обучение можно оплатить",),
+    }
+    for route,expected in selection_checks.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected) or "налоговый вычет 13%" in source or "вернуть 13% налоговым вычетом" in source:
+            bad.append((route,"stale payment/comparison copy"))
+    print("Five comparison and four payment pages checked")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
