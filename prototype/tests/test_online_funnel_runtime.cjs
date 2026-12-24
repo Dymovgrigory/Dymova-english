@@ -17,7 +17,7 @@ function runMark(path, startingConsent) {
   return {window,calls,handlers,setConsent(v){consent=v;}};
 }
 function linkClick(handler, href) {
-  handler({target:{closest(selector){assert.equal(selector,"[data-seo-online] a[href]");
+  handler({target:{closest(selector){assert.equal(selector,"[data-seo-online] a[href], a[data-seo-online][href]");
     return {getAttribute(name){assert.equal(name,"href");return href;}};}}});
 }
 const pilot=runMark("/blog-vpr-po-anglijskomu-4-klass","accept");
@@ -40,6 +40,21 @@ for(const initial of [null,"decline","accept"]){
   online.window.FXBOnlineFunnel.mark("lead_ok");
   assert.equal(online.calls.length,initial==="accept"?2:1);
   assert.deepEqual(online.calls.at(-1),[109945462,"params",{fxb_online_funnel_v1:"lead_ok"}]);
+}
+for(const path of ["/blog-present-simple-dlya-roditelej","/blog-domashka-po-anglijskomu-roditel-bez-yazyka"]){
+  const parent=runMark(path,"decline");
+  assert.equal(typeof parent.handlers.click,"function");
+  linkClick(parent.handlers.click,"/online-zanyatiya");
+  assert.equal(parent.calls.length,0);
+  parent.setConsent("accept");
+  linkClick(parent.handlers.click,"/online-zanyatiya?private=never");
+  linkClick(parent.handlers.click,"https://other.invalid/");
+  assert.equal(parent.calls.length,0);
+  linkClick(parent.handlers.click,"/online-zanyatiya");
+  linkClick(parent.handlers.click,"/online-zanyatiya");
+  parent.window.FXBOnlineFunnel.mark("form_open");
+  parent.window.FXBOnlineFunnel.mark("lead_ok");
+  assert.deepEqual(parent.calls, [[109945462,"params",{fxb_online_funnel_v1:"program_click"}]]);
 }
 assert.equal(runMark("/not-online","accept").window.FXBOnlineFunnel,undefined);
 

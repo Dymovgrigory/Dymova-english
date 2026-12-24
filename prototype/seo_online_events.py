@@ -12,10 +12,11 @@ ONLINE = frozenset((
 ))
 LINK_PILOT = frozenset(("blog-vpr-po-anglijskomu-4-klass",
     "blog-present-simple-detyam", "spotlight-5-klass",
-    "blog-kak-prohodit-urok-onlajn"))
+    "blog-kak-prohodit-urok-onlajn", "blog-present-simple-dlya-roditelej",
+    "blog-domashka-po-anglijskomu-roditel-bez-yazyka"))
 MODAL = 'id="fxb-zayavka-modal"'
 FORM = 'id="fxbZform"'
-SCRIPT = '<script src="/wow/foxi-online-funnel.js" defer></script>\n'
+SCRIPT = '<script src="/wow/foxi-online-funnel.js?v=20261224-parent1" defer></script>\n'
 FOOTER_SCRIPT = '<script>\n(function(){\n  if(window.__fxbMainZayavkaBound)return;'
 OPEN = "fxbZvForm.hidden=false;fxbZvThx.hidden=true;fxbZ.hidden=false;document.body.style.overflow='hidden';"
 SUCCESS = "if(data&&data.ok){window.fxbZSuccess();}"

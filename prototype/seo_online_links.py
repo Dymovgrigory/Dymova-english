@@ -35,7 +35,37 @@ PAGES = {
         'Он не заменяет диагностику с методистом.</p>'),
 }
 
+# These two parent guides already contain suitable programme links. Reuse them;
+# don't add another advertising block or change forms, URLs, or CRM routing.
+PARENT_LINKS = {
+    "blog-present-simple-dlya-roditelej": (
+        ('<a class="fh-button fh-button-primary" href="/online-zanyatiya">Посмотреть онлайн-программы</a>',
+         '<a class="fh-button fh-button-primary" data-seo-online="parent-present-hero" href="/online-zanyatiya">Посмотреть онлайн-программы</a>'),
+        ('<a href="/online-zanyatiya">Английский онлайн — по всей России <span aria-hidden="true">→</span></a>',
+         '<a data-seo-online="parent-present-related" href="/online-zanyatiya">Английский онлайн — по всей России <span aria-hidden="true">→</span></a>'),
+        ('<h2>Попробуйте живой онлайн-урок бесплатно</h2><p>Если нужно определить уровень ребёнка, методист поможет подобрать программу на бесплатной диагностике.</p>',
+         '<h2>Первый онлайн-урок бесплатно</h2><p>Выберите программу по возрасту ребёнка. Если не знаете, с чего начать, приходите на бесплатную диагностику с методистом.</p>'),
+        ('<a class="fh-button fh-button-primary" href="/online-zanyatiya">Узнать об онлайн-занятиях</a>',
+         '<a class="fh-button fh-button-primary" data-seo-online="parent-present-final" href="/online-zanyatiya">Программы и бесплатный урок</a>'),
+    ),
+    "blog-domashka-po-anglijskomu-roditel-bez-yazyka": (
+        ('<a href="/online-zanyatiya">Английский онлайн — по всей России</a>',
+         '<a data-seo-online="parent-homework-related" href="/online-zanyatiya">Онлайн-занятия: первый урок бесплатно</a>'),
+    ),
+}
+
+def _reuse_parent_links(alias, content):
+    for old, new in PARENT_LINKS[alias]:
+        if content.count(new) == 1 and old not in content:
+            continue
+        if new in content or content.count(old) != 1:
+            raise ValueError(f"Reviewed parent CTA changed: {alias}; check before building")
+        content = content.replace(old, new, 1)
+    return content
+
 def inject(alias, content):
+    if alias in PARENT_LINKS:
+        return _reuse_parent_links(alias, content)
     if alias not in PAGES:
         return content
     anchor, addition = PAGES[alias]

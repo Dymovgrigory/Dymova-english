@@ -17,7 +17,8 @@
   }
   var PILOT = [
     "/blog-vpr-po-anglijskomu-4-klass", "/blog-present-simple-detyam",
-    "/spotlight-5-klass", "/blog-kak-prohodit-urok-onlajn"
+    "/spotlight-5-klass", "/blog-kak-prohodit-urok-onlajn",
+    "/blog-present-simple-dlya-roditelej", "/blog-domashka-po-anglijskomu-roditel-bez-yazyka"
   ];
   var path = window.location.pathname.replace(/\/$/, "");
   var isOnline = ONLINE.indexOf(path) !== -1;
@@ -47,7 +48,7 @@
   document.addEventListener("click", function (event) {
     var target = event.target;
     if (!target || typeof target.closest !== "function") return;
-    var link = target.closest("[data-seo-online] a[href]");
+    var link = target.closest("[data-seo-online] a[href], a[data-seo-online][href]");
     if (!link) return;
     // Read only the link's static href to validate membership. Never transmit it.
     if (ONLINE.indexOf(link.getAttribute("href")) !== -1) mark("program_click");
