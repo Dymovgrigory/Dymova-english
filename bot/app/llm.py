@@ -192,14 +192,20 @@ async def _complete_with_provider(
             except Exception:
                 logger.exception("LLM provider=%s invalid JSON", provider.label)
                 return None
-            choices = data.get("choices") or []
-            if not choices:
-                logger.error("LLM provider=%s returned no choices", provider.label)
+            # HTTP 200 is not sufficient: proxies can return null, arrays,
+            # error envelopes, or a null message instead of assistant text.
+            # Treat an invalid shape like any failed provider, so the cascade
+            # still reaches the configured reserve. Never log response bodies.
+            choices = data.get("choices") if isinstance(data, dict) else None
+            first = choices[0] if isinstance(choices, list) and choices else None
+            message = first.get("message") if isinstance(first, dict) else None
+            content = message.get("content") if isinstance(message, dict) else None
+            if not isinstance(content, str) or not content.strip():
+                logger.warning("LLM provider=%s returned no valid assistant text", provider.label)
                 return None
-            content = choices[0].get("message", {}).get("content", "")
             if raw:
-                return (content or "").strip() or None
-            reply = _clean_response(content or "").strip() or None
+                return content.strip() or None
+            reply = _clean_response(content).strip() or None
             if reply and not allow_english and not _mostly_russian(reply):
                 logger.warning("LLM provider=%s returned mostly-English text", provider.label)
                 return None

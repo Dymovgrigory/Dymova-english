@@ -845,17 +845,24 @@ def _remember_deeplink(user_id: str, platform: str, text: str) -> None:
     logger.info("deeplink: source=%s user_id=%s", ",".join(utm), user_id)
 
 
-async def _telegram_homework_text(telegram, chat_id, conv, task_text: str) -> str:
+async def _homework_text_reply(client, chat_id, conv, task_text: str, *, channel: str) -> str:
     """Keep the homework conversation active when the tutor asks for a retry."""
     store = get_store()
     conv.awaiting_homework = False
     store.save(conv)
     try:
         reply = await _reply_while_alive(
-            telegram, chat_id, lambda: explain_homework_text(task_text)
+            client, chat_id, lambda: explain_homework_text(task_text)
         )
-    except Exception:
-        logger.exception("telegram: не удалось разобрать текст домашнего задания")
+    except Exception as exc:
+        # The exception message may contain provider/request details.
+        tb = exc.__traceback__
+        while tb is not None and tb.tb_next is not None:
+            tb = tb.tb_next
+        location = (f"{tb.tb_frame.f_code.co_name}:{tb.tb_lineno}"
+                    if tb is not None else "unknown")
+        logger.warning("%s: не удалось разобрать текст домашнего задания (%s at %s)",
+                       channel, type(exc).__name__, location)
         reply = None
     if not reply:
         # Fallback explicitly asks for a reformulated task. It must reach
@@ -864,6 +871,10 @@ async def _telegram_homework_text(telegram, chat_id, conv, task_text: str) -> st
         store.save(conv)
         return HOMEWORK_TEXT_FALLBACK
     return reply
+
+
+async def _telegram_homework_text(telegram, chat_id, conv, task_text: str) -> str:
+    return await _homework_text_reply(telegram, chat_id, conv, task_text, channel="telegram")
 
 
 async def _process_telegram_update(update: dict, telegram) -> None:
@@ -1474,11 +1485,9 @@ async def _process_update(update: dict, update_type: str, max_client) -> None:
             conv = get_store().get(user_id)
             task_text = _homework_task_text(text)
             if task_text:
-                conv.awaiting_homework = False
-                get_store().save(conv)
-                reply = await _reply_while_alive(
-                    max_client, user_id, lambda: explain_homework_text(task_text)
-                ) or HOMEWORK_TEXT_FALLBACK
+                reply = await _homework_text_reply(
+                    max_client, user_id, conv, task_text, channel="max"
+                )
             else:
                 conv.awaiting_homework = True
                 get_store().save(conv)
@@ -1488,11 +1497,9 @@ async def _process_update(update: dict, update_type: str, max_client) -> None:
         elif get_store().get(user_id).awaiting_homework and I.detect_intent(text) in (None, I.QUESTION):
             # Ждали задание после приглашения — пришёл текст без триггеров.
             conv = get_store().get(user_id)
-            conv.awaiting_homework = False
-            get_store().save(conv)
-            reply = await _reply_while_alive(
-                max_client, user_id, lambda: explain_homework_text(text)
-            ) or HOMEWORK_TEXT_FALLBACK
+            reply = await _homework_text_reply(
+                max_client, user_id, conv, text, channel="max"
+            )
             await _send_max_logged(max_client, user_id, reply, crm_ctx, buttons=_link_button_rows(text, reply) or None)
         elif low in ("/menu", "меню"):
             await _send_max_logged(max_client, user_id, "Чем помочь? 😊", crm_ctx, buttons=_main_menu(user_id))
