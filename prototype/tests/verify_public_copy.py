@@ -359,6 +359,18 @@ if __name__=="__main__":
         if not all(x in source for x in expected) or any(x in source for x in forbidden):
             bad.append((route,"stale exam planning or archive title"))
     print("Five exam planning pages and both indexes verified")
+    halfyear_checks={
+        "blog-ege-po-anglijskomu-za-polgoda": (("четыре вопроса по объявлению","42 задания","индивидуально (2 500 ₽ за 60 минут)"),("в мини-группе и индивидуально","база хотя бы A2")),
+        "blog-oge-po-anglijskomu-za-polgoda": (("шесть вопросов телефонного опроса","38 заданий","индивидуально (2 500 ₽ за 60 минут)"),("в мини-группе и индивидуально","база хотя бы A2")),
+        "blog-probely-po-anglijskomu-10-klass": (("Английский в 10 классе: как восполнить пробелы","К ЕГЭ готовим индивидуально"),("мини-группы до 7 человек","Личное письмо и эссе требуют структуры")),
+        "blog-probely-po-anglijskomu-11-klass": (("Как помочь одиннадцатикласснику подготовиться к ЕГЭ","Для системной индивидуальной подготовки"),("Для системной подготовки в группе до 7 человек","Первые две–три недели:</b> закрыть самые дорогие дыры")),
+        "blog": (("План подготовки к ЕГЭ по английскому на шесть месяцев","План подготовки к ОГЭ по английскому на шесть месяцев"),()),
+    }
+    for route,(expected,forbidden) in halfyear_checks.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected) or any(x in source for x in forbidden):
+            bad.append((route,"stale half-year exam guidance"))
+    print("Four half-year and high-school exam guides verified")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
