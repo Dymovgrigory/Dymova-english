@@ -9,7 +9,7 @@ import json
 import sqlite3
 import threading
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from app.config import settings
@@ -107,6 +107,9 @@ class Conversation:
     # текстовое сообщение без слов-триггеров считаем самим заданием и сразу
     # разбираем в режиме тьютора, а не общей консультацией.
     awaiting_homework: bool = False
+    active_homework_task: str = ""
+    active_homework_reply: str = ""
+    active_homework_at: str = ""
     # Идентификация по номеру телефона (разделы 2/6 спеки approach-1):
     # student_id — ученик из read-model BigBen, к которому привязан номер;
     # identify_state — шаг сценария ("await_contact" | "await_child_name" |
@@ -388,10 +391,43 @@ def _conv_from_dict(d: dict) -> Conversation:
         reg_nudges=d.get("reg_nudges", 0),
         lead_submitted_at=d.get("lead_submitted_at", ""),
         awaiting_homework=d.get("awaiting_homework", False),
+        active_homework_task=d.get("active_homework_task", "") or "",
+        active_homework_reply=d.get("active_homework_reply", "") or "",
+        active_homework_at=d.get("active_homework_at", "") or "",
         student_id=int(d.get("student_id") or 0),
         identify_state=d.get("identify_state", ""),
         identify_candidates=d.get("identify_candidates", []) or [],
     )
+
+
+ACTIVE_HOMEWORK_CONTEXT_TTL_MIN = 10
+
+
+def active_homework_context(conv: Conversation) -> tuple[str, str] | None:
+    if not conv.active_homework_reply or not conv.active_homework_at:
+        return None
+    try:
+        at = datetime.fromisoformat(conv.active_homework_at)
+    except (ValueError, TypeError):
+        return None
+    if at.tzinfo is None:
+        at = at.replace(tzinfo=timezone.utc)
+    age = datetime.now(timezone.utc) - at
+    if not timedelta(0) <= age <= timedelta(minutes=ACTIVE_HOMEWORK_CONTEXT_TTL_MIN):
+        return None
+    return conv.active_homework_task, conv.active_homework_reply
+
+
+def set_active_homework_context(conv: Conversation, task_text: str, reply: str) -> None:
+    conv.active_homework_task = task_text[:4000]
+    conv.active_homework_reply = reply[:5000]
+    conv.active_homework_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def clear_active_homework_context(conv: Conversation) -> None:
+    conv.active_homework_task = ""
+    conv.active_homework_reply = ""
+    conv.active_homework_at = ""
 
 
 def _resolve_db_path() -> str:
