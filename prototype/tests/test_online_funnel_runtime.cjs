@@ -56,6 +56,13 @@ for(const path of ["/blog-present-simple-dlya-roditelej","/blog-domashka-po-angl
   parent.window.FXBOnlineFunnel.mark("lead_ok");
   assert.deepEqual(parent.calls, [[109945462,"params",{fxb_online_funnel_v1:"program_click"}]]);
 }
+const hub=runMark("/online-zanyatiya","decline");
+linkClick(hub.handlers.click,"/onlajn-anglijskij-7-10-let");
+assert.equal(hub.calls.length,0);
+hub.setConsent("accept");
+linkClick(hub.handlers.click,"/onlajn-anglijskij-dlya-detej-8-let");
+linkClick(hub.handlers.click,"/onlajn-anglijskij-7-10-let");
+assert.deepEqual(hub.calls,[[109945462,"params",{fxb_online_funnel_v1:"program_click"}]]);
 assert.equal(runMark("/not-online","accept").window.FXBOnlineFunnel,undefined);
 
 function fakeNode(value=""){
@@ -97,7 +104,7 @@ async function runForm(fixture, responseOk, compact) {
   };
   const context={window,document,location:{pathname:"/online-zanyatiya"},fetch};
   vm.runInNewContext(fixture,context);
-  const z={getAttribute(key){return key==="data-fxb-subject"?"Первое бесплатное пробное занятие онлайн":"mock";}};
+  const z={getAttribute(key){return key==="data-fxb-subject"?"Первое бесплатное пробное занятие онлайн":key==="data-fxb-window"?"Стоимость":"mock";}};
   const e={target:{closest(s){return s==="[data-fxb-zayavka]"?z:null;}},preventDefault(){}};
   handlers.click[0](e);
   assert.deepEqual(marks,["form_open"]);
@@ -109,6 +116,7 @@ async function runForm(fixture, responseOk, compact) {
   assert.equal(calls[0].url,"https://bot.dymova-english.ru/api/lead");
   assert.equal(calls[0].body.fio_parent,"MOCK_Name");
   assert.equal(calls[0].body.course,"Первое бесплатное пробное занятие онлайн");
+  assert(calls[0].body.comment.startsWith("Стоимость"),"Existing section must be delivered in CRM detail");
   assert(calls[0].body.source.includes("Первое бесплатное пробное занятие онлайн"));
   assert(!("price" in calls[0].body));
   if(compact)assert.equal(calls[0].body.age,"MOCK_Age");

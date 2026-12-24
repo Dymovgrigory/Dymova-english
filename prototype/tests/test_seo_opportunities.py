@@ -127,7 +127,7 @@ class TestFreeOnlineTrial(unittest.TestCase):
         active=(seo_online_events.ONLINE-{"podderzhivayushchie-online"}) | {"geo/"+c for c in cities}
         for alias in active:
             page=build.read(aliases[alias])
-            self.assertEqual(page.count(subject),2 if "foxi-hub-v2" in page else 1,alias)
+            self.assertEqual(page.count(subject),3 if alias=="online-zanyatiya" else (2 if "foxi-hub-v2" in page else 1),alias)
             self.assertIn("Записаться на первый бесплатный пробный онлайн-урок",page,alias)
             self.assertNotRegex(page,r"1[ \u00a0]?125\s*₽",alias)
         # Seasonal summer program has an offer, but no promise to reserve a slot now.
@@ -146,7 +146,16 @@ class TestFreeOnlineTrial(unittest.TestCase):
         self.assertEqual(raw.count('class="fh-hero"'),1)
         self.assertNotIn('class="fxb-hero"',raw)
         self.assertEqual(raw.count(seo_online_events.MODAL),1)
-        self.assertIn('href="#fh-hero"',raw)
+        self.assertNotIn('href="#fh-hero">Узнать, как записаться',raw)
+        self.assertIn('data-fxb-window="Стоимость" role="button" tabindex="0">Записаться на бесплатный онлайн-урок',raw)
+        self.assertIn('class="fh-grid" data-seo-online="hub-age-bands"',raw)
+        self.assertIn('class="fh-age-extra" data-seo-online="hub-age-years"',raw)
+        self.assertEqual(len(re.findall(r'<a class="fh-age" href="/onlajn-anglijskij-(?:5-6|7-10|11-14|15-17)-let"',raw)),4)
+        for age in range(5,13):
+            self.assertIn(f'href="/onlajn-anglijskij-dlya-detej-{age}-let"',raw)
+        mod=raw[raw.index('<!--FXB-ZAYAVKA-START-->'):]
+        for field in ("ChildName","BirthDate","Course","Experience","Name","Phone"):
+            self.assertIn(f'name="{field}"',mod)
         self.assertIn('class="fh-faq"',raw)
         self.assertIn('class="fh-price-grid"',raw)
         self.assertIn('class="fh-age"',raw)
