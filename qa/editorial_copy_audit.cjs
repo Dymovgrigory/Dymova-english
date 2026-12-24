@@ -205,6 +205,15 @@ const pages = {
           assert.equal(await page.locator("[data-ps-fallback]").isVisible(),false);
           assert.equal(await page.locator("[data-ps-practice]").isVisible(),true);
         }
+        // Shared labels are ordinary Russian; all existing link targets stay intact.
+        for(const [selector,label] of [[".fxb-maxbot","Бот в MAX"],[".fxb-nav-lk","Личный кабинет"]]){
+          for(const el of await page.locator(selector).all()){
+            assert.equal((await el.textContent()).trim(),label,route+" navigation label");
+          }
+        }
+        for(const el of await page.locator(".fxb-breadcrumbs").all()){
+          assert.equal(await el.getAttribute("aria-label"),"Навигация по разделам",route+" breadcrumb label");
+        }
         const found=await page.evaluate(expected=>{
           const normalize=s=>s.replace(/\s+/g," ").trim();
           return expected.map(text=>{

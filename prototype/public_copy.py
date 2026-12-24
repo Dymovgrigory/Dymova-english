@@ -10,6 +10,11 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 REVISIONS = {
+    # Shared navigation and accessibility captions, only visitor-facing text.
+    "Max Bot": "Бот в MAX",
+    "Написать в Max": "Написать в MAX",
+    "Вход в ЛК": "Личный кабинет",
+    "Хлебные крошки": "Навигация по разделам",
     # The old choice-of-school article exposed search marketing strategy.
     # Replace it with practical guidance for families, keeping links and facts.
     "Как выбрать онлайн-школу английского для ребёнка и не купить бренд": "Как выбрать онлайн-школу английского для ребёнка",

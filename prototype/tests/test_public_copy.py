@@ -291,4 +291,14 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(public_copy.polish(revised,revise),revised)
         self.assertIsNone(r.reviser("policy"))
 
+    def test_shared_navigation_has_plain_russian_labels(self):
+        original='<nav aria-label="Хлебные крошки"><a href="/lk" title="Вход в ЛК">Вход в ЛК</a><a href="https://max.ru/id_bot" data-fxb-subject="Max Bot">Max Bot</a><button>Написать в Max</button></nav><blockquote>Max Bot</blockquote>'
+        revised=public_copy.polish(original)
+        self.assertIn('aria-label="Навигация по разделам"',revised)
+        self.assertIn('href="/lk" title="Личный кабинет">Личный кабинет',revised)
+        self.assertIn('data-fxb-subject="Max Bot">Бот в MAX',revised)
+        self.assertIn("Написать в MAX",revised)
+        self.assertIn("<blockquote>Max Bot</blockquote>",revised)
+        self.assertEqual(public_copy.polish(revised),revised)
+
 if __name__=='__main__': unittest.main()
