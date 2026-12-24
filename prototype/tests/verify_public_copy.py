@@ -407,6 +407,18 @@ if __name__=="__main__":
         if not all(x in source for x in expected) or any(x in source for x in forbidden):
             bad.append((route,"stale middle-school learning copy"))
     print("Four middle-school guides and blog index verified")
+    preschool_checks={
+        "blog-chto-dolzhen-umet-rebenok-pered-1-klassom": (("Что полезно уметь ребёнку перед первым классом","не обязательные требования для зачисления","7 000 ₽"),("просидеть 30–35 минут","закрываются спокойно, в игровом формате")),
+        "blog-chto-dolzhen-znat-pervoklassnik": (("Что полезно знать ребёнку перед первым классом","Актуальные правила приёма узнавайте у выбранной школы"),("школа обязана принять любого ребёнка","по ФГОС школа принимает")),
+        "blog-gotov-li-rebenok-k-shkole": (("Не нужно подсчитывать выполненные пункты","Когда полезна дополнительная поддержка"),("9–10 — всё в порядке","Красные флаги")),
+        "blog-podgotovka-k-shkole-matematika-i-gramota": (("Математика: с чего начать","7 000 ₽"),("Педагоги первого класса единодушны","плюс английский как бонус")),
+        "blog": (("Что полезно уметь ребёнку перед первым классом","Что полезно знать ребёнку перед первым классом"),()),
+    }
+    for route,(expected,forbidden) in preschool_checks.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected) or any(x in source for x in forbidden):
+            bad.append((route,"stale school readiness copy"))
+    print("Four preschool guides and blog index verified")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")

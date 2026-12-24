@@ -342,4 +342,14 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(public_copy.polish(revised,revise),revised)
         self.assertIsNone(r.reviser("policy"))
 
+    def test_preschool_guidance_not_an_admissions_test(self):
+        import public_copy_round26 as r
+        original='<h1>Что должен уметь ребёнок перед 1 классом: чек-лист готовности</h1><a href="/preparation">Подготовка</a>'
+        revise=r.reviser("blog-chto-dolzhen-umet-rebenok-pered-1-klassom")
+        revised=public_copy.polish(original,revise)
+        self.assertIn("Что полезно уметь ребёнку перед первым классом",revised)
+        self.assertIn('href="/preparation"',revised)
+        self.assertEqual(public_copy.polish(revised,revise),revised)
+        self.assertIsNone(r.reviser("policy"))
+
 if __name__=='__main__': unittest.main()
