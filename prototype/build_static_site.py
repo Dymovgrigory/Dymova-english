@@ -39,6 +39,7 @@ import seo_opportunities
 import seo_online_links
 import seo_online_events
 import online_time_converter
+import online_lesson_guide
 import seo_diagnostic_bridge
 import blog_rtb
 import christmas_campaign
@@ -887,6 +888,7 @@ def main() -> None:
         content = seo_opportunities.inject(alias, content)
         content = seo_online_links.inject(alias, content)
         content = online_time_converter.inject(alias, content)
+        content = online_lesson_guide.inject(alias, content)
         content = blog_check.inject(alias, content)
         meta = dict(seo_meta.get(alias, {}))
         if not meta.get("title") or not meta.get("description"):

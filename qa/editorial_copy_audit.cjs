@@ -127,7 +127,7 @@ const pages = {
   "/video/igra-flashlight-nazyvaem-slovo-na-kartochke-f2744/": ["Хотите узнать больше о занятиях? На бесплатной диагностике педагог оценит знания и предложит подходящую программу."],
   "/video/pedagog-igraet-s-malyshami-na-myagkom-kovre-2fadd/": ["Хотите узнать больше о занятиях? На бесплатной диагностике педагог оценит знания и предложит подходящую программу."],
   "/video/rabota-v-parah-voprosy-i-otvety-na-2d102/": ["Хотите узнать больше о занятиях? На бесплатной диагностике педагог оценит знания и предложит подходящую программу."],
-  "/blog-kak-prohodit-urok-onlajn/": ["Подготовка к уроку", "Задания и разговорная практика"],
+  "/blog-kak-prohodit-urok-onlajn/": ["Подготовка к уроку", "Задания и разговорная практика", "Пример урока на 60 минут", "О чём спросить после пробного урока"],
   "/blog-skolko-stoyat-onlajn-zanyatiya-anglijskim/": ["Стоимость онлайн-занятий в Фоксинбурге", "Что уточнить перед оплатой"],
   "/blog-kak-proverit-uroven/": ["Как проверить знания английского у ребёнка дома за 20 минут", "Когда лучше обратиться к методисту"],
   "/blog-effektivnost-onlajn/": ["С какого возраста можно заниматься онлайн", "Преимущества занятий из дома"],
@@ -269,6 +269,17 @@ const pages = {
             }
           },selector);
           assert.deepEqual(observed,{declined:0,calls:[[109945462,"params",{fxb_online_funnel_v1:"program_click"}]]});
+        }
+        if(route==="/blog-kak-prohodit-urok-onlajn/"){
+          const cards=page.locator("#fox-lesson-example .fh-proof");
+          assert.equal(await cards.count(),4);
+          for(const el of await cards.all()){
+            assert.equal(await el.isVisible(),true);
+            const geometry=await el.evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth,padding:parseFloat(getComputedStyle(e).paddingLeft)}));
+            assert(geometry.scroll<=geometry.width+1 && geometry.padding>=12,JSON.stringify(geometry));
+          }
+          assert.equal(await page.locator('#fox-lesson-parent-checklist a[href="/probnoe-zanyatie"]').count(),1);
+          assert.equal(await page.locator("#fxb-zayavka-modal").count(),1);
         }
         if(route==="/blog-onlajn-anglijskij-chasovye-poyasa/"){
           const widget=page.locator("#online-time-tool");
