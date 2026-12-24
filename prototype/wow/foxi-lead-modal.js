@@ -15,6 +15,12 @@
       if (/уровня английского/i.test(subject)) return "Проверка уровня английского";
       return "Бесплатная диагностика знаний";
     }
+    // On these national city pages, the existing subject is an internal
+    // routing value used by the "Бесплатная диагностика" button.
+    if (/^Запись онлайн из [^()]+ \(geo-страница\)$/i.test(subject) &&
+        /^\/geo\/(moskva|sankt-peterburg|novosibirsk|ekaterinburg|kazan|nizhnij-novgorod|chelyabinsk|samara|omsk|rostov-na-donu)\/?$/.test(window.location.pathname)) {
+      return "Бесплатная онлайн-диагностика";
+    }
     if (/geo-страница/i.test(subject)) return /онлайн/i.test(subject) ? "Запись на онлайн-занятия" : "Запись на занятия";
     if (/^Вопрос со страницы/i.test(subject)) return "Задать вопрос";
     if (/^Знакомство со школой/i.test(subject)) return "Познакомиться со школой";
@@ -49,7 +55,7 @@
           title.textContent = displayTitle(subject.value);
           var sub = current.querySelector(".fxb-zview--form .fxb-zsub");
           if (sub) {
-            sub.textContent = /диагностик/i.test(subject.value)
+            sub.textContent = /диагностик/i.test(title.textContent) || /диагностик/i.test(subject.value)
               ? "Оставьте контакты. Администратор перезвонит и согласует время встречи."
               : "Оставьте контакты. Мы перезвоним, ответим на вопросы и подберём удобное время.";
           }

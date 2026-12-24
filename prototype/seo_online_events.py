@@ -1,10 +1,16 @@
 """Scoped online form correctness and consent-gated visit-parameter hooks.
 
-Only the 14 verified online landing routes are modified. Preserve full form
+Only the verified 14 landing and 10 national city routes are modified. Preserve full form
 fields on pages with an embedded unit; footer-only age pages retain their
 shorter existing form, with a correct age range. No new API or CRM writes.
 """
-ONLINE = frozenset((
+GEO = frozenset("geo/" + slug for slug in (
+    "moskva", "sankt-peterburg", "novosibirsk", "ekaterinburg", "kazan",
+    "nizhnij-novgorod", "chelyabinsk", "samara", "omsk", "rostov-na-donu",
+))
+GEO_LINK = '<a href="/online-zanyatiya">Английский для детей с 5 лет <span aria-hidden="true">→</span></a>'
+GEO_LINK_MARKED = GEO_LINK.replace('<a ', '<a data-seo-online="geo-program" ', 1)
+ONLINE = GEO | frozenset((
     "online-zanyatiya", "podderzhivayushchie-online",
     "onlajn-anglijskij-5-6-let", "onlajn-anglijskij-7-10-let",
     "onlajn-anglijskij-11-14-let", "onlajn-anglijskij-15-17-let",
@@ -17,7 +23,7 @@ LINK_PILOT = frozenset(("blog-vpr-po-anglijskomu-4-klass",
     "blog-frazy-na-anglijskom-dlya-detej", "blog-transkripciya-dlya-detej", "test-uroven"))
 MODAL = 'id="fxb-zayavka-modal"'
 FORM = 'id="fxbZform"'
-SCRIPT = '<script src="/wow/foxi-online-funnel.js?v=20261224-parent2" defer></script>\n'
+SCRIPT = '<script src="/wow/foxi-online-funnel.js?v=20261224-geo1" defer></script>\n'
 FOOTER_SCRIPT = '<script>\n(function(){\n  if(window.__fxbMainZayavkaBound)return;'
 OPEN = "fxbZvForm.hidden=false;fxbZvThx.hidden=true;fxbZ.hidden=false;document.body.style.overflow='hidden';"
 SUCCESS = "if(data&&data.ok){window.fxbZSuccess();}"
@@ -92,6 +98,8 @@ def prepare(alias, content, footer):
     """Return source-specific content/footer; do not modify unrelated routes."""
     if alias not in ONLINE:
         return content, footer
+    if alias in GEO:
+        content = _one(content, GEO_LINK, GEO_LINK_MARKED)
     if content.count(MODAL) == 1:
         content = _patch_form(content, compact=False)
         footer = _remove_footer_modal(footer)

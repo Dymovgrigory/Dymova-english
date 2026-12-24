@@ -64,6 +64,18 @@ hub.setConsent("accept");
 linkClick(hub.handlers.click,"/onlajn-anglijskij-dlya-detej-8-let");
 linkClick(hub.handlers.click,"/onlajn-anglijskij-7-10-let");
 assert.deepEqual(hub.calls,[[109945462,"params",{fxb_online_funnel_v1:"program_click"}]]);
+for(const slug of ["moskva","sankt-peterburg","novosibirsk","ekaterinburg","kazan","nizhnij-novgorod","chelyabinsk","samara","omsk","rostov-na-donu"]){
+  const geo=runMark("/geo/"+slug+"/","decline");
+  linkClick(geo.handlers.click,"/online-zanyatiya");
+  geo.window.FXBOnlineFunnel.mark("form_open");
+  assert.equal(geo.calls.length,0);
+  geo.setConsent("accept");
+  geo.window.FXBOnlineFunnel.mark("form_open");
+  linkClick(geo.handlers.click,"/online-zanyatiya");
+  geo.window.FXBOnlineFunnel.mark("lead_ok");
+  assert.deepEqual(geo.calls,["form_open","program_click","lead_ok"].map(v=>[109945462,"params",{fxb_online_funnel_v1:v}]));
+}
+assert.equal(runMark("/geo/himki","accept").window.FXBOnlineFunnel,undefined);
 assert.equal(runMark("/not-online","accept").window.FXBOnlineFunnel,undefined);
 
 function fakeNode(value=""){
@@ -136,3 +148,22 @@ async function runForm(fixture, responseOk, compact) {
  }
  console.log("Consent gate, fixed payload, actual modal open, single mocked request and true/false response tests passed");
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+// Modal display regression: all ten national city routes.
+const src=fs.readFileSync(require("node:path").join(require("node:path").dirname(process.argv[3]),"foxi-lead-modal.js"),"utf8");
+function titleFor(path,subject){
+ const title={textContent:""},sub={textContent:""},route={value:subject},box={scrollTop:99};
+ const modal={hidden:false,querySelector(s){return ({".fxb-zbox":box,".fxb-zview--form .fxb-ztitle":title,".fxb-zview--form .fxb-zsub":sub,'[name="Предмет"]':route})[s]||null}};
+ const doc={querySelectorAll:()=>[modal],body:{classList:{toggle(){}}}};
+ vm.runInNewContext(src,{document:doc,window:{location:{pathname:path}},MutationObserver:class{observe(){}}});
+ assert.equal(route.value,subject);assert.equal(box.scrollTop,0);
+ return {title:title.textContent,sub:sub.textContent};
+}
+for(const slug of ["moskva","sankt-peterburg","novosibirsk","ekaterinburg","kazan","nizhnij-novgorod","chelyabinsk","samara","omsk","rostov-na-donu"]){
+ let diag=titleFor("/geo/"+slug+"/","Запись онлайн из Москва (geo-страница)");
+ assert.equal(diag.title,"Бесплатная онлайн-диагностика");assert.match(diag.sub,/Администратор/);
+ assert.equal(titleFor("/geo/"+slug,"Первое бесплатное пробное занятие онлайн").title,"Бесплатный пробный онлайн-урок");
+}
+assert.equal(titleFor("/geo/himki/","Запись онлайн из Москва (geo-страница)").title,"Запись на онлайн-занятия");
+assert.equal(titleFor("/geo/moskva/","Запись на занятия").title,"Запись на занятия");
+console.log("10 national routes: distinct diagnostic/trial headings, payload untouched; unrelated route unchanged");
