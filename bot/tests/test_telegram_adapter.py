@@ -46,7 +46,7 @@ class FakeHttpxResponse:
     def __init__(self, status_code=200, text="ok", json_data=None):
         self.status_code = status_code
         self.text = text
-        self._json_data = json_data or {}
+        self._json_data = {"ok": True, "result": {}} if json_data is None else json_data
 
     def json(self):
         return self._json_data

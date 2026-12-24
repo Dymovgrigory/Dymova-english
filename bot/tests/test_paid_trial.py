@@ -152,6 +152,10 @@ def test_paid_booking_webhook_confirms(client, monkeypatch):
 
 
 def test_booking_status_polling(client, monkeypatch):
+    from unittest.mock import AsyncMock
+    # No payment has been received; the status check must remain fully synthetic.
+    find = AsyncMock(return_value=None)
+    monkeypatch.setattr(billing, "cp_find_payment", find)
     _seed(60)
     monkeypatch.setattr(booking, "_fresh_group", lambda gid: _async_fresh(gid))
     r = client.post("/api/platform/booking", json={
@@ -161,6 +165,7 @@ def test_booking_status_polling(client, monkeypatch):
     r = client.get(f"/api/platform/booking/{bid}")
     assert r.json()["status"] == "awaiting_payment"
     assert "phone" not in r.json()  # PII не отдаём
+    find.assert_awaited_once()
 
 
 def test_diagnostics_flow(client, monkeypatch):

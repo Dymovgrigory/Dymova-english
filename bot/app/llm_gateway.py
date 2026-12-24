@@ -104,14 +104,16 @@ class LLMGateway:
         vault: PiiVault | None = None,
         temperature: float | None = None,
         max_tokens: int | None = None,
+        preserve_text: bool = False,
     ) -> str | None:
-        """Свободный текстовый ответ модели, назначенной на роль."""
+        """Свободный ответ; preserve_text сохраняет учебные цитаты и абзацы."""
         outgoing = redact_messages(vault, messages) if vault else messages
         reply = await self._call(
             role,
             outgoing,
             temperature=temperature,
             max_tokens=max_tokens,
+            raw=preserve_text,
         )
         if reply is None:
             return None

@@ -27,6 +27,7 @@ from typing import Optional
 import httpx
 
 from app.config import settings
+from app.message_text import split_plain_text
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +36,8 @@ _INITIAL_BACKOFF = 0.5
 # Дольше держать пользователя в ожидании бессмысленно — лучше честный фолбэк.
 _MAX_RETRY_AFTER = 30.0
 _REQUEST_TIMEOUT = 30.0
+# Official MAX NewMessageBody text field limit is 4000 characters.
+MAX_MESSAGE_CHARS = 4000
 
 
 def link_button(text: str, url: str) -> dict:
@@ -197,9 +200,16 @@ class MaxClient:
                 try:
                     body = resp.json()
                 except Exception:
-                    # Успешный ответ без тела — это не ошибка доставки.
+                    # Keep the established empty-success contract. A nonempty
+                    # invalid response, unlike an empty successful body, is unconfirmed.
+                    if resp.content:
+                        return None, "MAX вернул некорректный ответ"
                     return {}, None
-                return (body if isinstance(body, dict) else {}), None
+                if not isinstance(body, dict):
+                    return None, "MAX вернул некорректный ответ"
+                if method == "POST" and path == "/messages" and (body.get("error") or body.get("code")):
+                    return None, "MAX не подтвердил доставку"
+                return body, None
 
             if resp.status_code == 429:
                 wait = _retry_after(resp) or delay
@@ -317,23 +327,30 @@ class MaxClient:
         Id сообщения в ответе платформы нужен CRM для жизненного цикла
         доставки; описание ошибки — чтобы менеджер видел причину недоставки.
         """
-        body: dict = {"text": text}
-        if buttons:
-            body["attachments"] = keyboard(buttons)
-        result, error = await self._request_ext(
-            "POST", "/messages", params={"user_id": user_id}, json_body=body
-        )
-        if result is None:
-            return False, None, error or "send failed"
-        # Формат ответа POST /messages: {"message": {... "id"/"mid" ...}} либо
-        # плоское тело — берём то, что платформа реально вернула.
-        container = result.get("message") if isinstance(result.get("message"), dict) else result
-        external_id = None
-        for key in ("id", "mid", "message_id"):
-            if container.get(key):
-                external_id = str(container[key])
-                break
-        return True, external_id, None
+        chunks = split_plain_text(text, MAX_MESSAGE_CHARS)
+        if not chunks:
+            return False, None, "пустой текст"
+        delivered = False
+        external_id: str | None = None
+        first_error: str | None = None
+        for index, chunk in enumerate(chunks):
+            body: dict = {"text": chunk}
+            if buttons and index == len(chunks) - 1:
+                body["attachments"] = keyboard(buttons)
+            result, error = await self._request_ext(
+                "POST", "/messages", params={"user_id": user_id}, json_body=body
+            )
+            if result is None:
+                first_error = first_error or error or "send failed"
+                continue
+            delivered = True
+            container = result.get("message") if isinstance(result.get("message"), dict) else result
+            for key in ("id", "mid", "message_id"):
+                if container.get(key):
+                    external_id = str(container[key])
+                    break
+        complete = delivered and first_error is None
+        return complete, external_id, None if complete else (first_error or "send failed")
 
     async def send_to_chat(
         self,

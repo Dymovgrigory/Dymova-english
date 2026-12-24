@@ -26,6 +26,10 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr("app.config.settings.TELEGRAM_POLLING", False)
     monkeypatch.setattr("app.config.settings.BILLING_RECONCILE_ENABLED", False)
     monkeypatch.setattr("app.config.settings.BIGBEN_INTERNAL_TOKEN", "tok")
+    # Startup refresh is independent of this payment scenario; don't call a real CRM.
+    from app.platform import group_meta_sync
+    from unittest.mock import AsyncMock
+    monkeypatch.setattr(group_meta_sync, "sync_group_meta", AsyncMock(return_value=None))
     monkeypatch.setattr("app.config.settings.CRM_AUTO_INCOME_ENABLED", True)
     monkeypatch.setattr("app.config.settings.TRIAL_PAID", True)
     bb_store._local.conn = None

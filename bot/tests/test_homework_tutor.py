@@ -128,7 +128,7 @@ async def test_explain_homework_text_uses_gateway(monkeypatch):
     calls = []
 
     class FakeGateway:
-        async def complete(self, role, messages, *, temperature=None, max_tokens=None, vault=None):
+        async def complete(self, role, messages, *, temperature=None, max_tokens=None, vault=None, preserve_text=False):
             calls.append((role, messages, temperature, max_tokens))
             return "Правило: глагол to be..."
 

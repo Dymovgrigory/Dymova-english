@@ -732,7 +732,14 @@ async def _slow_notice(telegram, chat_id) -> None:
         logger.debug("telegram: не удалось отправить промежуточный статус", exc_info=True)
 
 
-async def _reply_while_alive(client, chat_id, produce):
+def _homework_reply_timeout() -> float:
+    # The tutor bypasses ai_core's normal reply deadline; cap it independently.
+    # Leave time for the messenger to actually deliver the final response.
+    value = float(getattr(settings, "REPLY_TIMEOUT_SEC", 60.0) or 60.0)
+    return max(1.0, min(value, 65.0))
+
+
+async def _reply_while_alive(client, chat_id, produce, *, timeout: float | None = None):
     """Выполняет produce(), показывая пользователю, что бот жив.
 
     Работает и для Telegram, и для MAX: индикатор «печатает» включается
@@ -742,7 +749,9 @@ async def _reply_while_alive(client, chat_id, produce):
     typing = asyncio.create_task(_keep_typing(client, chat_id))
     notice = asyncio.create_task(_slow_notice(client, chat_id))
     try:
-        return await produce()
+        if timeout is None:
+            return await produce()
+        return await asyncio.wait_for(produce(), timeout=timeout)
     finally:
         for task in (typing, notice):
             task.cancel()
@@ -857,7 +866,8 @@ async def _homework_text_reply(client, chat_id, conv, task_text: str, *, channel
     store.save(conv)
     try:
         reply = await _reply_while_alive(
-            client, chat_id, lambda: explain_homework_text(task_text)
+            client, chat_id, lambda: explain_homework_text(task_text),
+            timeout=_homework_reply_timeout(),
         )
     except Exception as exc:
         # The exception message may contain provider/request details.
@@ -902,7 +912,8 @@ async def _maybe_homework_followup(client, chat_id, conv, text: str) -> str | No
     task, prior = context
     try:
         reply = await _reply_while_alive(
-            client, chat_id, lambda: explain_homework_followup(task, prior, text)
+            client, chat_id, lambda: explain_homework_followup(task, prior, text),
+            timeout=_homework_reply_timeout(),
         )
     except Exception as exc:
         logger.warning("Homework follow-up failed (%s)", type(exc).__name__)
@@ -919,6 +930,18 @@ async def _maybe_homework_followup(client, chat_id, conv, text: str) -> str | No
 
 
 async def _process_telegram_update(update: dict, telegram) -> None:
+    # Message-level ordering includes homework, which does not use ai_core's
+    # internal conversation lock. Callbacks still acknowledge immediately.
+    message = update.get("message") or update.get("edited_message") or {}
+    chat_id = (message.get("chat") or {}).get("id")
+    if update.get("callback_query") or chat_id is None:
+        await _process_telegram_update_unlocked(update, telegram)
+        return
+    async with runtime.conversation_lock("ingress:telegram", str(chat_id)):
+        await _process_telegram_update_unlocked(update, telegram)
+
+
+async def _process_telegram_update_unlocked(update: dict, telegram) -> None:
     runtime.set_request_id(runtime.new_request_id())
     if update.get("callback_query"):
         try:
@@ -1083,8 +1106,14 @@ async def _handle_telegram_photo(message: dict, chat_id, telegram) -> None:
         last_name=str(sender.get("last_name") or ""),
         username=str(sender.get("username") or ""),
     )
+    conv = get_store().get(f"tg:{chat_id}", platform=TELEGRAM_PLATFORM)
+    def await_corrected_task():
+        clear_active_homework_context(conv)
+        conv.awaiting_homework = True
+        get_store().save(conv)
     download = getattr(telegram, "download_file", None)
     if not callable(download):
+        await_corrected_task()
         # Клиент без скачивания файлов (старая сборка, урезанный адаптер) —
         # не повод отвечать пользователю ошибкой.
         await telegram.send_message(
@@ -1093,8 +1122,14 @@ async def _handle_telegram_photo(message: dict, chat_id, telegram) -> None:
             "так смогу помочь точнее.",
         )
         return
-    image = await download(file_id, MAX_HOMEWORK_IMAGE_BYTES)
+    try:
+        image = await asyncio.wait_for(download(file_id, MAX_HOMEWORK_IMAGE_BYTES),
+                                       timeout=_homework_reply_timeout())
+    except Exception as exc:
+        logger.warning("Telegram homework photo download failed (%s)", type(exc).__name__)
+        image = None
     if not image:
+        await_corrected_task()
         await telegram.send_message(
             chat_id,
             "Не получилось открыть это фото. Пришлите, пожалуйста, снимок "
@@ -1102,17 +1137,22 @@ async def _handle_telegram_photo(message: dict, chat_id, telegram) -> None:
         )
         return
 
-    explanation = await _reply_while_alive(
-        telegram, chat_id, lambda: explain_homework_image(image, "image/jpeg", note)
-    )
+    try:
+        explanation = await _reply_while_alive(
+            telegram, chat_id, lambda: explain_homework_image(image, "image/jpeg", note),
+            timeout=_homework_reply_timeout(),
+        )
+    except Exception as exc:
+        logger.warning("Telegram homework photo generation failed (%s)", type(exc).__name__)
+        explanation = None
     if not explanation:
+        await_corrected_task()
         await telegram.send_message(
             chat_id,
             "Не смог разобрать задание по фото. Напишите, пожалуйста, текстом, "
             "что именно нужно сделать — помогу разобраться.",
         )
         return
-    conv = get_store().get(f"tg:{chat_id}", platform=TELEGRAM_PLATFORM)
     conv.awaiting_homework = False
     set_active_homework_context(conv, note, explanation)
     get_store().save(conv)
@@ -1444,7 +1484,7 @@ async def _handle_max_homework_image(
         return await explain_homework_image(image_bytes, content_type, note)
 
     try:
-        explanation = await _reply_while_alive(max_client, user_id, produce)
+        explanation = await _reply_while_alive(max_client, user_id, produce, timeout=_homework_reply_timeout())
     except Exception:
         # Do not log exception details: they may contain signed media URLs.
         logger.warning("MAX homework image processing failed")
@@ -1463,6 +1503,16 @@ async def _handle_max_homework_image(
 
 
 async def _process_update(update: dict, update_type: str, max_client) -> None:
+    message = update.get("message") or update
+    user_id = _extract_user_id(message)
+    if update_type != "message_created" or not user_id or group_chat.is_group_message(message):
+        await _process_update_unlocked(update, update_type, max_client)
+        return
+    async with runtime.conversation_lock("ingress:max", user_id):
+        await _process_update_unlocked(update, update_type, max_client)
+
+
+async def _process_update_unlocked(update: dict, update_type: str, max_client) -> None:
     if update_type == "bot_started":
         user_id = _extract_user_id(update)
         if user_id:
