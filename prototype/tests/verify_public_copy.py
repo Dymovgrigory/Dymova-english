@@ -321,6 +321,19 @@ if __name__=="__main__":
         if not all(x in source for x in expected) or any(x in source for x in forbidden):
             bad.append((route,"stale oral exam or course copy"))
     print("Current oral exam descriptions and course metadata verified")
+    study_checks={
+        "blog-leksika-ege": ("Фиксированного количества слов для 60 или 80 баллов нет.",),
+        "blog-ege-na-80-ballov": ("Результат ЕГЭ нельзя напрямую переводить в уровень A1–C2.","ответы на вопросы интервьюера"),
+        "blog-god-podgotovki-k-ege-plan": ("письменное высказывание по таблице или диаграмме","четыре вопроса по объявлению"),
+        "blog-audirovanie-ege": ("Структура ЕГЭ по английскому 2027",),
+        "blog-oshibki-oge": ("Структура ОГЭ по английскому 2027",),
+        "blog": ("Какие слова нужны на ЕГЭ по английскому: темы кодификатора ФИПИ",),
+    }
+    for route,expected in study_checks.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected):
+            bad.append((route,"missing current exam study guidance"))
+    print("Exam preparation guidance checked without invented vocabulary thresholds")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
