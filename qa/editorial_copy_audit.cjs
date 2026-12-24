@@ -10,7 +10,8 @@ const pages = {
   "/": ["вместе с Фоксинбургом!", "Как начать обучение в Фоксинбурге", "Помогаем разобраться со школьными заданиями"],
   "/about/": ["Наши принципы обучения", "Связь с родителями"],
   "/diagnostika/": ["и рекомендации по обучению"],
-  "/online-zanyatiya/": ["Частые вопросы родителей", "Приходите на бесплатный онлайн-урок", "Попробовать онлайн-урок бесплатно", "Проверить уровень с методистом", "Записаться на бесплатный онлайн-урок"],
+  "/online-zanyatiya/": ["Частые вопросы родителей", "Приходите на бесплатный онлайн-урок", "Попробовать онлайн-урок бесплатно", "Проверить уровень с методистом", "Записаться на бесплатный онлайн-урок", "Сверьте местное и московское время"],
+  "/blog-onlajn-anglijskij-chasovye-poyasa/": ["Сверьте время урока"],
   "/probnoe-zanyatie/": ["Знакомство с уроком", "Стоимость первого занятия", "Попробовать онлайн-урок бесплатно"],
   "/tseny/": ["Бесплатная диагностика", "Скидка при оплате за год", "Налоговый вычет"],
   "/kursy-anglijskogo-dlya-detej/": ["Программа на несколько лет"],
@@ -269,6 +270,21 @@ const pages = {
           },selector);
           assert.deepEqual(observed,{declined:0,calls:[[109945462,"params",{fxb_online_funnel_v1:"program_click"}]]});
         }
+        if(route==="/blog-onlajn-anglijskij-chasovye-poyasa/"){
+          const widget=page.locator("#online-time-tool");
+          assert.equal(await widget.count(),1);
+          assert.equal(await widget.locator("[data-time-controls]").isVisible(),true);
+          assert.equal(await widget.locator("[data-time-fallback]").isVisible(),false);
+          const zone=widget.locator("[data-time-zone]"), mode=widget.locator("[data-time-mode]"), clock=widget.locator("[data-time-clock]");
+          await zone.selectOption("9");await mode.selectOption("moscow");await clock.fill("23:15");
+          assert.equal(await widget.locator("[data-time-value]").innerText(),"08:15 по местному времени");
+          assert.equal(await widget.locator("[data-time-day]").innerText(),"На следующий день");
+          await mode.selectOption("local");await clock.fill("00:30");
+          assert.equal(await widget.locator("[data-time-value]").innerText(),"15:30 по Москве");
+          assert.equal(await widget.locator("[data-time-day]").innerText(),"В предыдущий день");
+          assert.equal(await widget.locator("[data-time-zone] option").count(),11);
+          assert.ok(await widget.evaluate(e=>{const r=e.getBoundingClientRect();return [...e.querySelectorAll("select,input")].every(x=>{const b=x.getBoundingClientRect();return b.left>=r.left&&b.right<=r.right+1})}));
+        }
         // Shared labels are ordinary Russian; all existing link targets stay intact.
         for(const [selector,label] of [[".fxb-maxbot","Бот в MAX"],[".fxb-nav-lk","Личный кабинет"]]){
           for(const el of await page.locator(selector).all()){
@@ -312,6 +328,13 @@ const pages = {
       assert.equal(await page.locator("[data-ps-fallback]").isVisible(),true);
       assert.equal(await page.locator("[data-ps-practice]").isVisible(),false);
       console.log("Present Simple browser fallback verified with JS enabled and disabled");
+      await page.goto(origin+"/blog-onlajn-anglijskij-chasovye-poyasa/",{waitUntil:"domcontentloaded"});
+      assert.equal(await page.locator("[data-time-fallback]").isVisible(),true);
+      assert.equal(await page.locator("[data-time-controls]").isVisible(),false);
+      await page.locator("#online-time-tool summary").click();
+      assert.equal(await page.locator("#online-time-tool details li").count(),11);
+      assert.equal(await page.locator("#online-time-tool details li").last().isVisible(),true);
+      console.log("Time converter browser and readable no-JS table verified");
     } finally { await nojs.close(); }
   }finally{await browser.close();}
   fs.writeFileSync(path.join(output,"report.json"),JSON.stringify(rows,null,2));
