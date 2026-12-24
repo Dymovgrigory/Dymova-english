@@ -372,4 +372,14 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(public_copy.polish(revised,revise),revised)
         self.assertIsNone(r.reviser("policy"))
 
+    def test_parent_support_without_pressure(self):
+        import public_copy_round29 as r
+        old='<h2>6 приёмов, которые реально работают</h2><a href="/mladshie-shkolniki">Курс</a>'
+        revise=r.reviser("blog-motivaciya-rebenka")
+        revised=public_copy.polish(old,revise)
+        self.assertIn("Шесть способов поддержать интерес",revised)
+        self.assertIn('href="/mladshie-shkolniki"',revised)
+        self.assertEqual(public_copy.polish(revised,revise),revised)
+        self.assertIsNone(r.reviser("policy"))
+
 if __name__=='__main__': unittest.main()
