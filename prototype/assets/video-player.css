@@ -1,0 +1,54 @@
+/* Shared Foxinburg video styling: the owner's rounded reference frame. */
+.fx-video-frame,.fx-video-preview {
+  position:relative; display:block; box-sizing:border-box; min-width:0;
+  width:100%; overflow:hidden; isolation:isolate; container-type:inline-size;
+  border:2px solid #2b2038; border-radius:clamp(16px,3.25vw,48px);
+  background:#211a2c; box-shadow:0 24px 52px -25px rgba(57,40,82,.48);
+}
+.fx-video-frame video {
+  display:block; width:100%; max-width:100%; height:auto; object-fit:contain;
+  background:#211a2c;
+}
+.fx-video-frame .fx-video-play,.fx-video-preview .fx-video-preview-play {
+  position:absolute; z-index:2; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:clamp(44px,17cqw,152px); aspect-ratio:1; height:auto; padding:0; margin:0!important; line-height:0;
+  display:grid; place-items:center; box-sizing:border-box; border:0;
+  border-radius:50%; color:#fff; background:rgba(47,44,40,.80);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  box-shadow:0 6px 22px rgba(0,0,0,.16);
+}
+.fx-video-frame .fx-video-play { cursor:pointer; touch-action:manipulation; }
+.fx-video-frame .fx-video-play[hidden] { display:none!important; }
+.fx-video-frame .fx-video-play:focus-visible { outline:3px solid white; outline-offset:-5px; }
+.fx-video-frame .fx-video-play:hover,.fx-video-preview:hover .fx-video-preview-play { background:rgba(40,36,36,.92); }
+.fx-video-frame .fx-video-play svg,.fx-video-preview .fx-video-preview-play svg { display:block; width:43%; height:43%; margin-left:5%; }
+.fx-video-preview { margin:0!important; padding:0!important; aspect-ratio:16/9; border-width:1.5px; border-radius:clamp(12px,1.8vw,26px); box-shadow:0 14px 32px -20px rgba(57,40,82,.55); }
+.fx-video-preview img { display:block!important; width:100%!important; height:100%!important; aspect-ratio:unset!important; object-fit:contain!important; border-radius:0!important; background:#211a2c!important; }
+.fx-video-preview .fx-video-preview-play { width:clamp(28px,19cqw,76px); pointer-events:none; }
+a:focus-visible .fx-video-preview { outline:3px solid #7b4fc0; outline-offset:3px; }
+/* Existing parent layouts: keep portrait reviews and article caption columns. */
+html #fxb-page .fxb-video { overflow:visible; border:0; border-radius:0; background:transparent; box-shadow:none; }
+#fxb-page .fxb-video .fx-video-frame video,.fxv-main .fx-video-frame video { border-radius:0; box-shadow:none; }
+.fxb-lm-v .fx-video-frame { max-width:300px; }
+.fxb-lm-v.is-land .fx-video-frame { max-width:520px; }
+.fxb-lm-v .fx-video-frame video { border-radius:0; box-shadow:none; max-width:100%; }
+html #fxb-vreviews .fxb-vr-card { overflow:visible; background:transparent; box-shadow:none; }
+#fxb-vreviews .fxb-vr-card .fx-video-frame { height:100%; border-radius:20px; }
+#fxb-vreviews .fxb-vr-card .fx-video-frame video { width:100%; height:100%; object-fit:contain; }
+html #fxb-page.foxi-hub-v2 .fh-video-main { border:0; background:transparent; overflow:visible; }
+#fxb-page .fh-video-main .fx-video-frame video { border-radius:0; box-shadow:none; }
+html #fxb-lesson-videos .lv-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
+html #fxb-lesson-videos .lv-img { overflow:visible; background:transparent; border-radius:0; aspect-ratio:auto; }
+html #fxb-lesson-videos .lv-img i { display:none; }
+html #fxb-lesson-videos .lv-card:hover img { transform:none; }
+html #fxb-lesson-videos .lv-t { margin-top:12px; }
+html .fxv-grid { grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); }
+html #fxb-team .fxb-tvmod-box,html #fxb-page .fxb-vwrap { border:2px solid #2b2038; border-radius:clamp(16px,3vw,36px); box-shadow:0 24px 52px -25px rgba(57,40,82,.48); }
+@media(max-width:900px) { html #fxb-lesson-videos .lv-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; } }
+@media(max-width:600px) {
+  .fxb-lm-v .fx-video-frame,.fxb-lm-v.is-land .fx-video-frame { max-width:100%; }
+  html #fxb-lesson-videos .lv-grid { grid-template-columns:1fr; gap:22px; }
+  html .fxv-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:380px) { html .fxv-grid { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce) { .fx-video-frame,.fx-video-preview { transition:none; } }
