@@ -439,6 +439,18 @@ if __name__=="__main__":
         if not all(x in source for x in expected) or any(x in source for x in forbidden):
             bad.append((route,"stale advice for parents"))
     print("Two parent guides and blog index verified")
+    support_checks={
+        "blog-domashka-po-anglijskomu-roditel-bez-yazyka": (("1. Помогите организовать занятия","2. Повторяйте вместе знакомые слова","3. Помогите проверить письменное задание"),("родительская поддержка упирается в потолок","норма для младших школьников — 20–30 минут","ответ методистов однозначен")),
+        "blog-rebenok-stesnyaetsya": (("Почему ребёнку может быть трудно говорить","Когда стоит поговорить с преподавателем","мини-группах до 7 человек"),("за несколько месяцев регулярных занятий","страх ошибки не включается")),
+        "blog-motivaciya-rebenka": (("Шесть способов поддержать интерес","Когда стоит обсудить формат занятий","Группы до 7 человек"),("6 приёмов, которые реально работают","дальше чинится не мотивация")),
+        "blog-kak-priuchit-rebenka": (("Как познакомить ребёнка с английским дома","Идеи для домашних занятий","Единого срока, за который все дети начнут говорить, нет"),("первые 3–6 месяцев регулярного контакта","это нормальная стадия, называемая периодом молчания")),
+        "blog": (("Как заинтересовать ребёнка английским языком","Как познакомить ребёнка с английским дома"),()),
+    }
+    for route,(expected,forbidden) in support_checks.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected) or any(x in source for x in forbidden):
+            bad.append((route,"stale parent support advice"))
+    print("Four parent support guides and blog index verified")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
