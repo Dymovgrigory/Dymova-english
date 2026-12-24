@@ -41,7 +41,8 @@ for(const initial of [null,"decline","accept"]){
   assert.equal(online.calls.length,initial==="accept"?2:1);
   assert.deepEqual(online.calls.at(-1),[109945462,"params",{fxb_online_funnel_v1:"lead_ok"}]);
 }
-for(const path of ["/blog-present-simple-dlya-roditelej","/blog-domashka-po-anglijskomu-roditel-bez-yazyka"]){
+for(const path of ["/blog-present-simple-dlya-roditelej","/blog-domashka-po-anglijskomu-roditel-bez-yazyka",
+  "/blog-frazy-na-anglijskom-dlya-detej","/blog-transkripciya-dlya-detej","/test-uroven"]){
   const parent=runMark(path,"decline");
   assert.equal(typeof parent.handlers.click,"function");
   linkClick(parent.handlers.click,"/online-zanyatiya");

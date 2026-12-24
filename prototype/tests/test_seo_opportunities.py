@@ -97,6 +97,8 @@ class TestOnlineLinks(unittest.TestCase):
         expected={
             "blog-present-simple-dlya-roditelej":3,
             "blog-domashka-po-anglijskomu-roditel-bez-yazyka":1,
+            "blog-frazy-na-anglijskom-dlya-detej":3,
+            "blog-transkripciya-dlya-detej":3,
         }
         for alias,count in expected.items():
             source=build.read(aliases[alias])
@@ -112,6 +114,19 @@ class TestOnlineLinks(unittest.TestCase):
             self.assertEqual(source.count(seo_online_events.MODAL),result.count(seo_online_events.MODAL))
             with self.assertRaises(ValueError):seo_online_links.inject(alias,"missing reviewed link")
         self.assertEqual(seo_online_events.snippet("kontakty"),"")
+    def test_test_result_option_preserves_quiz_and_diagnostic(self):
+        aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
+        source=build.read(aliases["test-uroven"])
+        output=seo_online_links.inject("test-uroven",source)
+        for old,new in seo_online_links.TEST_LINKS:
+            self.assertEqual(output.count(new),1)
+            output=output.replace(new,old,1)
+        self.assertEqual(output,source)
+        result=seo_online_links.inject("test-uroven",source)
+        self.assertEqual(seo_online_links.inject("test-uroven",result),result)
+        self.assertEqual(result.count('href="/online-zanyatiya"'),source.count('href="/online-zanyatiya"')+1)
+        self.assertEqual(seo_online_events.snippet("test-uroven"),seo_online_events.SCRIPT)
+        with self.assertRaises(ValueError):seo_online_links.inject("test-uroven","missing")
     def test_guard_missing_or_duplicate_anchor(self):
         for alias,(anchor,addition) in seo_online_links.PAGES.items():
             with self.assertRaises(ValueError): seo_online_links.inject(alias,"missing")

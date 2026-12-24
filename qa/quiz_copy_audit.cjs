@@ -37,6 +37,31 @@ const cases=[
    assert.ok((await result.evaluate(e=>{
     const b=e.getBoundingClientRect();return b.left>=-4&&b.right<=innerWidth+4;
    })),c.route+" result extends outside viewport");
+   if(c.route==="test-uroven"){
+    const link=result.locator('[data-seo-online="test-result-online"]');
+    assert.equal(await link.count(),1);
+    assert.equal(await link.getAttribute("href"),"/online-zanyatiya");
+    assert.ok(await link.isVisible());
+    assert.ok((await link.innerText()).includes("Родителям: первый онлайн-урок бесплатно"));
+    assert.equal(await p.locator('[data-seo-online="test-article-online"]').count(),1);
+    const events=await p.evaluate(()=>{
+      const link=document.querySelector('[data-seo-online="test-result-online"]');
+      const calls=[],old=window.ym,key="fxb_cookie_consent_v1",saved=localStorage.getItem(key);
+      const prevent=e=>e.preventDefault();
+      link.addEventListener("click",prevent);
+      try {
+        window.ym=(...args)=>calls.push(args);
+        localStorage.setItem(key,JSON.stringify({v:"decline"})); link.click();
+        const declined=calls.length;
+        localStorage.setItem(key,JSON.stringify({v:"accept"})); link.click();link.click();
+        return {declined,calls};
+      }finally{
+        window.ym=old; if(saved===null)localStorage.removeItem(key);else localStorage.setItem(key,saved);
+        link.removeEventListener("click",prevent);
+      }
+    });
+    assert.deepEqual(events,{declined:0,calls:[[109945462,"params",{fxb_online_funnel_v1:"program_click"}]]});
+   }
    await p.locator("#fxb-qz-again").click();
    assert.equal(await p.locator("#fxb-qz-quiz").isVisible(),true);
    assert.equal((await p.locator("#fxb-qz-counter").innerText()).trim(),`Вопрос 1 из ${c.count}`);

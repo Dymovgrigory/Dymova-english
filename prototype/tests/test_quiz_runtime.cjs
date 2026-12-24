@@ -34,6 +34,10 @@ for(const [file,kind,total] of [['uroven','english',15],['gotov_k_shkole','readi
  }
  assert.equal(ids['fxb-qz-result'].hidden,false);
  assert.deepEqual(events,[]);
+ if(kind==='english' && process.env.FOX_BUILD){
+  assert.match(ids['fxb-qz-result'].innerHTML,/<a data-seo-online="test-result-online" href="\/online-zanyatiya">Родителям: первый онлайн-урок бесплатно<\/a>/);
+  assert.equal((ids['fxb-qz-result'].innerHTML.match(/data-seo-online="test-result-online"/g)||[]).length,1);
+ }
  if(kind!=='format'){assert.equal(out[0][1].length,total);assert.equal(ids['fxb-qz-result'].children.length,1);assert.ok(ids['fxb-qz-result'].children[0].children[2].children.length>0);}
  ids['fxb-qz-result'].diagnostic.click();
  assert.deepEqual(events,[]);
