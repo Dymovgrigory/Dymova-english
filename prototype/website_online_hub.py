@@ -299,8 +299,8 @@ def render(legacy, ages, steps, videos):
 <section class="fh-section" id="fxo-ages">
   <div class="fh-wrap">
     <div class="fh-head"><span class="fh-label">Программы по возрасту</span><h2>Выберите возраст ребёнка</h2>{AGE_INTRO}</div>
-    <div class="fh-grid">{''.join(age_cards)}</div>
-    <div class="fh-age-extra"><p>Подробнее по каждому возрасту:</p><ul class="fh-pills">{year_links}</ul></div>
+    <div class="fh-grid" data-seo-online="hub-age-bands">{''.join(age_cards)}</div>
+    <div class="fh-age-extra" data-seo-online="hub-age-years"><p>Подробнее по каждому возрасту:</p><ul class="fh-pills">{year_links}</ul></div>
   </div>
 </section>
 <section class="fh-section fh-tinted" id="fxb-program">
@@ -346,7 +346,7 @@ def render(legacy, ages, steps, videos):
     <article class="fh-price"><span class="fh-label">Оплата за год</span><h3>Та же программа</h3><div class="fh-price-number">8 200 ₽ <small>/мес.</small></div><p>При оплате за учебный год.</p></article>
     <article class="fh-price"><span class="fh-label">Персональный темп</span><h3>Индивидуально</h3><div class="fh-price-number">2 500 ₽ <small>/час</small></div><p>60 минут с преподавателем, свой график.</p></article>
   </div>
-  <div class="fh-free-box"><div><h3>Первый пробный онлайн-урок — 0 ₽</h3><p>Диагностика с методистом тоже бесплатная, но это отдельная встреча. Время и подходящую группу согласует администратор.</p></div><a class="fh-button fh-button-secondary" href="#fh-hero">Узнать, как записаться</a></div>
+  <div class="fh-free-box"><div><h3>Первый пробный онлайн-урок — 0 ₽</h3><p>Диагностика с методистом тоже бесплатная, но это отдельная встреча. Время и подходящую группу согласует администратор.</p></div>{action("Записаться на бесплатный онлайн-урок", TRIAL_SUBJECT, True, "Стоимость")}</div>
 </div></section>
 <section class="fh-section fh-tinted"><div class="fh-wrap">
   {heading("Как начать","Три шага до занятий","Мы учитываем город и часовой пояс при подборе расписания.")}

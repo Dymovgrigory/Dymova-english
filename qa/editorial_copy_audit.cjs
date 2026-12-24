@@ -10,7 +10,7 @@ const pages = {
   "/": ["вместе с Фоксинбургом!", "Как начать обучение в Фоксинбурге", "Помогаем разобраться со школьными заданиями"],
   "/about/": ["Наши принципы обучения", "Связь с родителями"],
   "/diagnostika/": ["и рекомендации по обучению"],
-  "/online-zanyatiya/": ["Частые вопросы родителей", "Приходите на бесплатный онлайн-урок", "Попробовать онлайн-урок бесплатно", "Проверить уровень с методистом"],
+  "/online-zanyatiya/": ["Частые вопросы родителей", "Приходите на бесплатный онлайн-урок", "Попробовать онлайн-урок бесплатно", "Проверить уровень с методистом", "Записаться на бесплатный онлайн-урок"],
   "/probnoe-zanyatie/": ["Знакомство с уроком", "Стоимость первого занятия", "Попробовать онлайн-урок бесплатно"],
   "/tseny/": ["Бесплатная диагностика", "Скидка при оплате за год", "Налоговый вычет"],
   "/kursy-anglijskogo-dlya-detej/": ["Программа на несколько лет"],
@@ -237,15 +237,18 @@ const pages = {
           assert.equal(await page.locator("[data-ps-fallback]").isVisible(),false);
           assert.equal(await page.locator("[data-ps-practice]").isVisible(),true);
         }
-        if(route==="/blog-present-simple-dlya-roditelej/" || route==="/blog-domashka-po-anglijskomu-roditel-bez-yazyka/"){
-          const links=page.locator('a[data-seo-online^="parent-"]');
-          assert.equal(await links.count(),route.includes("present-simple")?3:1);
+        if(route==="/online-zanyatiya/" || route==="/blog-present-simple-dlya-roditelej/" || route==="/blog-domashka-po-anglijskomu-roditel-bez-yazyka/"){
+          const isHub=route==="/online-zanyatiya/";
+          const selector=isHub?'[data-seo-online^="hub-age-"] a[href]':'a[data-seo-online^="parent-"]';
+          const links=page.locator(selector);
+          assert.equal(await links.count(),isHub?12:route.includes("present-simple")?3:1);
           for(const el of await links.all()){
-            assert.equal(await el.getAttribute("href"),"/online-zanyatiya");
+            if(isHub) assert.match(await el.getAttribute("href"),/^\/onlajn-anglijskij-/);
+            else assert.equal(await el.getAttribute("href"),"/online-zanyatiya");
             assert.equal(await el.isVisible(),true);
           }
-          const observed=await page.evaluate(()=>{
-            const link=document.querySelector('a[data-seo-online^="parent-"]');
+          const observed=await page.evaluate((selector)=>{
+            const link=document.querySelector(selector);
             const calls=[];
             const previous=window.ym, key="fxb_cookie_consent_v1", saved=localStorage.getItem(key);
             const prevent=e=>e.preventDefault();
@@ -262,7 +265,7 @@ const pages = {
               if(saved===null)localStorage.removeItem(key);else localStorage.setItem(key,saved);
               link.removeEventListener("click",prevent);
             }
-          });
+          },selector);
           assert.deepEqual(observed,{declined:0,calls:[[109945462,"params",{fxb_online_funnel_v1:"program_click"}]]});
         }
         // Shared labels are ordinary Russian; all existing link targets stay intact.
