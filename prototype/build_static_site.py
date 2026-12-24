@@ -1060,6 +1060,8 @@ def main() -> None:
     print("public copy:", public_copy.run(out_dir), "файлов")
     import video_player
     print("unified video frames:", video_player.run(out_dir), "файлов")
+    import site_layout
+    print("public card spacing:", site_layout.run(out_dir), "файлов")
 
     # sitemap.xml dates must describe final rendered HTML after humanize.
     # Only retain factual dates when the reviewed page fingerprint matches.

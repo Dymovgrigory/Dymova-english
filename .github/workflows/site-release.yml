@@ -50,6 +50,7 @@ jobs:
           python -B prototype/tests/test_public_copy.py
           python -B prototype/tests/test_number_copy.py
           python -B prototype/tests/test_video_player.py
+          python -B prototype/tests/test_site_layout.py
       - name: Test three local quiz runtimes
         run: FOX_PROTOTYPE="$PWD/prototype" node prototype/tests/test_quiz_runtime.cjs
       - name: Test local Christmas session guard
@@ -62,6 +63,7 @@ jobs:
           python -B prototype/tests/verify_public_urls.py "$RUNNER_TEMP/site"
           python -B prototype/tests/verify_public_copy.py "$RUNNER_TEMP/site"
           python -B prototype/tests/test_video_player.py "$RUNNER_TEMP/site"
+          python -B prototype/tests/test_site_layout.py "$RUNNER_TEMP/site"
           FOX_PROTOTYPE="$PWD/prototype" FOX_BUILD="$RUNNER_TEMP/site" node prototype/tests/test_quiz_runtime.cjs
           python -B -c 'import sys,xml.etree.ElementTree as E; from pathlib import Path; r=E.parse(Path(sys.argv[1])/"sitemap.xml").getroot(); ns="{http://www.sitemaps.org/schemas/sitemap/0.9}"; pages=r.findall(ns+"url"); known=sum(p.find(ns+"lastmod") is not None for p in pages); print("Factual sitemap dates retained:",known,"of",len(pages)); assert known>0' "$RUNNER_TEMP/site"
           find "$RUNNER_TEMP/site" -name .DS_Store -type f -delete

@@ -52,3 +52,29 @@ html #fxb-team .fxb-tvmod-box,html #fxb-page .fxb-vwrap { border:2px solid #2b20
 }
 @media(max-width:380px) { html .fxv-grid { grid-template-columns:1fr; } }
 @media(prefers-reduced-motion:reduce) { .fx-video-frame,.fx-video-preview { transition:none; } }
+
+/* Preview titles stay in the document for accessible link names, but the
+   visible card is only the video poster, as requested on 24 Dec. */
+#fxb-lesson-videos .lv-t,
+.fxv-card > :is(span,small):not(.fx-video-preview),
+.fxo-vid > span:not(.fx-video-preview),
+.fh-age-videos a > span:not(.fx-video-preview),
+.fh-video-list a > span:not(.fx-video-preview) {
+  position:absolute!important; width:1px!important; height:1px!important;
+  padding:0!important; margin:-1px!important; border:0!important; overflow:hidden!important;
+  clip:rect(0,0,0,0)!important; clip-path:inset(50%)!important; white-space:nowrap!important;
+}
+#fxb-lesson-videos .lv-card,.fxv-card,.fxo-vid,.fh-age-videos a,.fh-video-list a { position:relative; min-width:0; }
+html #fxb-page.foxi-age-v2 .fh-age-videos a,
+html #fxb-page.foxi-hub-v2 .fh-video-list a {
+  display:block; padding:0; background:transparent; border:0; border-radius:0;
+}
+html #fxb-page.foxi-hub-v2 .fh-video-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+html #fxb-page.foxi-age-v2 .fh-age-videos { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+@media(max-width:600px){
+  html #fxb-page.foxi-age-v2 .fh-age-videos,
+  html #fxb-page.foxi-hub-v2 .fh-video-list { grid-template-columns:1fr; gap:16px; }
+}
+/* Keep corners close to the reference on different actual frame sizes. */
+.fx-video-frame { border-radius:clamp(18px,2vw,28px); }
+.fx-video-preview { border-radius:clamp(12px,1.6vw,22px); }
