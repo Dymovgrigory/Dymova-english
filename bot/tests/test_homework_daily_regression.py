@@ -89,7 +89,7 @@ def test_context_expiration_and_state_roundtrip():
 
 @pytest.fixture
 def probe():
-    path=Path(__file__).resolve().parents[2]/"deploy/timeweb/monitor/runtime_probe.py"
+    path=Path(__file__).resolve().parents[1]/"monitor/runtime_probe.py"
     spec=importlib.util.spec_from_file_location("runtime_homework_probe",path)
     module=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
