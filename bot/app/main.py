@@ -14,6 +14,7 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 import time
 import uuid
 from urllib.parse import urlsplit
@@ -56,6 +57,8 @@ from app.homework import (
     _strip_markdown,
     explain_homework_image,
     explain_homework_text,
+    explain_homework_followup,
+    HOMEWORK_NEW_TOPIC,
 )
 from app.knowledge.kb import get_kb
 from app.observability import init_sentry
@@ -69,7 +72,8 @@ from app.llm_gateway import (
 )
 from app.max_client import callback_button, get_max, link_button
 from app import miniapp_auth
-from app.memory import Lead, STAGE_HANDOFF, get_store
+from app.memory import (Lead, STAGE_HANDOFF, get_store, active_homework_context,
+                        set_active_homework_context, clear_active_homework_context)
 from app.slack import notify_slack
 from app.telegram_client import get_telegram
 
@@ -849,6 +853,7 @@ async def _homework_text_reply(client, chat_id, conv, task_text: str, *, channel
     """Keep the homework conversation active when the tutor asks for a retry."""
     store = get_store()
     conv.awaiting_homework = False
+    clear_active_homework_context(conv)
     store.save(conv)
     try:
         reply = await _reply_while_alive(
@@ -870,11 +875,47 @@ async def _homework_text_reply(client, chat_id, conv, task_text: str, *, channel
         conv.awaiting_homework = True
         store.save(conv)
         return HOMEWORK_TEXT_FALLBACK
+    set_active_homework_context(conv, task_text, reply)
+    store.save(conv)
     return reply
 
 
 async def _telegram_homework_text(telegram, chat_id, conv, task_text: str) -> str:
     return await _homework_text_reply(telegram, chat_id, conv, task_text, channel="telegram")
+
+
+async def _maybe_homework_followup(client, chat_id, conv, text: str) -> str | None:
+    context = active_homework_context(conv)
+    if not context:
+        return None
+    intent = I.detect_intent(text)
+    # «С обеими частями» in an equation hits the payment-in-parts keyword.
+    # Only disambiguate this explicit educational phrase, not actual pricing.
+    math_question = (intent == I.PRICE
+                     and re.search(r"\bобе(?:ими|их)?\s+част(?:ями|ей|и)\b|\bуравнен|\bравенств", text, re.I)
+                     and not re.search(r"стоимост|сколько\s+стоит|цен[ауые]|оплат|рубл|₽", text, re.I))
+    if intent not in (None, I.QUESTION, I.HOMEWORK) and not math_question:
+        # A recognised business intent must not be intercepted by tutoring.
+        clear_active_homework_context(conv)
+        get_store().save(conv)
+        return None
+    task, prior = context
+    try:
+        reply = await _reply_while_alive(
+            client, chat_id, lambda: explain_homework_followup(task, prior, text)
+        )
+    except Exception as exc:
+        logger.warning("Homework follow-up failed (%s)", type(exc).__name__)
+        reply = None
+    if not reply:
+        return HOMEWORK_TEXT_FALLBACK
+    if HOMEWORK_NEW_TOPIC in reply:
+        clear_active_homework_context(conv)
+        get_store().save(conv)
+        return None
+    set_active_homework_context(conv, task, reply)
+    get_store().save(conv)
+    return reply
 
 
 async def _process_telegram_update(update: dict, telegram) -> None:
@@ -976,6 +1017,7 @@ async def _process_telegram_update(update: dict, telegram) -> None:
             if task_text:
                 reply = await _telegram_homework_text(telegram, chat_id, conv, task_text)
             else:
+                clear_active_homework_context(conv)
                 conv.awaiting_homework = True
                 get_store().save(conv)
                 reply = HOMEWORK_INVITE
@@ -990,11 +1032,13 @@ async def _process_telegram_update(update: dict, telegram) -> None:
             await _send_tg_logged(telegram, chat_id, reply, crm_ctx, buttons=_telegram_buttons(text, reply) or None)
             return
 
-        reply = await _reply_while_alive(
-            telegram,
-            chat_id,
-            lambda: handle_message(user_id, text, platform=TELEGRAM_PLATFORM),
-        )
+        reply = await _maybe_homework_followup(telegram, chat_id, conv, text)
+        if reply is None:
+            reply = await _reply_while_alive(
+                telegram,
+                chat_id,
+                lambda: handle_message(user_id, text, platform=TELEGRAM_PLATFORM),
+            )
         await _send_tg_logged(telegram, chat_id, reply, crm_ctx, buttons=_telegram_buttons(text, reply) or None)
         # Если идентификация ещё не пройдена, рядом с ответом-просьбой должна
         # быть и сама кнопка — иначе клиенту нечем поделиться номером.
@@ -1068,6 +1112,10 @@ async def _handle_telegram_photo(message: dict, chat_id, telegram) -> None:
             "что именно нужно сделать — помогу разобраться.",
         )
         return
+    conv = get_store().get(f"tg:{chat_id}", platform=TELEGRAM_PLATFORM)
+    conv.awaiting_homework = False
+    set_active_homework_context(conv, note, explanation)
+    get_store().save(conv)
     ok = await telegram.send_message(chat_id, explanation)
     crm_ingest.ingest_outbound(crm_ctx, explanation, ai_model=settings.LLM_MODEL, ok=bool(ok))
 
@@ -1402,6 +1450,10 @@ async def _handle_max_homework_image(
         logger.warning("MAX homework image processing failed")
     conv = get_store().get(user_id)
     conv.awaiting_homework = not bool(explanation)
+    if explanation:
+        set_active_homework_context(conv, note, explanation)
+    else:
+        clear_active_homework_context(conv)
     get_store().save(conv)
     reply = explanation or (
         "Не удалось разобрать фото задания. Пришлите снимок ещё раз "
@@ -1489,6 +1541,7 @@ async def _process_update(update: dict, update_type: str, max_client) -> None:
                     max_client, user_id, conv, task_text, channel="max"
                 )
             else:
+                clear_active_homework_context(conv)
                 conv.awaiting_homework = True
                 get_store().save(conv)
                 reply = HOMEWORK_INVITE
@@ -1504,11 +1557,14 @@ async def _process_update(update: dict, update_type: str, max_client) -> None:
         elif low in ("/menu", "меню"):
             await _send_max_logged(max_client, user_id, "Чем помочь? 😊", crm_ctx, buttons=_main_menu(user_id))
         else:
-            reply = await _reply_while_alive(
-                max_client,
-                user_id,
-                lambda: handle_message(user_id, text, platform=PLATFORM),
-            )
+            conv = get_store().get(user_id)
+            reply = await _maybe_homework_followup(max_client, user_id, conv, text)
+            if reply is None:
+                reply = await _reply_while_alive(
+                    max_client,
+                    user_id,
+                    lambda: handle_message(user_id, text, platform=PLATFORM),
+                )
             await _send_max_logged(max_client, user_id, reply, crm_ctx, buttons=_link_button_rows(text, reply) or None)
         return
 
