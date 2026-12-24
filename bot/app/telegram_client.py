@@ -19,6 +19,7 @@ from typing import Any, Optional
 import httpx
 
 from app.config import settings
+from app.message_text import split_plain_text
 
 logger = logging.getLogger(__name__)
 
@@ -35,26 +36,7 @@ ALLOWED_UPDATES = ["message", "edited_message", "callback_query"]
 
 
 def split_message(text: str, limit: int = TELEGRAM_MAX_MESSAGE_CHARS) -> list[str]:
-    """Режет длинный текст на части по границам абзацев/строк/слов."""
-    text = text or ""
-    if len(text) <= limit:
-        return [text] if text else []
-    parts: list[str] = []
-    rest = text
-    while len(rest) > limit:
-        window = rest[:limit]
-        # Ищем ближайшую «красивую» границу с конца окна.
-        for separator in ("\n\n", "\n", ". ", " "):
-            cut = window.rfind(separator)
-            if cut > limit // 2:
-                window = rest[: cut + len(separator)]
-                break
-        parts.append(window.rstrip())
-        rest = rest[len(window):].lstrip()
-    if rest:
-        parts.append(rest)
-    return parts
-
+    return split_plain_text(text, limit)
 
 def _normalize_button(button: dict) -> dict | None:
     """Приводит кнопку внутреннего формата к inline-кнопке Telegram."""
@@ -179,8 +161,15 @@ class TelegramClient:
                 except Exception:
                     logger.error("telegram: %s вернул не-JSON", method)
                     return None, "не-JSON ответ Telegram"
-                result = payload.get("result") if isinstance(payload, dict) else None
-                return (result if isinstance(result, (dict, list)) else {}), None
+                if not isinstance(payload, dict) or payload.get("ok") is not True:
+                    logger.warning("telegram: %s returned an unsuccessful HTTP 200 envelope", method)
+                    return None, "Telegram не подтвердил выполнение запроса"
+                result = payload.get("result")
+                if isinstance(result, (dict, list)):
+                    return result, None
+                if result is True:
+                    return {}, None
+                return None, "Telegram вернул неполный результат"
 
             if resp.status_code == 429:
                 wait = _retry_after(resp) or delay
@@ -249,12 +238,13 @@ class TelegramClient:
                 data["reply_markup"] = json.dumps({"inline_keyboard": rows}, ensure_ascii=False)
             result, error = await self._post_ext("sendMessage", data)
             if result is None:
-                first_error = first_error or error
+                first_error = first_error or error or "send failed"
                 continue
             delivered = True
             if isinstance(result, dict) and result.get("message_id") is not None:
                 external_id = str(result["message_id"])
-        return delivered, external_id, None if delivered else (first_error or "send failed")
+        complete = delivered and first_error is None
+        return complete, external_id, None if complete else (first_error or "send failed")
 
     async def send_contact_request(
         self,

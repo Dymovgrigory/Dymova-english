@@ -84,3 +84,43 @@ def _disable_registration(monkeypatch):
     # persistent (см. memory._resolve_db_path), здесь — явный in-memory.
     monkeypatch.setattr(settings, "DB_PATH", ":memory:")
     monkeypatch.setattr(settings, "STATE_FILE", "")
+
+
+@pytest.fixture(autouse=True)
+def _no_live_external_http(monkeypatch):
+    """Never let ordinary unit tests reach a live CRM, provider or messenger.
+
+    Enforce at the HTTP transport, not just DNS: a configured proxy could
+    otherwise conceal the ultimate external destination from socket guards.
+    A real loopback test server is still allowed. Mocks/MockTransport are
+    unaffected. Fail the test even if application code catches the exception.
+    """
+    import httpx
+    import ipaddress
+
+    attempted = []
+    sync = httpx.HTTPTransport.handle_request
+    asynchronous = httpx.AsyncHTTPTransport.handle_async_request
+
+    def verify(request):
+        host = request.url.host
+        try:
+            local = ipaddress.ip_address(host).is_loopback
+        except ValueError:
+            local = host == "localhost"
+        if not local:
+            attempted.append(request.method)
+            raise AssertionError("External HTTP forbidden in unit tests; use a mock transport")
+
+    def sync_guard(self, request):
+        verify(request)
+        return sync(self, request)
+
+    async def async_guard(self, request):
+        verify(request)
+        return await asynchronous(self, request)
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", sync_guard)
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", async_guard)
+    yield
+    assert not attempted, "Unmocked external HTTP attempted: " + ", ".join(attempted)

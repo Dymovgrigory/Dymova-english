@@ -113,12 +113,31 @@ async def _get_client() -> httpx.AsyncClient:
     return client
 
 
+def _provider_deadline(total_deadline: float, index: int, count: int) -> float:
+    """Reserve time for later providers instead of spending the whole budget on the first."""
+    left = count - index
+    if left <= 1:
+        return total_deadline
+    now = asyncio.get_running_loop().time()
+    remaining = max(0.0, total_deadline - now)
+    share = 0.65 if index == 0 else 1.0 / left
+    return now + remaining * share
+
+
 def _budget_seconds() -> float:
     raw = getattr(settings, "LLM_TOTAL_BUDGET_SEC", 45.0)
     try:
         return max(1.0, float(raw))
     except (TypeError, ValueError):
         return 45.0
+
+
+def _reply_budget_seconds(scale: float) -> float:
+    budget = _budget_seconds() * max(0.1, scale)
+    # A slower vision role must still reach its reserve before the chat's
+    # reply deadline, leaving a small margin for delivery and cleanup.
+    reply_timeout = float(getattr(settings, "REPLY_TIMEOUT_SEC", 60.0) or 60.0)
+    return min(budget, max(1.0, min(reply_timeout, 65.0) - 3.0))
 
 
 async def _complete_with_provider(
@@ -165,22 +184,30 @@ async def _complete_with_provider(
             if request_timeout is None:
                 resp = await client.post(url, headers=headers, json=payload)
             else:
-                resp = await client.post(url, headers=headers, json=payload, timeout=request_timeout)
-        except httpx.RequestError:
+                resp = await asyncio.wait_for(
+                    client.post(url, headers=headers, json=payload, timeout=request_timeout),
+                    timeout=remaining,
+                )
+        except (httpx.RequestError, asyncio.TimeoutError):
             logger.warning(
                 "LLM provider=%s attempt=%s network/timeout error",
                 provider.label,
                 attempt,
-                exc_info=True,
             )
             if attempt < _MAX_ATTEMPTS_PER_PROVIDER:
+                remaining = _remaining(deadline)
+                if remaining is not None and remaining <= delay + min(1.0, float(settings.LLM_TIMEOUT)):
+                    return None
                 await asyncio.sleep(delay)
                 delay *= 2
                 continue
             return None
-        except Exception:
-            logger.exception("LLM provider=%s attempt=%s unexpected error", provider.label, attempt)
+        except Exception as exc:
+            logger.warning("LLM provider=%s attempt=%s unexpected error (%s)", provider.label, attempt, type(exc).__name__)
             if attempt < _MAX_ATTEMPTS_PER_PROVIDER:
+                remaining = _remaining(deadline)
+                if remaining is not None and remaining <= delay + min(1.0, float(settings.LLM_TIMEOUT)):
+                    return None
                 await asyncio.sleep(delay)
                 delay *= 2
                 continue
@@ -190,7 +217,7 @@ async def _complete_with_provider(
             try:
                 data = resp.json()
             except Exception:
-                logger.exception("LLM provider=%s invalid JSON", provider.label)
+                logger.warning("LLM provider=%s invalid JSON", provider.label)
                 return None
             # HTTP 200 is not sufficient: proxies can return null, arrays,
             # error envelopes, or a null message instead of assistant text.
@@ -198,6 +225,9 @@ async def _complete_with_provider(
             # still reaches the configured reserve. Never log response bodies.
             choices = data.get("choices") if isinstance(data, dict) else None
             first = choices[0] if isinstance(choices, list) and choices else None
+            if isinstance(first, dict) and first.get("finish_reason") in ("length", "max_tokens", "content_filter"):
+                logger.warning("LLM provider=%s incomplete or filtered answer", provider.label)
+                return None
             message = first.get("message") if isinstance(first, dict) else None
             content = message.get("content") if isinstance(message, dict) else None
             if not isinstance(content, str) or not content.strip():
@@ -215,23 +245,24 @@ async def _complete_with_provider(
 
         if resp.status_code == 429 or 500 <= resp.status_code <= 599:
             logger.warning(
-                "LLM provider=%s attempt=%s retryable status=%s body=%s",
+                "LLM provider=%s attempt=%s retryable status=%s",
                 provider.label,
                 attempt,
                 resp.status_code,
-                resp.text[:300],
             )
             if attempt < _MAX_ATTEMPTS_PER_PROVIDER:
+                remaining = _remaining(deadline)
+                if remaining is not None and remaining <= delay + min(1.0, float(settings.LLM_TIMEOUT)):
+                    return None
                 await asyncio.sleep(delay)
                 delay *= 2
                 continue
             return None
 
         logger.error(
-            "LLM provider=%s non-retryable status=%s body=%s",
+            "LLM provider=%s non-retryable status=%s",
             provider.label,
             resp.status_code,
-            resp.text[:300],
         )
         return None
 
@@ -277,7 +308,7 @@ class LLMClient:
             return None
         client = await _get_client()
         target_temperature = settings.LLM_TEMPERATURE if temperature is None else temperature
-        deadline = asyncio.get_running_loop().time() + _budget_seconds() * max(0.1, budget_scale)
+        deadline = asyncio.get_running_loop().time() + _reply_budget_seconds(budget_scale)
         for index, provider in enumerate(self.providers):
             if _remaining(deadline) <= 0:
                 logger.warning("LLM: бюджет времени исчерпан, провайдер %s пропущен", provider.label)
@@ -293,7 +324,7 @@ class LLMClient:
                 target_temperature,
                 max_tokens=max_tokens,
                 allow_english=raw,
-                deadline=deadline,
+                deadline=_provider_deadline(deadline, index, len(self.providers)),
                 extra_payload=extra_payload,
                 raw=raw,
             )
@@ -323,13 +354,13 @@ class LLMClient:
             return None
         client = await _get_client()
         # Картинки обрабатываются дольше текста — даём каскаду двойной бюджет.
-        deadline = asyncio.get_running_loop().time() + _budget_seconds() * 2
-        for provider in self.providers:
+        deadline = asyncio.get_running_loop().time() + _reply_budget_seconds(2.0)
+        for index, provider in enumerate(self.providers):
             if _remaining(deadline) <= 0:
                 break
             reply = await _complete_with_provider(
                 client, provider, messages, temperature, max_tokens=max_tokens,
-                allow_english=True, deadline=deadline,
+                allow_english=True, deadline=_provider_deadline(deadline, index, len(self.providers)),
             )
             if reply:
                 return reply
