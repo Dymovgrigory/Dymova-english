@@ -270,4 +270,15 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(public_copy.polish(revised,revise),revised)
         self.assertIsNone(r.reviser("policy"))
 
+    def test_current_ege_written_task_replaces_obsolete_opinion_essay(self):
+        import public_copy_round19 as r
+        original='<h2>Что такое эссе в формате ЕГЭ</h2><b>Противоположная точка зрения:</b><a href="/ege-anglijskij" data-fxb-subject="ЕГЭ">Курс</a>'
+        revise=r.reviser("blog-esse-ege-anglijskij")
+        revised=public_copy.polish(original,revise)
+        self.assertIn("Что проверяют в задании 38",revised)
+        self.assertIn("Сравнение и комментарий:",revised)
+        self.assertIn('href="/ege-anglijskij" data-fxb-subject="ЕГЭ"',revised)
+        self.assertEqual(public_copy.polish(revised,revise),revised)
+        self.assertIsNone(r.reviser("policy"))
+
 if __name__=='__main__': unittest.main()
