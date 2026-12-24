@@ -419,6 +419,16 @@ if __name__=="__main__":
         if not all(x in source for x in expected) or any(x in source for x in forbidden):
             bad.append((route,"stale school readiness copy"))
     print("Four preschool guides and blog index verified")
+    vpr_checks={
+        "blog-kak-podgotovit-k-vpr": (("приказу Рособрнадзора № 901","на основе случайного выбора","Специальная подготовка нужна не всем"),("Обязательно в 4 классе","Результат влияет на отметку, но не на аттестат")),
+        "blog-chto-takoe-vpr": (("с 19 апреля по 21 мая","4–8 и 10 классов","могут использовать результаты для промежуточной аттестации"),("не является основанием для оставления на второй год","Напрямую — нет")),
+        "blog": (("Что такое ВПР по английскому: предметы и сроки на 2027 год",),()),
+    }
+    for route,(expected,forbidden) in vpr_checks.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected) or any(x in source for x in forbidden):
+            bad.append((route,"stale VPR requirements"))
+    print("Current VPR 2027 scope and assessment guidance verified")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")

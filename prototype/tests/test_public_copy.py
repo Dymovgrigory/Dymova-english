@@ -352,4 +352,14 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(public_copy.polish(revised,revise),revised)
         self.assertIsNone(r.reviser("policy"))
 
+    def test_vpr_guidance_is_scoped_and_no_mandatory_english_claim(self):
+        import public_copy_round27 as r
+        original='<p>Обязательно в 4 классе; в 5–7 классах — по решению региона и школы. Точный график на учебный год смотрите на сайте ФИОКО и уточняйте в своей школе.</p><a href="/vpr-anglijskij">Курс</a>'
+        revise=r.reviser("blog-kak-podgotovit-k-vpr")
+        revised=public_copy.polish(original,revise)
+        self.assertIn("на основе случайного выбора",revised)
+        self.assertIn('href="/vpr-anglijskij"',revised)
+        self.assertEqual(public_copy.polish(revised,revise),revised)
+        self.assertIsNone(r.reviser("policy"))
+
 if __name__=='__main__': unittest.main()
