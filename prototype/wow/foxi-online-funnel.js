@@ -18,7 +18,8 @@
   var PILOT = [
     "/blog-vpr-po-anglijskomu-4-klass", "/blog-present-simple-detyam",
     "/spotlight-5-klass", "/blog-kak-prohodit-urok-onlajn",
-    "/blog-present-simple-dlya-roditelej", "/blog-domashka-po-anglijskomu-roditel-bez-yazyka"
+    "/blog-present-simple-dlya-roditelej", "/blog-domashka-po-anglijskomu-roditel-bez-yazyka",
+    "/blog-frazy-na-anglijskom-dlya-detej", "/blog-transkripciya-dlya-detej", "/test-uroven"
   ];
   var path = window.location.pathname.replace(/\/$/, "");
   var isOnline = ONLINE.indexOf(path) !== -1;

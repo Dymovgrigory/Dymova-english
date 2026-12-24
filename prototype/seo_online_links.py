@@ -35,7 +35,7 @@ PAGES = {
         'Он не заменяет диагностику с методистом.</p>'),
 }
 
-# These two parent guides already contain suitable programme links. Reuse them;
+# Parent guides already contain suitable programme links. Reuse them;
 # don't add another advertising block or change forms, URLs, or CRM routing.
 PARENT_LINKS = {
     "blog-present-simple-dlya-roditelej": (
@@ -54,8 +54,38 @@ PARENT_LINKS = {
     ),
 }
 
+# Further parent resources. Keep the original destinations and layout.
+def _article_links(key, description):
+    return (
+        ('<a class="fh-button fh-button-primary" href="/online-zanyatiya">Посмотреть онлайн-программы</a>',
+         '<a class="fh-button fh-button-primary" data-seo-online="parent-' + key + '-hero" href="/online-zanyatiya">Посмотреть онлайн-программы</a>'),
+        ('<a href="/online-zanyatiya">Английский онлайн — по всей России <span aria-hidden="true">→</span></a>',
+         '<a data-seo-online="parent-' + key + '-related" href="/online-zanyatiya">Английский онлайн — по всей России <span aria-hidden="true">→</span></a>'),
+        ('<h2>Попробуйте живой онлайн-урок бесплатно</h2><p>Если нужно определить уровень ребёнка, методист поможет подобрать программу на бесплатной диагностике.</p>',
+         '<h2>Первый онлайн-урок бесплатно</h2><p>' + description + '</p>'),
+        ('<a class="fh-button fh-button-primary" href="/online-zanyatiya">Узнать об онлайн-занятиях</a>',
+         '<a class="fh-button fh-button-primary" data-seo-online="parent-' + key + '-final" href="/online-zanyatiya">Программы и бесплатный урок</a>'),
+    )
+
+PARENT_LINKS.update({
+    "blog-frazy-na-anglijskom-dlya-detej": _article_links("phrases",
+        "Хотите, чтобы ребёнок начал использовать знакомые фразы в разговоре? Посмотрите онлайн-программы по возрасту. Если не уверены в уровне, приходите на бесплатную диагностику."),
+    "blog-transkripciya-dlya-detej": _article_links("sounds",
+        "Если ребёнок путается при чтении английских слов, познакомьтесь с онлайн-программами. На бесплатной диагностике педагог поможет определить, с чего начать."),
+})
+
+# The test is also used by adults and children. Keep its result and diagnostic
+# action intact. This is a separate optional link for parents in the existing
+# result link row, not a form, gate or transmission of the test score.
+TEST_LINKS = (
+    ('<a href="/online-zanyatiya">онлайн-занятия</a> с той же методикой.',
+     '<a data-seo-online="test-article-online" href="/online-zanyatiya">онлайн-занятия для детей</a> с той же методикой.'),
+    ('+ l.links.map(function(ln){ return \'<a href="\' + ln[0] + \'">\' + ln[1] + \'</a>\'; }).join(\'\')\n      + \'</div>\'',
+     '+ l.links.map(function(ln){ return \'<a href="\' + ln[0] + \'">\' + ln[1] + \'</a>\'; }).join(\'\')\n      + \'<a data-seo-online="test-result-online" href="/online-zanyatiya">Родителям: первый онлайн-урок бесплатно</a>\'\n      + \'</div>\''),
+)
+
 def _reuse_parent_links(alias, content):
-    for old, new in PARENT_LINKS[alias]:
+    for old, new in (TEST_LINKS if alias == "test-uroven" else PARENT_LINKS[alias]):
         if content.count(new) == 1 and old not in content:
             continue
         if new in content or content.count(old) != 1:
@@ -64,7 +94,7 @@ def _reuse_parent_links(alias, content):
     return content
 
 def inject(alias, content):
-    if alias in PARENT_LINKS:
+    if alias in PARENT_LINKS or alias == "test-uroven":
         return _reuse_parent_links(alias, content)
     if alias not in PAGES:
         return content

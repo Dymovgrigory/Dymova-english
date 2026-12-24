@@ -87,7 +87,8 @@ const pages = {
   "/blog-present-simple-detyam/": ["Проверь себя: 6 предложений"],
   "/blog-schot-na-anglijskom/": ["Как различать thirteen и thirty"],
   "/blog-anglijskij-alfavit-dlya-detej/": ["Как перейти к чтению слов"],
-  "/blog-transkripciya-dlya-detej/": ["Как познакомить ребёнка с транскрипцией"],
+  "/blog-frazy-na-anglijskom-dlya-detej/": ["40 английских фраз для детей", "Первый онлайн-урок бесплатно", "Программы и бесплатный урок"],
+  "/blog-transkripciya-dlya-detej/": ["Как познакомить ребёнка с транскрипцией", "Первый онлайн-урок бесплатно", "Программы и бесплатный урок"],
   "/blog-vpr-po-anglijskomu-4-klass/": ["Как готовиться к ВПР", "Пример плана на четыре недели"],
   "/blog-kriterii-oge-anglijskij/": ["Основные баллы ОГЭ 2027 года"],
   "/blog-present-simple-dlya-roditelej/": ["Три основных правила", "Первый онлайн-урок бесплатно", "Программы и бесплатный урок"],
@@ -237,11 +238,11 @@ const pages = {
           assert.equal(await page.locator("[data-ps-fallback]").isVisible(),false);
           assert.equal(await page.locator("[data-ps-practice]").isVisible(),true);
         }
-        if(route==="/online-zanyatiya/" || route==="/blog-present-simple-dlya-roditelej/" || route==="/blog-domashka-po-anglijskomu-roditel-bez-yazyka/"){
+        if(["/online-zanyatiya/","/blog-present-simple-dlya-roditelej/","/blog-domashka-po-anglijskomu-roditel-bez-yazyka/","/blog-frazy-na-anglijskom-dlya-detej/","/blog-transkripciya-dlya-detej/"].includes(route)){
           const isHub=route==="/online-zanyatiya/";
           const selector=isHub?'[data-seo-online^="hub-age-"] a[href]':'a[data-seo-online^="parent-"]';
           const links=page.locator(selector);
-          assert.equal(await links.count(),isHub?12:route.includes("present-simple")?3:1);
+          assert.equal(await links.count(),isHub?12:route.includes("domashka-po-anglijskomu")?1:3);
           for(const el of await links.all()){
             if(isHub) assert.match(await el.getAttribute("href"),/^\/onlajn-anglijskij-/);
             else assert.equal(await el.getAttribute("href"),"/online-zanyatiya");
