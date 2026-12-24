@@ -301,4 +301,15 @@ class CopyTests(unittest.TestCase):
         self.assertIn("<blockquote>Max Bot</blockquote>",revised)
         self.assertEqual(public_copy.polish(revised),revised)
 
+    def test_halfyear_exam_course_copy_keeps_individual_route(self):
+        import public_copy_round22 as r
+        original='<p> — в мини-группе и индивидуально (2 500 ₽ за час), очно в Долгопрудном или онлайн. Старт — бесплатная диагностика с пробником: после неё вы получите план на оставшиеся месяцы.</p><a href="/ege-anglijskij">Подготовка</a>'
+        revise=r.reviser("blog-ege-po-anglijskomu-za-polgoda")
+        revised=public_copy.polish(original,revise)
+        self.assertIn("индивидуально (2 500 ₽ за 60 минут)",revised)
+        self.assertNotIn("мини-группе",revised)
+        self.assertIn('href="/ege-anglijskij"',revised)
+        self.assertEqual(public_copy.polish(revised,revise),revised)
+        self.assertIsNone(r.reviser("policy"))
+
 if __name__=='__main__': unittest.main()
