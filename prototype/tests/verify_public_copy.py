@@ -334,6 +334,17 @@ if __name__=="__main__":
         if not all(x in source for x in expected):
             bad.append((route,"missing current exam study guidance"))
     print("Exam preparation guidance checked without invented vocabulary thresholds")
+    exam_writing_checks={
+        "blog-esse-ege-anglijskij": (("План высказывания по абзацам","200–250 слов","до 14 первичных баллов","Сравнение и комментарий:","Проблема и решение:"),("эссе-рассуждение","Опровержение:","противоположная точка зрения с её опровержением")),
+        "blog-kriterii-oge-anglijskij": (("100–120 слов","шесть вопросов телефонного опроса","40 секунд","Основные баллы ОГЭ 2027 года"),("Критерии ОГЭ по английскому 2026","Диалог-расспрос:")),
+        "blog-probely-po-anglijskomu-9-klass": (("Как совместить школьную программу и подготовку к ОГЭ","и проходит индивидуально"),("до 10 баллов без улучшения языка","мини-группах до 6–8 человек","говорение, эссе")),
+        "blog": (("Эссе на ЕГЭ по английскому: задание 38 в 2027 году","Критерии ОГЭ по английскому в 2027 году"),("Критерии ОГЭ по английскому 2026",)),
+    }
+    for route,(expected,forbidden) in exam_writing_checks.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected) or any(x in source for x in forbidden):
+            bad.append((route,"stale written exam or grade 9 guidance"))
+    print("Current written exam task, OGE criteria and grade 9 guidance verified")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
