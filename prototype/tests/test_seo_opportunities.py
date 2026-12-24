@@ -334,7 +334,11 @@ class TestFreeOnlineTrial(unittest.TestCase):
         trial=build.read(aliases["probnoe-zanyatie"])
         self.assertIn("Первое пробное онлайн-занятие",trial)
         self.assertNotIn('"price": "1125"',trial)
-        self.assertIn('href="/online-zanyatiya">Записаться на первый бесплатный пробный онлайн-урок',trial)
+        self.assertEqual(trial.count('data-fxb-subject="Первое бесплатное пробное занятие онлайн"'),3)
+        for window in ("Первый экран","Стоимость первого занятия","Финальный блок"):
+            self.assertIn('data-fxb-subject="Первое бесплатное пробное занятие онлайн" data-fxb-window="'+window+'"',trial)
+        self.assertIn('href="/online-zanyatiya">Онлайн-занятия для детей',trial)
+        self.assertEqual(trial.count('data-fxb-subject="Запись на пробное занятие"'),3)
 
 class TestOnlineForm(unittest.TestCase):
     def test_all_24_routes_and_exactly_one_form(self):

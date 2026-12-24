@@ -136,6 +136,45 @@ fs.mkdirSync(out,{recursive:true});
       assert.equal(await page.locator('[data-seo-online="geo-program"]').count(),1);
       assert.equal(posts.length,1,"No extra request from city page");
       console.log("City "+city+": distinct diagnostic/trial labels and original fields PASS");
+      // Mixed trial page: the online actions use the existing full modal;
+      // the paid in-person option must still route separately.
+      await page.goto(origin+"/probnoe-zanyatie/",{waitUntil:"domcontentloaded"});
+      const trialModal=page.locator("#fxb-zayavka-modal");
+      const onlineActions=page.locator('[data-fxb-subject="'+subject+'"]');
+      assert.equal(await onlineActions.count(),3);
+      for(const section of ["Первый экран","Стоимость первого занятия","Финальный блок"]){
+        const a=page.locator('[data-fxb-subject="'+subject+'"][data-fxb-window="'+section+'"]');
+        assert.equal(await a.count(),1);
+        assert.equal(await a.innerText(),"Попробовать онлайн-урок бесплатно");
+        await a.click();
+        const t=trialModal.locator(".fxb-zview--form .fxb-ztitle");
+        await t.waitFor();
+        assert.equal(await t.innerText(),"Бесплатный пробный онлайн-урок");
+        assert.equal(await trialModal.locator('[name="Предмет"]').inputValue(),subject);
+        assert.equal(await trialModal.locator('[name="Раздел"]').inputValue(),section);
+        for(const name of ["ChildName","BirthDate","Course","Experience","Name","Phone"])
+          assert.equal(await trialModal.locator('[name="'+name+'"]').count(),1);
+        if(width===390 && section==="Стоимость первого занятия"){
+          await trialModal.locator('[name="BirthDate"]').fill("2016-02-03");
+          await trialModal.locator('[name="ChildName"]').fill("Synthetic QA");
+          await trialModal.locator('[name="Experience"]').selectOption({index:1});
+          await trialModal.locator('[name="Name"]').fill("Synthetic QA");
+          await trialModal.locator('[name="Phone"]').fill("+70000000000");
+          await trialModal.locator(".fxb-zsubmit").click();
+          await trialModal.locator(".fxb-zview--thanks").waitFor({state:"visible"});
+          assert.equal(posts.length,2);
+          assert.equal(posts[1].course,subject);
+          assert.equal(posts[1].birthday,"2016-02-03");
+          assert(posts[1].comment.startsWith("Стоимость первого занятия;"));
+        }
+        await trialModal.locator(".fxb-modal__x").click();
+      }
+      assert.equal(await page.locator('[data-fxb-subject="Запись на пробное занятие"]').count(),3);
+      await page.locator('[data-fxb-subject="Запись на пробное занятие"]').first().click();
+      assert.equal(await trialModal.locator('[name="Предмет"]').inputValue(),"Запись на пробное занятие");
+      await trialModal.locator(".fxb-modal__x").click();
+      assert.equal(posts.length,width===390?2:1);
+      console.log("Mixed trial page: separate online/paid actions, full fields and mocked price submission PASS");
       await context.close();
     }
   } finally { await browser.close(); }
