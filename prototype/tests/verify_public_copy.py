@@ -345,6 +345,20 @@ if __name__=="__main__":
         if not all(x in source for x in expected) or any(x in source for x in forbidden):
             bad.append((route,"stale written exam or grade 9 guidance"))
     print("Current written exam task, OGE criteria and grade 9 guidance verified")
+    exam_planning_checks={
+        "blog-oge-za-god": (("шесть вопросов телефонного опроса","Сентябрь–октябрь: проверка знаний и повторение"),("диалог-расспрос","Не раньше марта")),
+        "blog-ege-za-god": (("42 задания","письменное высказывание по таблице или диаграмме"),("Язык до B1","сочинение-рассуждение")),
+        "blog-ege-anglijskij-komu-nuzhen": (("Прямого соответствия между уровнем владения английским и баллами ЕГЭ нет.",),("Ориентир — уверенный B1–B2",)),
+        "blog-nuzhen-li-ege-anglijskij": (("письменная часть длится 190 минут","устная — 17 минут"),("досдать» в сентябре",)),
+        "novosti-kak-podgotovitsya-k-oge-anglijskij": (("Как подготовиться к ОГЭ по английскому: план занятий","План подготовки к экзамену"),("Как подготовиться к ОГЭ по английскому в 2026: план",)),
+        "blog": (("План подготовки к ЕГЭ по английскому на год","План подготовки к ОГЭ по английскому на учебный год"),()),
+        "novosti": (("Как подготовиться к ОГЭ по английскому: план занятий",),("Как подготовиться к ОГЭ по английскому в 2026: план",)),
+    }
+    for route,(expected,forbidden) in exam_planning_checks.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected) or any(x in source for x in forbidden):
+            bad.append((route,"stale exam planning or archive title"))
+    print("Five exam planning pages and both indexes verified")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
