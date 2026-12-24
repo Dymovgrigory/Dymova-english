@@ -281,4 +281,14 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(public_copy.polish(revised,revise),revised)
         self.assertIsNone(r.reviser("policy"))
 
+    def test_exam_planning_scope_and_news_title(self):
+        import public_copy_round20 as r
+        original='<a href="/novosti-kak-podgotovitsya-k-oge-anglijskij">Как подготовиться к ОГЭ по английскому в 2026: план</a>'
+        revise=r.reviser("novosti")
+        revised=public_copy.polish(original,revise)
+        self.assertIn("Как подготовиться к ОГЭ по английскому: план занятий",revised)
+        self.assertIn('href="/novosti-kak-podgotovitsya-k-oge-anglijskij"',revised)
+        self.assertEqual(public_copy.polish(revised,revise),revised)
+        self.assertIsNone(r.reviser("policy"))
+
 if __name__=='__main__': unittest.main()
