@@ -383,6 +383,18 @@ if __name__=="__main__":
         if not all(x in source for x in expected) or any(x in source for x in forbidden):
             bad.append((route,"stale online course or adult learning copy"))
     print("Four parent and adult learning guides plus blog index verified")
+    primary_checks={
+        "blog-probely-po-anglijskomu": (("Как составить план повторения","Срок зависит от исходных знаний"),("идти от найденных дыр","Полностью «догнать и перегнать»")),
+        "blog-probely-po-anglijskomu-2-klass": (("Что стоит проверить у второклассника","Точный срок заранее назвать нельзя."),("Типичные дыры второклассника","решают вопрос за 2–3 недели")),
+        "blog-probely-po-anglijskomu-3-klass": (("Какие навыки проверить у третьеклассника","She has got"),("Типичные дыры третьеклассника","пробелы закрываются за 1–2 месяца")),
+        "blog-probely-po-anglijskomu-4-klass": (("Какие навыки проверить у четвероклассника","Does she play?","I am playing football"),("забывается в 80% случаев","закроют их за четверть")),
+        "blog": (("Пробелы по английскому языку в 3–5 классах: как помочь ребёнку","Как помочь второкласснику с английским"),()),
+    }
+    for route,(expected,forbidden) in primary_checks.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected) or any(x in source for x in forbidden):
+            bad.append((route,"stale primary-school learning copy"))
+    print("Four primary-school guides and blog index verified")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")

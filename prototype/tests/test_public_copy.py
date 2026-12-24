@@ -322,4 +322,14 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(public_copy.polish(revised,revise),revised)
         self.assertIsNone(r.reviser("policy"))
 
+    def test_primary_school_advice_avoids_fixed_progress_claim(self):
+        import public_copy_round24 as r
+        original='<p>За 3–4 недели при 15–20 минутах занятий в день: объём программы маленький, и это главный плюс второго класса.</p><a href="/diagnostika">Диагностика</a>'
+        revise=r.reviser("blog-probely-po-anglijskomu-2-klass")
+        revised=public_copy.polish(original,revise)
+        self.assertIn("Точный срок заранее назвать нельзя.",revised)
+        self.assertIn('href="/diagnostika"',revised)
+        self.assertEqual(public_copy.polish(revised,revise),revised)
+        self.assertIsNone(r.reviser("policy"))
+
 if __name__=='__main__': unittest.main()
