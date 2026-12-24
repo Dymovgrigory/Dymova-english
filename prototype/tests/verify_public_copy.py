@@ -310,6 +310,17 @@ if __name__=="__main__":
         if not all(x in source for x in expected):
             bad.append((route,"missing current FIPI exam details"))
     print("Five exam articles and blog index checked against FIPI 2027 specifications")
+    oral_checks={
+        "ege-anglijskij": (("все 42 задания по спецификации ФИПИ 2027 года","Письменные задания по критериям ФИПИ"),("стратегии 40 заданий","средний балл 82","Поможете с эссе")),
+        "oge-anglijskij": (("по спецификации ФИПИ 2027 года",),("средний балл учеников 4,8","разбор формата экзамена 2026")),
+        "blog-ustnaya-chast-ege": (("Задать четыре прямых вопроса","Дать полные ответы на пять вопросов интервьюера","4. Сообщение о проекте","17 минут вместе с подготовкой"),("задать 5 вопросов","пять вопросов по объявлению","3. Описание фотографии")),
+        "blog-ustnaya-chast-oge": (("Ответить на шесть вопросов телефонного опроса","Монолог по плану","15 минут вместе с подготовкой"),("Задать вопросы по условной ситуации","Диалог-расспрос","Умение строить вопросы")),
+    }
+    for route,(expected,forbidden) in oral_checks.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected) or any(x in source for x in forbidden):
+            bad.append((route,"stale oral exam or course copy"))
+    print("Current oral exam descriptions and course metadata verified")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")

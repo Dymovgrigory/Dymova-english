@@ -248,4 +248,16 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(public_copy.polish(new,revise),new)
         self.assertIsNone(r.reviser("policy"))
 
+    def test_current_oral_tasks_preserve_photo_captions(self):
+        import public_copy_round17 as r
+        original='<table><tr><td>Монолог</td><td>Высказаться по теме с опорой на план из нескольких пунктов</td></tr><tr><td>Диалог-расспрос</td><td>Задать вопросы по условной ситуации и ответить на встречные</td></tr></table><p>Монолог на английском, как на устной части ОГЭ.</p><a href="/oge-anglijskij">Курс</a>'
+        revise=r.reviser("blog-ustnaya-chast-oge")
+        revised=public_copy.polish(original,revise)
+        self.assertIn("<td>Ответы на вопросы опроса</td><td>Ответить на шесть вопросов телефонного опроса</td>",revised)
+        self.assertIn("<td>Монолог по плану</td>",revised)
+        self.assertIn("<p>Монолог на английском, как на устной части ОГЭ.</p>",revised)
+        self.assertIn('href="/oge-anglijskij"',revised)
+        self.assertEqual(public_copy.polish(revised,revise),revised)
+        self.assertIsNone(r.reviser("policy"))
+
 if __name__=='__main__': unittest.main()
