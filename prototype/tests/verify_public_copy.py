@@ -451,6 +451,19 @@ if __name__=="__main__":
         if not all(x in source for x in expected) or any(x in source for x in forbidden):
             bad.append((route,"stale parent support advice"))
     print("Four parent support guides and blog index verified")
+    current_vpr_checks={
+        "blog-struktura-vpr-anglijskij": (("ВПР в 10 классе","до 45 минут","Одиннадцатый класс в этом расписании ВПР не указан."),("ВПР в 11 классе: кому и зачем","с 5 класса говорение входит в работу")),
+        "blog-vpr-anglijskij-5-klass": (("ВПР по английскому в 5 классе: задания и подготовка","отведён один урок, до 45 минут","Пример плана повторения на месяц"),("60–90 минут","треть потерь")),
+        "blog-vpr-po-anglijskomu-4-klass": (("В 2027 году на работу по иностранному языку в четвёртом классе предусмотрен один урок продолжительностью до 45 минут.","не официальный вариант ВПР"),("10 минут аудио в день за пару недель заметно поднимают результат",)),
+        "blog-vpr-zadaniya": (("иностранный язык могут назначить по случайному выбору в 4–8 и 10 классах","Где искать материалы для подготовки"),("отметка за ВПР не влияет на аттестат и годовую оценку","Обычно достаточно 1,5–2 месяцев")),
+        "blog-kogda-vpr-2026": (("Когда пишут ВПР по английскому весной 2027 года","с 19 апреля по 21 мая 2027 года","федеральный организатор, а не школа"),("Типичные окна: чего ждать в 2026 году","4–8 и 10–11 классы")),
+        "blog": (("Когда пишут ВПР по английскому весной 2027 года","ВПР по английскому в 5 классе: задания и подготовка"),("Когда пишут ВПР по английскому в 2026 году: сроки и даты",)),
+    }
+    for route,(expected,forbidden) in current_vpr_checks.items():
+        source=(root/route/"index.html").read_text()
+        if not all(x in source for x in expected) or any(x in source for x in forbidden):
+            bad.append((route,"stale VPR schedule or class guidance"))
+    print("Five VPR guidance pages and blog index reviewed against 2027 schedule")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")

@@ -382,4 +382,14 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(public_copy.polish(revised,revise),revised)
         self.assertIsNone(r.reviser("policy"))
 
+    def test_vpr_2027_calendar_and_grade_limits(self):
+        import public_copy_round30 as r
+        old='<h2>Типичные окна: чего ждать в 2026 году</h2><a href="/blog-kogda-vpr-2026">ВПР</a>'
+        revise=r.reviser("blog-kogda-vpr-2026")
+        new=public_copy.polish(old,revise)
+        self.assertIn("Сроки и продолжительность ВПР по иностранным языкам в 2027 году",new)
+        self.assertIn('href="/blog-kogda-vpr-2026"',new)
+        self.assertEqual(public_copy.polish(new,revise),new)
+        self.assertIsNone(r.reviser("policy"))
+
 if __name__=='__main__': unittest.main()
