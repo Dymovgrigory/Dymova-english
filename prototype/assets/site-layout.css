@@ -24,6 +24,8 @@ html #fxb-page :is(.fxb-answer,.fxb-letter,.fxb-price-card,.fxb-price-mini,.fxb-
 html #fxb-page :is(.fxb-answer,.fxb-letter,.fxb-price-card,.fxb-price-mini,.fxb-book,.fxb-fact,.fxb-fw-i,.fxb-ol-card,.fxb-rev) > :is(h2,h3,h4,p):first-child { margin-top:0; }
 html #fxb-page :is(.fxb-answer,.fxb-letter,.fxb-price-card,.fxb-price-mini,.fxb-book,.fxb-fact,.fxb-fw-i,.fxb-ol-card,.fxb-rev) > :is(p,ul,ol):last-child { margin-bottom:0; }
 html #fxb-page :is(.fxb-grid,.fxb-facts,.fxb-books,.fxb-ladder,.fxb-price-grid,.fxb-related-list,.fxb-feed-grid,.fxb-ol-grid,.fxb-steps,.fxb-revs,.fxb-fw) > * { min-width:0; max-width:100%; }
+/* Fact cards retain their original component insets even when legacy resets compete. */
+html #fxb-page .fxb-facts > .fxb-fact { padding:24px 20px; }
 html #fxb-page .fxb-article-body { min-width:0; }
 html #fxb-page .fxb-article-body :is(h2,h3,h4,p,li,td,th) { overflow-wrap:anywhere; }
 html #fxb-page .fxb-article-body :is(.fxb-answer,.fxb-letter) { max-width:100%; }

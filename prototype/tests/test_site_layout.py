@@ -12,6 +12,9 @@ class LayoutTest(unittest.TestCase):
         self.assertIn('.fxb-where div{padding:18px 20px}',out)
         self.assertIn(LINK,out)
         self.assertEqual(enhance(out),out)
+    def test_fact_cards_keep_explicit_component_padding(self):
+        css=(Path(__file__).resolve().parents[1]/"assets/site-layout.css").read_text()
+        self.assertIn("html #fxb-page .fxb-facts > .fxb-fact { padding:24px 20px; }",css)
     def test_grid_intrinsic_minimum_does_not_clip(self):
         s='<html><head></head><body><main id="fxb-page"><style>.grid{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}</style><div style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))"></div></main></body></html>'
         out=enhance(s)

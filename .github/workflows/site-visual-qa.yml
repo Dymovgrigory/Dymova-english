@@ -8,6 +8,7 @@ on:
       - 'qa/quiz_copy_audit.cjs'
       - 'qa/video_player_audit.cjs'
       - 'qa/card_layout_audit.cjs'
+      - 'qa/seo_priority_audit.cjs'
       - '.github/workflows/site-visual-qa.yml'
       - 'prototype/**'
       - 'PRODUCT/WEBSITE_DESIGN_STANDARD.md'
@@ -52,6 +53,7 @@ jobs:
           node qa/christmas_booking_audit.cjs
           node qa/quiz_copy_audit.cjs
           node qa/lead_modal_audit.cjs "$RUNNER_TEMP/visual-audit/lead-modal"
+          node qa/seo_priority_audit.cjs "$RUNNER_TEMP/visual-audit/seo-priority"
           node qa/site_visual_audit.cjs "$RUNNER_TEMP/visual-audit"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

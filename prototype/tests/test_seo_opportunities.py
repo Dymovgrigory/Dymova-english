@@ -188,6 +188,62 @@ class TestFreeOnlineTrial(unittest.TestCase):
         hub=build.read(aliases["online-zanyatiya"])
         self.assertIn('data-fxb-subject="Онлайн-школа: диагностика (хаб)"',hub)
         self.assertIn("9 000 ₽",hub)
+    def test_number_hub_reference_matches_all_101_number_pages(self):
+        import json
+        import pages_wave35 as numbers
+        from pathlib import Path
+        raw=build.read("page_blog_schot_na_anglijskom.html")
+        heading, lead, (kind, markup)=numbers._hub_items()
+        self.assertEqual(kind,"html")
+        self.assertEqual(raw.count(markup),1)
+        self.assertLess(raw.index(heading[1]),raw.index("Числа от 1 до 12"))
+        self.assertNotIn('class="fxb-numgrid"',raw)
+        self.assertEqual(re.findall(r'data-fxb-number="(\d+)"',markup),list(map(str,range(101))))
+        self.assertEqual(re.findall(r'href="/chisla/(\d+)"',markup),list(map(str,range(101))))
+        self.assertEqual(markup.count("<details"),6)
+        self.assertEqual(markup.count("<details open>"),1)
+        self.assertEqual(markup.count('scope="col"'),18)
+        self.assertNotIn("<script",markup)
+        for n in range(101):
+            row=re.search(rf'<tr data-fxb-number="{n}">(.*?)</tr>',markup).group(1)
+            self.assertIn(f'<th scope="row">{n}</th>',row)
+            self.assertIn(f'lang="en">{numbers.word(n)}</a>',row)
+            self.assertIn(f'[{numbers.ipa(n)}]',row)
+        self.assertEqual(numbers.word(40),"forty")
+        self.assertEqual(numbers.word(99),"ninety-nine")
+        self.assertEqual(numbers.ipa(100),"wʌn ˈhʌndrəd")
+        meta=json.loads((Path(build.DIR)/"seo_meta_live.json").read_text())["blog-schot-na-anglijskom"]
+        self.assertIn("таблица с транскрипцией",meta["title"])
+        self.assertIn("каждого числа",meta["description"])
+        source_map={"page_blog_schot_na_anglijskom.html":{"body":[("p","intro"),("h2","first"),("p","tex"),("h2","last")]},
+                    "page_blog_mne_10_let_na_anglijskom.html":{"body":[("p","intro"),("h2","first"),("p","tex"),("h2","last")]}}
+        numbers._append(source_map,"blog-schot-na-anglijskom",numbers._hub_items())
+        numbers._append(source_map,"blog-mne-10-let-na-anglijskom",numbers._age_items())
+        self.assertEqual(source_map["page_blog_schot_na_anglijskom.html"]["body"][1],heading)
+        self.assertEqual(source_map["page_blog_mne_10_let_na_anglijskom.html"]["body"][1],("h2","first"))
+        self.assertEqual(source_map["page_blog_mne_10_let_na_anglijskom.html"]["body"][-1],("h2","last"))
+
+    def test_oge_online_hero_matches_individual_offer(self):
+        import json
+        from pathlib import Path
+        raw=build.read("page_oge_anglijskij.html")
+        hero=raw.split("</section>",1)[0]
+        self.assertIn('Подготовка к <span class="fxb-accent">ОГЭ</span> по английскому онлайн и очно',hero)
+        self.assertIn("Индивидуальные уроки онлайн из любого города России",hero)
+        self.assertIn("2 500 ₽ за 60 минут, диагностика бесплатная.",hero)
+        self.assertIn("Записаться на бесплатную диагностику",hero)
+        self.assertNotIn("пробный",hero.lower())
+        self.assertEqual(raw.count('data-fxb-subject="Подготовка к ОГЭ по английскому"'),2)
+        self.assertEqual(raw.count(seo_online_events.MODAL),1)
+        meta=json.loads((Path(build.DIR)/"seo_meta_live.json").read_text())["oge-anglijskij"]
+        self.assertIn("онлайн",meta["title"])
+        self.assertIn("Индивидуальная",meta["description"])
+        self.assertNotIn("Группы",meta["description"])
+        schema=build.read("seo_schema/course_oge-anglijskij.html")
+        self.assertIn('"price": "2500"',schema)
+        self.assertIn("онлайн по России",schema)
+        self.assertNotIn("средний балл",schema)
+
     def test_redesigned_hub_structure_and_form(self):
         aliases={alias:source for source,alias in build.PAGE_ALIASES.items()}
         raw=build.read(aliases["online-zanyatiya"])
@@ -199,6 +255,8 @@ class TestFreeOnlineTrial(unittest.TestCase):
         self.assertNotIn('href="#fh-hero">Узнать, как записаться',raw)
         self.assertIn('data-fxb-window="Стоимость" role="button" tabindex="0">Записаться на бесплатный онлайн-урок',raw)
         self.assertIn('class="fh-grid" data-seo-online="hub-age-bands"',raw)
+        self.assertIn("Онлайн-курсы английского для дошкольников и школьников", raw)
+        self.assertIn("Младшие школьники: чтение, грамматика и разговорная практика.", raw)
         self.assertIn('class="fh-age-extra" data-seo-online="hub-age-years"',raw)
         self.assertEqual(len(re.findall(r'<a class="fh-age" href="/onlajn-anglijskij-(?:5-6|7-10|11-14|15-17)-let"',raw)),4)
         for age in range(5,13):

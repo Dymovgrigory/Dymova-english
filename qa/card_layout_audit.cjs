@@ -79,6 +79,8 @@ async function audit(page,w,url){
     const i=idx++;if(i>=urls.length)break;
     const u=urls[i];await p.setViewportSize({width:390,height:900});
     const r=await p.goto(origin+u,{waitUntil:"domcontentloaded",timeout:30000});assert.equal(r.status(),200,u);
+    // Audit after all allowed stylesheets and fonts have settled; never drop a failing card.
+    await p.waitForLoadState("load");
     await p.evaluate(()=>document.fonts.ready);
     for(const w of [390,360]){
      await p.setViewportSize({width:w,height:900});

@@ -299,12 +299,35 @@ GRID_CSS = ('<style>.fxb-numgrid{display:grid;grid-template-columns:repeat(auto-
             'font-size:11px;opacity:.75}</style>')
 
 
+NUMBER_REFERENCE_CSS = ('<style>'
+    '#fxb-page .fxb-number-reference{display:grid;gap:10px;margin:12px 0 24px}'
+    '#fxb-page .fxb-number-reference details{border:1px solid #e6daf3;border-radius:14px;background:#faf7fd;overflow:hidden}'
+    '#fxb-page .fxb-number-reference summary{padding:12px 14px;cursor:pointer;font-weight:800;color:var(--purple-2)}'
+    '#fxb-page .fxb-number-reference summary:focus-visible{outline:2px solid var(--purple-2);outline-offset:-3px}'
+    '#fxb-page.fxb-blog-page .fxb-article-body .fxb-number-reference table{display:table;table-layout:fixed;width:100%;margin:0;box-shadow:none;border-radius:0}'
+    '#fxb-page.fxb-blog-page .fxb-article-body .fxb-number-reference th,#fxb-page.fxb-blog-page .fxb-article-body .fxb-number-reference td{padding:8px 10px;overflow-wrap:anywhere}'
+    '#fxb-page .fxb-number-reference tbody th{background:#fff;color:var(--ink);font-weight:700;border-top:1px solid rgba(57,40,82,.08)}'
+    '@media(max-width:450px){#fxb-page.fxb-blog-page .fxb-article-body .fxb-number-reference th,#fxb-page.fxb-blog-page .fxb-article-body .fxb-number-reference td{padding:8px 6px;font-size:13px;line-height:1.5}}'
+    '</style>')
+
+
 def _hub_items():
-    grid = GRID_CSS + '<ul class="fxb-numgrid">' + "".join(
-        f'<li><a href="/chisla/{n}">{n}<small>{word(n)}</small></a></li>' for n in NUMBERS) + "</ul>"
-    return [("h2", "Любое число от 0 до 100 — отдельной карточкой"),
-            ("p", "Нажмите на число: откроется написание, транскрипция, порядковая форма, примеры и типичные ошибки."),
-            ("html", grid)]
+    sections = []
+    for lo, hi in ((0, 10), (11, 20), (21, 40), (41, 60), (61, 80), (81, 100)):
+        rows = ''.join(
+            f'<tr data-fxb-number="{n}"><th scope="row">{n}</th>'
+            f'<td><a href="/chisla/{n}" lang="en">{word(n)}</a></td>'
+            f'<td><span lang="en-GB-fonipa">[{ipa(n)}]</span></td></tr>'
+            for n in range(lo, hi + 1))
+        label = f'Числа {lo}–{hi}'
+        expanded = ' open' if lo == 0 else ''
+        sections.append(f'<details{expanded}><summary>{label}</summary>'
+            f'<table aria-label="{label}"><colgroup><col style="width:17%"><col style="width:43%"><col style="width:40%"></colgroup>'
+            '<thead><tr><th scope="col">Число</th><th scope="col">По-английски</th><th scope="col">Транскрипция</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></details>')
+    return [("h2", "Все числа от 0 до 100: таблица с транскрипцией"),
+            ("p", "Выберите диапазон и найдите нужное число. В таблице дано британское произношение. По ссылке откроются примеры, порядковая форма и объяснение написания."),
+            ("html", NUMBER_REFERENCE_CSS + '<div class="fxb-number-reference">' + ''.join(sections) + '</div>')]
 
 
 def _age_items():
@@ -321,8 +344,9 @@ def _append(PAGES, alias, items):
     if not p or "body" not in p:
         return False
     body = list(p["body"])
-    # вставляем перед последним h2 (обычно «Что дальше» / CTA), иначе в конец
-    idx = max((i for i, b in enumerate(body) if b[0] == "h2"), default=len(body))
+    # Таблицу чисел показываем до объяснений; остальные справочники оставляем перед заключением.
+    headings = [i for i, b in enumerate(body) if b[0] == "h2"]
+    idx = (min(headings) if alias == "blog-schot-na-anglijskom" else max(headings)) if headings else len(body)
     body[idx:idx] = items
     p["body"] = body
     return True
