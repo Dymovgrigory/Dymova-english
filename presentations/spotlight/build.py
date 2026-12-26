@@ -277,13 +277,15 @@ def s_teachers(d: dict) -> str:
     if TEACHER["photo"]:
         photo = f'<img src="assets/{TEACHER["photo"]}" alt="">'
     else:
-        photo = ('<div class="photo-stub"><img src="assets/fox-head-purple.png" alt="">'
-                 "<span>Фото педагога</span></div>")
+        photo = ('<div class="team-intro"><div class="kicker">До записи</div>'
+                 "<h3>Познакомьтесь с педагогом</h3>"
+                 "<p>На сайте школы можно посмотреть видеовизитки преподавателей "
+                 "и фрагменты занятий.</p></div>")
     facts = ticks(TEACHER["facts"])
-    body = f"""<div style="display:grid;grid-template-columns:72mm 1fr;gap:6mm;flex:1">
+    body = f"""<div class="teacher-main">
   <div class="teacher solo">{photo}</div>
   <div class="card" style="justify-content:center">
-    <div class="kicker">Педагог курса</div>
+    <div class="kicker">Наша команда</div>
     <h3 style="font-size:16pt">{TEACHER['name']}</h3>
     <p style="font-size:10.4pt;margin:1.5mm 0 3.5mm;color:var(--purple-soft);font-weight:800">{TEACHER['role']}</p>
     <p style="margin-bottom:4mm">{TEACHER['bio']}</p>
@@ -291,8 +293,8 @@ def s_teachers(d: dict) -> str:
   </div>
 </div>
 <div class="grid g3 stretch">
-  <div class="card cream"><h3>Методист следит за программой</h3><p>Елизавета Коваленко — контроль качества занятий и соответствия программы школьному учебнику.</p></div>
-  <div class="card cream"><h3>Видеовизитки педагогов</h3><p>На сайте dymova-english.ru можно посмотреть видеовизитку педагога и фрагмент настоящего урока — до того, как записаться.</p></div>
+  <div class="card cream"><h3>Методист следит за программой</h3><p>Методист контролирует качество занятий и соответствие программы школьному учебнику.</p></div>
+  <div class="card cream"><h3>Обратная связь родителям</h3><p>Каждый месяц преподаватель рассказывает, что ребёнок освоил и над чем ещё стоит поработать.</p></div>
   <div class="card cream"><h3>Постоянный педагог у группы</h3><p>Группу весь год ведёт один преподаватель: он знает сильные и слабые места каждого ребёнка.</p></div>
 </div>"""
     return slide(d, "Педагог", 'Человек, которому вы <span class="hl">доверяете ребёнка</span>', body)

@@ -258,17 +258,18 @@ ul.ticks li b{color:var(--purple-deep);font-weight:800;}
 .mods.g4 .d{font-size:7.4pt;}
 
 /* ---------- слайд педагога: один преподаватель ---------- */
+.teacher-main{display:grid;grid-template-columns:72mm 1fr;grid-template-rows:minmax(0,1fr);gap:6mm;flex:0 0 75mm;height:75mm;}
+.teacher-main > *{min-height:0;}
 .teacher.solo{height:100%;display:flex;flex-direction:column;}
 .teacher.solo img{height:100%;width:100%;object-fit:cover;object-position:center 16%;}
-.photo-stub{
-  flex:1;background:var(--cream);border:.6mm dashed #E0C99A;border-radius:3mm;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3mm;
+.team-intro{
+  flex:1;background:var(--cream);border-radius:3mm;
+  display:flex;flex-direction:column;justify-content:center;gap:3mm;
+  padding:6mm;
 }
-.teacher.solo .photo-stub img{width:22mm;height:auto;opacity:.32;object-fit:contain;}
-.photo-stub span{
-  font-family:'Comfortaa';font-weight:700;font-size:9pt;color:#A98A55;
-  letter-spacing:.06em;
-}
+.team-intro .kicker{color:var(--purple-soft);}
+.team-intro h3{font-size:15pt;line-height:1.2;margin:0;}
+.team-intro p{font-size:10pt;line-height:1.5;margin:0;}
 
 /* ---------- контактный слайд ---------- */
 .cta{
