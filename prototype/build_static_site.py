@@ -319,6 +319,8 @@ import pages_wave44 as _w44
 PAGE_ALIASES.update(_w44.FILES)
 import pages_wave45 as _w45
 PAGE_ALIASES.update(_w45.FILES)
+import parent_lessons
+PAGE_ALIASES.update(parent_lessons.FILES)
 for _a in _w40.ALIASES:
     PAGE_ALIASES["page_" + _a.replace("-", "_") + ".html"] = _a
 for _a in _w39.ALIASES:

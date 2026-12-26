@@ -1,6 +1,7 @@
 """Reading-first editorial templates for existing measured online parent articles."""
 import re,json
 from website_online_hub import CSS,esc,heading,action,MODAL
+import parent_lessons
 TITLES={
  "blog-present-simple-dlya-roditelej":"Как объяснить ребёнку Present Simple",
  "blog-frazy-na-anglijskom-dlya-detej":"40 английских фраз для детей",
@@ -15,6 +16,7 @@ TITLES={
  "blog-vremena-dlya-shkolnikov":"Английские времена для школьников",
  "blog-transkripciya-dlya-detej":"Английская транскрипция для детей",
 }
+SUPPORTED_TITLES={**TITLES, **parent_lessons.TITLES}
 ARTICLE_CSS="""<style>
 #fxb-page.foxi-article-v2 .fh-article-hero{padding:clamp(36px,6vw,82px) 0;background:#faf7f2}
 #fxb-page.foxi-article-v2 .fh-article-hero h1{font-size:clamp(33px,5vw,58px);line-height:1.1;letter-spacing:-.035em}
@@ -49,10 +51,10 @@ ARTICLE_CSS="""<style>
 </style>"""
 def render(legacy,alias):
     if 'foxi-article-v2' in legacy:return legacy
-    if alias not in TITLES or legacy.count(MODAL)!=1:raise ValueError("Unexpected article or modal")
+    if alias not in SUPPORTED_TITLES or legacy.count(MODAL)!=1:raise ValueError("Unexpected article or modal")
     original,modal=legacy.split(MODAL)
     schemas=re.findall(r'<script type="application/ld\+json">.*?</script>',original,re.S)
-    if len(schemas)!=4:raise ValueError("Unexpected article schema count")
+    if len(schemas)!=(3 if alias in parent_lessons.TITLES else 4):raise ValueError("Unexpected article schema count")
     qa=next(json.loads(re.search(r'>(.*)</script>',s,re.S).group(1)) for s in schemas if '"FAQPage"' in s)
     faq="".join(f'<details class="fh-detail"><summary>{esc(x["name"])}</summary><div class="fh-detail-body"><p>{esc(x["acceptedAnswer"]["text"])}</p></div></details>' for x in qa["mainEntity"])
     meta=re.search(r'<div class="fxb-article-meta">(.*?)</div>',original,re.S).group(1)
@@ -81,7 +83,7 @@ def render(legacy,alias):
     # Existing links retained literally in the related section.
     rel=re.sub(r'</a>', ' <span aria-hidden="true">→</span></a>',rel)
     return '<div id="fxb-page" class="foxi-hub-v2 foxi-article-v2">'+CSS+ARTICLE_CSS+f'''<main class="fh">
-<section class="fh-article-hero"><div class="fh-wrap"><nav class="fh-crumbs" aria-label="Навигация"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span>Родителям</span></nav><span class="fh-label">Фоксинбург · полезные материалы</span><h1>{esc(TITLES[alias])}</h1><div class="fh-article-meta">{meta}</div><div class="fh-actions"><a class="fh-button fh-button-secondary" href="#article-reading">Читать статью ↓</a><a class="fh-button fh-button-primary" href="/online-zanyatiya">Посмотреть онлайн-программы</a></div><details class="fh-article-toc"><summary>В этой статье</summary><ol>{"".join(toc)}</ol></details></div></section>
+<section class="fh-article-hero"><div class="fh-wrap"><nav class="fh-crumbs" aria-label="Навигация"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span>Родителям</span></nav><span class="fh-label">Фоксинбург · полезные материалы</span><h1>{esc(SUPPORTED_TITLES[alias])}</h1><div class="fh-article-meta">{meta}</div><div class="fh-actions"><a class="fh-button fh-button-secondary" href="#article-reading">Читать статью ↓</a><a class="fh-button fh-button-primary" href="/online-zanyatiya">Посмотреть онлайн-программы</a></div><details class="fh-article-toc"><summary>В этой статье</summary><ol>{"".join(toc)}</ol></details></div></section>
 <section class="fh-section" id="article-reading"><div class="fh-wrap"><div class="fh-reading">{body}</div></div></section>
 <section class="fh-section fh-tinted"><div class="fh-wrap"><div class="fh-reading"><div class="fxb-related">{heading("Читайте также","Полезные материалы")}<div class="fh-useful">{rel}</div></div></div></div></section>
 <section class="fh-section"><div class="fh-wrap"><div class="fh-reading">{heading("Вопросы и ответы","Частые вопросы")}<div class="fh-faq">{faq}</div></div></div></section>
