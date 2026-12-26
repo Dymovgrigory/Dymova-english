@@ -230,7 +230,7 @@ def render(legacy, ages, steps, videos):
     # Card copy is substantive and short; named curricula reflect the school's source inventory.
     ages_short = {
         "5–6 лет": "Первые фразы, игры и понимание речи.",
-        "7–10 лет": "Чтение, грамматика и уверенный разговор.",
+        "7–10 лет": "Младшие школьники: чтение, грамматика и разговорная практика.",
         "11–14 лет": "Самостоятельная речь и общение на английском.",
         "15–17 лет": "Аргументация, дискуссии и путь до B2.",
     }
@@ -298,7 +298,7 @@ def render(legacy, ages, steps, videos):
 </section>
 <section class="fh-section" id="fxo-ages">
   <div class="fh-wrap">
-    <div class="fh-head"><span class="fh-label">Программы по возрасту</span><h2>Выберите возраст ребёнка</h2>{AGE_INTRO}</div>
+    <div class="fh-head"><span class="fh-label">Программы по возрасту</span><h2>Онлайн-курсы английского для дошкольников и школьников</h2>{AGE_INTRO}</div>
     <div class="fh-grid" data-seo-online="hub-age-bands">{''.join(age_cards)}</div>
     <div class="fh-age-extra" data-seo-online="hub-age-years"><p>Подробнее по каждому возрасту:</p><ul class="fh-pills">{year_links}</ul></div>
   </div>

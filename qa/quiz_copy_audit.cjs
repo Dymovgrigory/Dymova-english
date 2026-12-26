@@ -67,6 +67,46 @@ const cases=[
    assert.equal((await p.locator("#fxb-qz-counter").innerText()).trim(),`Вопрос 1 из ${c.count}`);
    await p.close();
   }
+  // Original fourth-grade VPR practice is local and uses the actual article entry.
+  const vpr=await context.newPage();
+  await vpr.goto(origin+"/blog-vpr-po-anglijskomu-4-klass/",{waitUntil:"domcontentloaded"});
+  await vpr.locator('a[href="#vpr-practice"]').click();
+  const practice=vpr.locator('[data-vpr-practice]');
+  await practice.waitFor({state:"visible"});
+  const correct=[2,0,1,2,1,0,2,1];
+  for(let i=0;i<8;i++){
+   const step=practice.locator('[data-vpr-step]:not([hidden])');
+   assert.equal(await step.count(),1);
+   assert.equal(await practice.locator('[data-vpr-counter]').innerText(),`Задание ${i+1} из 8`);
+   assert.equal(await practice.locator('[data-vpr-reading]').isVisible(),i>=4);
+   assert.equal(await step.locator("button").count(),3);
+   assert.ok(await practice.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=-4&&r.right<=innerWidth+4;}));
+   const wrong=i===1||i===7;
+   await step.locator("button").nth(wrong?(correct[i]+1)%3:correct[i]).click();
+   const feedback=await practice.locator('[data-vpr-feedback]').innerText();
+   assert.ok(feedback.startsWith(wrong?"Пока не совсем.":"Верно!"));
+   assert.equal(await step.locator("button:disabled").count(),3);
+   await practice.locator('[data-vpr-next]').click();
+  }
+  assert.equal(await practice.locator('[data-vpr-score]').innerText(),"6 из 8 верных ответов");
+  assert.equal(await practice.locator('[data-vpr-grammar]').innerText(),"Грамматика и лексика: 3 из 4");
+  assert.equal(await practice.locator('[data-vpr-reading-score]').innerText(),"Чтение: 3 из 4");
+  assert.equal(await practice.locator('[data-vpr-cta]').getAttribute("href"),"/online-zanyatiya");
+  // Verify the native navigation reaches the actual online free-trial entry, without sending a lead.
+  await practice.locator('[data-vpr-cta]').click();
+  await vpr.waitForURL(origin+"/online-zanyatiya**");
+  assert.ok(await vpr.locator('[data-fxb-subject="Первое бесплатное пробное занятие онлайн"]').count()>0);
+  // Re-enter and exercise reset and keyboard focus before navigating away.
+  await vpr.goto(origin+"/blog-vpr-po-anglijskomu-4-klass/",{waitUntil:"domcontentloaded"});
+  for(let i=0;i<8;i++){
+   await practice.locator('[data-vpr-step]:not([hidden]) button').nth(correct[i]).click();
+   await practice.locator('[data-vpr-next]').click();
+  }
+  await practice.locator('[data-vpr-restart]').click();
+  assert.equal(await practice.locator('[data-vpr-counter]').innerText(),"Задание 1 из 8");
+  assert.equal(await practice.locator('[data-vpr-feedback]').innerText(),"");
+  assert.ok(await practice.locator('[data-vpr-step]:not([hidden]) legend').evaluate(e=>document.activeElement===e));
+  await vpr.close();
  }finally{await context.close();}
  const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
  try{
@@ -77,7 +117,16 @@ const cases=[
    assert.equal(await fallback.isVisible(),true,c.route+" missing readable no-JS fallback");
    await p.close();
   }
+  const vpr=await nojs.newPage();
+  await vpr.goto(origin+"/blog-vpr-po-anglijskomu-4-klass/",{waitUntil:"domcontentloaded"});
+  const practice=vpr.locator('[data-vpr-practice]');
+  assert.equal(await practice.locator('[data-vpr-fallback]').isVisible(),true);
+  assert.equal(await practice.locator('[data-vpr-step]').count(),8);
+  await practice.locator('[data-vpr-step]').first().locator("summary").click();
+  assert.equal(await practice.locator('[data-vpr-answer]').first().isVisible(),true);
+  assert.equal(await practice.locator('[data-vpr-cta]').isVisible(),true);
+  await vpr.close();
  }finally{await nojs.close();await browser.close();}
  assert.equal(attemptedPosts,0);
- console.log("Three mobile quizzes completed, result/CTA/restart and no-JS text verified; no outbound POST");
+ console.log("Four mobile quizzes completed, result/CTA/restart and no-JS text verified; no outbound POST");
 })().catch(e=>{console.error(e);process.exitCode=1});

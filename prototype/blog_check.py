@@ -291,6 +291,9 @@ def inject(alias: str, content: str) -> str:
     if alias == "blog-present-simple-detyam":
         from present_simple_practice import enhance
         return enhance(content)
+    if alias == "blog-vpr-po-anglijskomu-4-klass":
+        from vpr_practice import enhance
+        return enhance(content)
     block = render(alias) + assets()
     body_start = content.find('class="fxb-article-body"')
     related = content.find('<div class="fxb-related">')
