@@ -1030,9 +1030,9 @@ def main() -> None:
                         ignore=shutil.ignore_patterns("*.png", "*.jpg", "*.jpeg"))
 
     # favicon → корень сайта
-    # Ключ IndexNow: файл <ключ>.txt должен лежать в корне сайта (проверка Яндексом и Bing)
+    # Ключи подтверждения IndexNow и Курсографа должны быть доступны в корне сайта.
     for name in os.listdir(DIR):
-        if re.fullmatch(r"[0-9a-f]{32}\.txt", name):
+        if re.fullmatch(r"(?:[0-9a-f]{32}|kursograf-kg-[0-9a-f]{20})\.txt", name):
             shutil.copy(os.path.join(DIR, name), os.path.join(out_dir, name))
     favicon_src = os.path.join(DIR, "favicon.png")
     if os.path.exists(favicon_src):
