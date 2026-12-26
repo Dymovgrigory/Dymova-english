@@ -7650,6 +7650,8 @@ print('wave43:', pages_wave43.write(os.path.dirname(os.path.abspath(__file__))))
 import pages_wave44  # федеральная онлайн-школа: хаб и возрастные страницы
 print('wave44:', pages_wave44.apply(PAGES))
 import pages_wave45  # посадочная «Курсы английского языка для детей»
+import parent_lessons  # домашние мини-уроки
+print('parent lessons:', parent_lessons.register(PAGES))
 
 # Волна 12: привязываем иллюстрации к страницам (27 статей блога/новостей
 # и лендинги /repetitor, /preparation). Цикл стоит ПОСЛЕ всех присваиваний

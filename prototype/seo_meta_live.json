@@ -33,8 +33,18 @@
   "blog-anglijskij-s-nositelem-kogda-nuzhen": {
     "title": "Занятия с носителем языка: когда они действительно нужны"
   },
+  "blog-artikli-anglijskij-detyam": {
+    "title": "Артикли a, an и the: как объяснить ребёнку",
+    "description": "Простое объяснение артиклей a, an и the для школьников: когда нужен артикль, разница звука и буквы, упражнения с ответами.",
+    "canonical": "https://dymova-english.ru/blog-artikli-anglijskij-detyam"
+  },
   "blog-audirovanie-ege": {
     "title": "Аудирование в ЕГЭ по английскому: как готовиться"
+  },
+  "blog-can-cant-detyam": {
+    "title": "Can и can't для детей: как говорить о своих умениях",
+    "description": "Can, can't и вопросы Can you…? на простых жизненных примерах. Как объяснить правило и потренироваться дома.",
+    "canonical": "https://dymova-english.ru/blog-can-cant-detyam"
   },
   "blog-ekskursii-yu-klinika-pozharnaya-stanciya": {
     "title": "Экскурсии Фоксинбурга: Ю-Клиника и пожарная станция"
@@ -48,6 +58,11 @@
   },
   "blog-halloween-rozhdestvo-foxinburg": {
     "title": "Хэллоуин и Рождество в Фоксинбурге: праздники и язык"
+  },
+  "blog-have-got-detyam": {
+    "title": "Have got и has got для детей: правило и практика",
+    "description": "Разбираем have got и has got, вопросы Have you got…?, отрицания и примеры о семье, животных и школьных вещах.",
+    "canonical": "https://dymova-english.ru/blog-have-got-detyam"
   },
   "blog-hsk-ekzamen": {
     "description": "Подготовка к HSK по китайскому: как устроены уровни HSK 1–6, формат экзамена и сколько времени нужно на каждый уровень."
@@ -95,12 +110,27 @@
     "description": "Критерии ОГЭ по английскому 2026: письмо 100–120 слов на 10 баллов, устная часть 2+6+7, за что эксперты снимают баллы, шкала оценок и каркас письма.",
     "title": "Критерии оценивания ОГЭ по английскому 2026: письмо и устная часть"
   },
+  "blog-mestoimeniya-anglijskij-detyam": {
+    "title": "Английские местоимения для детей: I, me, my и другие",
+    "description": "Личные, объектные и притяжательные местоимения английского: I/me/my/mine, he/him/his, she/her, примеры и самопроверка.",
+    "canonical": "https://dymova-english.ru/blog-mestoimeniya-anglijskij-detyam"
+  },
   "blog-mne-10-let-na-anglijskom": {
     "title": "Мне 10 лет на английском: как сказать и написать правильно",
     "description": "Как сказать «мне 10 лет» на английском: I'm ten или I am ten years old. Таблица возрастов 5–18 с транскрипцией, ошибки, «мне исполнилось 10» и образец рассказа о себе."
   },
+  "blog-mnozhestvennoe-chislo-detyam": {
+    "title": "Множественное число в английском: правило -s и слова-исключения",
+    "description": "Как образуется множественное число существительных: -s, -es, -ies, неправильные формы и четыре задания с ответами.",
+    "canonical": "https://dymova-english.ru/blog-mnozhestvennoe-chislo-detyam"
+  },
   "blog-nauchit-rebenka-chitat": {
     "description": "Как научить ребёнка читать перед школой: с какого возраста начинать, этапы от звуков до осмысленного чтения и типичные ошибки родителей."
+  },
+  "blog-nepravilnye-glagoly-detyam": {
+    "title": "Неправильные глаголы английского: план повторения для школьника",
+    "description": "Что означают три формы неправильного глагола, какие слова учить первыми и как повторять их несколько дней с примерами и заданиями.",
+    "canonical": "https://dymova-english.ru/blog-nepravilnye-glagoly-detyam"
   },
   "blog-nositel-ili-ne-nositel": {
     "title": "Носитель или русскоязычный педагог: что выбрать ребёнку"
@@ -125,6 +155,11 @@
   },
   "blog-podgotovka-k-shkole-v-dolgoprudnom-obzor": {
     "title": "Подготовка к школе в Долгопрудном: обзор центров 2026"
+  },
+  "blog-predlogi-mesta-detyam": {
+    "title": "Предлоги места in, on, under, next to: английский для детей",
+    "description": "Где лежит игрушка? Как объяснить английские предлоги места in, on, under, next to, behind, between с помощью игры и примеров.",
+    "canonical": "https://dymova-english.ru/blog-predlogi-mesta-detyam"
   },
   "blog-present-simple-detyam": {
     "title": "Present Simple для детей: правило, do/does и упражнения",
@@ -186,6 +221,16 @@
   "blog-struktura-vpr-anglijskij": {
     "description": "Структура ВПР по английскому простыми словами: какие задания ждут в 4, 5, 6, 7, 8 и 11 классах, как проверяют говорение и письмо."
   },
+  "blog-there-is-there-are-detyam": {
+    "title": "There is и there are: учимся описывать комнату по-английски",
+    "description": "Когда выбирать there is и there are, как задать вопрос и описать комнату. Примеры, игровое задание и ответы для самопроверки.",
+    "canonical": "https://dymova-english.ru/blog-there-is-there-are-detyam"
+  },
+  "blog-to-be-detyam": {
+    "title": "Глагол to be для детей: am, is и are без путаницы",
+    "description": "Как объяснить ребёнку am, is и are: правило, короткие диалоги, отрицания, вопросы и четыре задания с ответами.",
+    "canonical": "https://dymova-english.ru/blog-to-be-detyam"
+  },
   "blog-transkripciya-dlya-detej": {
     "title": "Английская транскрипция для детей: таблица звуков и примеры",
     "description": "Как читать значки IPA в словаре: гласные, дифтонги, согласные, ударение и долгота. Примеры английских слов, упражнение и короткий тест."
@@ -195,6 +240,11 @@
   },
   "blog-vesennyaya-akademiya-2026-kak-eto-bylo": {
     "title": "Весенняя Академия 2026: как проходят каникулы"
+  },
+  "blog-voprositelnye-slova-detyam": {
+    "title": "Вопросительные слова на английском: what, where, when, why, who и how",
+    "description": "Таблица значений вопросительных слов, порядок слов в вопросе, домашнее интервью и четыре задания с ответами.",
+    "canonical": "https://dymova-english.ru/blog-voprositelnye-slova-detyam"
   },
   "blog-vpr-anglijskij-5-klass": {
     "title": "ВПР по английскому в 5 классе: структура и подготовка"

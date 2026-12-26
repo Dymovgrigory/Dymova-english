@@ -51,6 +51,7 @@ jobs:
           python -B prototype/tests/test_number_copy.py
           python -B prototype/tests/test_video_player.py
           python -B prototype/tests/test_site_layout.py
+          python -B prototype/tests/test_parent_lessons.py
       - name: Test local quiz runtimes
         run: |
           FOX_PROTOTYPE="$PWD/prototype" node prototype/tests/test_quiz_runtime.cjs
@@ -63,6 +64,7 @@ jobs:
           set -euo pipefail
           python -B prototype/build_static_site.py --out "$RUNNER_TEMP/site"
           python -B prototype/tests/verify_public_urls.py "$RUNNER_TEMP/site"
+          python -B prototype/tests/test_parent_lessons.py "$RUNNER_TEMP/site"
           python -B prototype/tests/verify_public_copy.py "$RUNNER_TEMP/site"
           python -B prototype/tests/test_video_player.py "$RUNNER_TEMP/site"
           python -B prototype/tests/test_site_layout.py "$RUNNER_TEMP/site"

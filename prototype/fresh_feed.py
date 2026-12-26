@@ -36,6 +36,10 @@ def full_text(post: dict) -> str:
             parts.append(plain(value))
         elif kind == "ul":
             parts.extend(plain(item) for item in value)
+        elif kind == "html" and 'class="fox-lesson-' in value:
+            # New exercise cards contain substantive teaching text. Omit CSS,
+            # but retain all examples, questions and answers in the RSS item.
+            parts.append(plain(re.sub(r"<style>.*?</style>", "", value, flags=re.S)))
     for question, answer in post.get("faq") or []:
         parts.append(plain(question))
         parts.append(plain(answer))

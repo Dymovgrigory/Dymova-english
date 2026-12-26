@@ -449,7 +449,7 @@ def after_write(out_dir):
                     f.write(redesigned)
                 n += 1
     import website_article_editorial
-    for alias in website_article_editorial.TITLES:
+    for alias in website_article_editorial.SUPPORTED_TITLES:
         path = os.path.join(out_dir, "page_" + alias.replace("-", "_") + ".html")
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
