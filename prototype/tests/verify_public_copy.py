@@ -471,9 +471,9 @@ if __name__=="__main__":
     age_block=re.search(r'data-ctr-practice="age">(.*?)</table>',ctr_age,re.S)
     if not month_block or month_block.group(1).count("<details>")!=4 or "on March 8" not in month_block.group(1):
         bad.append(("blog-mesyacy-na-anglijskom","missing four native month practice questions"))
-    if not age_block or age_block.group(1).count('scope="row"')!=13 or not all(f"I am {word} years old." in age_block.group(1) for word in ("five","ten","seventeen")):
+    if not age_block or age_block.group(1).count('scope="row"')!=4 or not all(x in age_block.group(1) for x in ("I am ten years old.","He is nine.","She is eight.","They are eleven.")):
         bad.append(("blog-vozrast-na-anglijskom","incomplete age examples"))
-    if 'data-ctr-practice="age-dialogues"' not in ctr_age or 'попробуйте первый онлайн-урок бесплатно' not in ctr_age:
+    if 'data-ctr-practice="age-dialogues"' not in ctr_age or 'попробуйте первый онлайн-урок бесплатно' not in ctr_age or 'href="/blog-mne-10-let-na-anglijskom"' not in ctr_age or 'data-ctr-practice="age-self-check"' not in ctr_age:
         bad.append(("blog-vozrast-na-anglijskom","missing dialogue/online next step"))
     if '<title>Критерии оценивания ОГЭ по английскому 2027:' not in ctr_criteria:
         bad.append(("blog-kriterii-oge-anglijskij","stale search title"))
