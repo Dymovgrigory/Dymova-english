@@ -227,6 +227,7 @@ NUMBERS = list(range(0, 101))
 def age_page(n):
     w, p, ry = word(n), ipa(n), rus_years(n)
     nx = word(n + 1)
+    article = "an" if n in (8, 11, 18) else "a"
     pp = p.replace("ˌ", "")
     rows = [
         (f"Мне {n} {ry}.", f"I am {w} (years old). / I'm {w}."),
@@ -239,7 +240,7 @@ def age_page(n):
         (f"Мне только что исполнилось {n} {ry}.", f"I've just turned {w}."),
         (f"Скоро мне будет {n + 1} {rus_years(n + 1)}.", f"I'll be {nx} soon."),
         (f"В {n} {ry}", f"at {w} / at the age of {w}"),
-        (f"{n}-летний мальчик", f"a {w}-year-old boy"),
+        (f"{n}-летний мальчик", f"{article} {w}-year-old boy"),
     ]
     table = ("<table><tr><th>По-русски</th><th>По-английски</th></tr>" +
              "".join(f"<tr><td>{a}</td><td><b>{b}</b></td></tr>" for a, b in rows) + "</table>")
@@ -257,7 +258,7 @@ def age_page(n):
         ("h2", "Три распространённые ошибки"),
         ("ul", [f"<b>I have {w} years</b> — так нельзя: по-английски возраст не «имеют». Правильно: I am {w}.",
                 f"<b>I am {w} year old</b> — после чисел больше одного нужно years: {w} years old.",
-                f"<b>a {w}-years-old boy</b> — в прилагательном через дефис year без s: a {w}-year-old boy."]),
+                f"<b>{article} {w}-years-old boy</b> — в прилагательном через дефис year без s: {article} {w}-year-old boy."]),
         ("h2", "Мини-рассказ о себе"),
         ("p", f"<i>Hi! My name is {en_name}. I'm {w} years old. {place_en} I like English and football.</i>"),
         ("p", f"Привет! Меня зовут {ru_name}. Мне {n} {ry}. {place_ru} Я люблю английский и футбол."),
@@ -273,7 +274,7 @@ def age_page(n):
     ]
     faq = [(f"Как сказать «мне {n} {ry}» по-английски?", f"I am {w} years old или коротко I'm {w}."),
            (f"Как сказать «ему {n} {ry}» и «ей {n} {ry}»?", f"He is {w}. She is {w}."),
-           (f"Как будет «{n}-летний» по-английски?", f"{w}-year-old, например a {w}-year-old girl.")]
+           (f"Как будет «{n}-летний» по-английски?", f"{w}-year-old, например {article} {w}-year-old girl.")]
     return {
         "type": "article", "feed_alias": "blog-mne-10-let-na-anglijskom", "feed_label": "Возраст по-английски",
         "alias": age_alias(n),
