@@ -1093,7 +1093,7 @@ def main() -> None:
         f.write("\n".join(urlset) + "\n")
 
     # Standalone Skill2Go ownership verification: preserve exact bytes and keep out of SEO maps.
-    verification_name = "skill2go-XcDDxPqWfQlqC29R4_kB7_Id1wpIF0Gy.html"
+    verification_name = "skill2go-61ISSLyPiIx5DRkIw04YZgl6iEH6sjjw.html"
     shutil.copyfile(os.path.join(DIR, verification_name), os.path.join(out_dir, verification_name))
 
     print(f"\nСобрано страниц: {len(written)} -> {out_dir}")
