@@ -464,6 +464,20 @@ if __name__=="__main__":
         if not all(x in source for x in expected) or any(x in source for x in forbidden):
             bad.append((route,"stale VPR schedule or class guidance"))
     print("Five VPR guidance pages and blog index reviewed against 2027 schedule")
+    ctr_months=(root/"blog-mesyacy-na-anglijskom"/"index.html").read_text()
+    ctr_age=(root/"blog-vozrast-na-anglijskom"/"index.html").read_text()
+    ctr_criteria=(root/"blog-kriterii-oge-anglijskij"/"index.html").read_text()
+    month_block=re.search(r'data-ctr-practice="months">(.*?)</div>',ctr_months,re.S)
+    age_block=re.search(r'data-ctr-practice="age">(.*?)</table>',ctr_age,re.S)
+    if not month_block or month_block.group(1).count("<details>")!=4 or "on March 8" not in month_block.group(1):
+        bad.append(("blog-mesyacy-na-anglijskom","missing four native month practice questions"))
+    if not age_block or age_block.group(1).count('scope="row"')!=13 or not all(f"I am {word} years old." in age_block.group(1) for word in ("five","ten","seventeen")):
+        bad.append(("blog-vozrast-na-anglijskom","incomplete age examples"))
+    if 'data-ctr-practice="age-dialogues"' not in ctr_age or 'попробуйте первый онлайн-урок бесплатно' not in ctr_age:
+        bad.append(("blog-vozrast-na-anglijskom","missing dialogue/online next step"))
+    if '<title>Критерии оценивания ОГЭ по английскому 2027:' not in ctr_criteria:
+        bad.append(("blog-kriterii-oge-anglijskij","stale search title"))
+    print("CTR practice and current exam search metadata checked")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
     print(f"Public editorial terminology checked on {n} HTML pages")
