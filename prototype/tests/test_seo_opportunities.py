@@ -572,4 +572,54 @@ class TestCourseEditorial(unittest.TestCase):
                 self.assertIn(term,content)
                 self.assertIn('fxb-cta-box fh-final-layout',content)
                 self.assertNotIn('data-fxb-glow="blue"',content)
+class TestOgeSpeakingPractice(unittest.TestCase):
+    def test_timer_runtime_start_stop_expiry(self):
+        import oge_speaking_practice as tool
+        script = tool.JS.removeprefix("<script>").removesuffix("</script>")
+        harness = r"""
+const vm=require("node:vm"),assert=require("node:assert/strict");
+const selectors=["[data-oge-timer]","[data-oge-start]","[data-oge-stop]","[data-oge-seconds]","[data-oge-status]"];
+const el=Object.fromEntries(selectors.map(s=>[s,{hidden:true,disabled:true,textContent:"",addEventListener(name,fn){this[name]=fn;}}]));
+let now=100000, active=null, cleared=0;
+vm.runInNewContext(process.argv[1],{document:{querySelector(){return{querySelector(s){return el[s]}}}},Date:{now:()=>now},setInterval:fn=>{active=fn;return 77},clearInterval:id=>{assert.equal(id,77);active=null;cleared++;}});
+const [timer,start,stop,display,status]=selectors.map(s=>el[s]);
+assert.equal(timer.hidden,false);
+start.click();assert.equal(display.textContent,"0:40");assert.equal(stop.disabled,false);
+now+=1001;active();assert.equal(display.textContent,"0:39");
+start.click();assert.equal(display.textContent,"0:40");assert.equal(cleared,1);
+now+=40000;active();assert.equal(display.textContent,"0:00");assert.equal(stop.disabled,true);assert.equal(active,null);assert.match(status.textContent,/Время вышло/);
+start.click();stop.click();assert.equal(display.textContent,"0:40");assert.equal(active,null);assert.equal(stop.disabled,true);
+console.log("OGE timer: start, countdown, restart, expiry and stop");
+"""
+        subprocess.run(["node", "-e", harness, script],check=True)
+
+    def test_six_original_questions_and_plan_links(self):
+        import oge_speaking_practice as tool
+        oral = build.read("page_blog_ustnaya_chast_oge.html")
+        plan = build.read("page_blog_onlajn_podgotovka_k_oge_anglijskij.html")
+        result = tool.inject(tool.ORAL, oral)
+        self.assertEqual(result.count('data-oge-question>'), 6)
+        self.assertEqual(result.count('Показать пример ответа'), 6)
+        self.assertEqual(len(set(q for q, a in tool.QUESTIONS)), 6)
+        self.assertIn('deadline=Date.now()+40000', tool.JS)
+        self.assertNotRegex(tool.JS, r'(?i)fetch\(|XMLHttpRequest|sendBeacon|mediaDevices|localStorage')
+        self.assertIn('не записывает ответы', result)
+        self.assertEqual(tool.inject(tool.ORAL, result), result)
+        self.assertEqual(result.replace(tool.render() + "\n", "", 1), oral)
+        revised = tool.inject(tool.PLAN, plan)
+        self.assertEqual(revised.count("План подготовки на учебный год"), 2)
+        self.assertIn('href="/blog-ustnaya-chast-oge#oge-speaking-practice"', revised)
+        self.assertIn('href="/diagnostika">Узнать о бесплатной диагностике</a>', revised)
+        self.assertIn("Начните с бесплатной диагностики по ОГЭ", revised)
+        self.assertNotIn("Попробуйте живой онлайн-урок бесплатно", revised)
+        self.assertEqual(tool.inject(tool.PLAN, revised), revised)
+        self.assertEqual(tool.inject("online-zanyatiya", plan), plan)
+        with self.assertRaises(ValueError):
+            tool.inject(tool.ORAL, "missing anchor")
+        with self.assertRaises(ValueError):
+            tool.inject(tool.PLAN, "missing anchor")
+        metas=json.loads((SOURCE / "seo_meta_live.json").read_text())
+        self.assertIn("план на учебный год",metas[tool.PLAN]["title"])
+        self.assertIn("2027", metas[tool.ORAL]["title"])
+
 if __name__=="__main__":unittest.main()

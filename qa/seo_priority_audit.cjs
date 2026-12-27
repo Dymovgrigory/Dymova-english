@@ -46,6 +46,29 @@ const output=process.argv[2];
       assert.ok(await hero.getByText("Записаться на бесплатную диагностику",{exact:true}).isVisible());
       assert.ok(!(await p.locator('meta[name="description"]').getAttribute("content")).includes("Группы"));
       if(output){await p.screenshot({path:path.join(output,"oge-hero-"+width+".png")});}
+      await p.goto(origin+"/blog-ustnaya-chast-oge/",{waitUntil:"domcontentloaded"});
+      const practice=p.locator("[data-fxb-oge-practice]");
+      assert.equal(await practice.count(),1);
+      const questions=practice.locator("[data-oge-question]");
+      assert.equal(await questions.count(),6);
+      assert.equal(await practice.locator("details[open]").count(),0);
+      const choose=questions.first().locator("summary");
+      await choose.scrollIntoViewIfNeeded();await choose.focus();await choose.press("Enter");
+      assert.ok(await questions.first().getByText("I enjoy English most because I like learning how to communicate with people.",{exact:true}).isVisible());
+      const start=practice.locator("[data-oge-start]"), stop=practice.locator("[data-oge-stop]"), seconds=practice.locator("[data-oge-seconds]");
+      await start.click();
+      assert.ok(await stop.isEnabled());
+      await p.waitForFunction(()=>document.querySelector("[data-oge-seconds]").textContent!=="0:40");
+      await stop.click();assert.equal(await seconds.innerText(),"0:40");assert.ok(await stop.isDisabled());
+      assert.ok(await practice.evaluate(el=>Array.from(el.querySelectorAll("[data-oge-question],summary,button")).every(node=>{
+        const b=node.getBoundingClientRect(),style=getComputedStyle(node);
+        return b.left>=-2&&b.right<=innerWidth+2&&node.scrollWidth<=node.clientWidth+3&&(!node.matches("[data-oge-question]")||parseFloat(style.paddingLeft)>=14);
+      })),"OGE speaking practice overflows at width "+width);
+      if(output){await practice.scrollIntoViewIfNeeded();await p.screenshot({path:path.join(output,"oge-speaking-"+width+".png")});}
+      await p.goto(origin+"/blog-onlajn-podgotovka-k-oge-anglijskij/",{waitUntil:"domcontentloaded"});
+      assert.ok((await p.title()).includes("план на учебный год"));
+      assert.ok(await p.getByRole("heading",{name:"Начните с бесплатной диагностики по ОГЭ"}).isVisible());
+      assert.equal(await p.locator('a[href="/blog-ustnaya-chast-oge#oge-speaking-practice"]').count(),1);
       await context.close();
     }
     const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
@@ -54,8 +77,13 @@ const output=process.argv[2];
       const p=await nojs.newPage();await p.goto(origin+"/blog-schot-na-anglijskom/",{waitUntil:"domcontentloaded"});
       const last=p.locator(".fxb-number-reference details").last();await last.locator("summary").click();
       assert.ok(await last.locator('tr[data-fxb-number="100"]').isVisible());
+      await p.goto(origin+"/blog-ustnaya-chast-oge/",{waitUntil:"domcontentloaded"});
+      const first=p.locator("[data-oge-question]").first();
+      await first.locator("summary").click();
+      assert.ok(await first.locator("details p").isVisible());
+      assert.equal(await p.locator("[data-oge-timer]").isVisible(),false);
     }finally{await nojs.close();}
     assert.equal(outboundPosts,0);
-    console.log("SEO priority browser QA: 101 number rows, keyboard and no-JS details, 320/390/1440px containment, online courses and OGE price verified, no POST");
+    console.log("SEO priority browser QA: 101 number rows, keyboard and no-JS details, 320/390/1440px containment, online courses and OGE price verified, six speaking questions / local timer / no-JS, no POST");
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
