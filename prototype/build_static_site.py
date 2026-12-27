@@ -1092,6 +1092,10 @@ def main() -> None:
     with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write("\n".join(urlset) + "\n")
 
+    # Standalone Skill2Go ownership verification: preserve exact bytes and keep out of SEO maps.
+    verification_name = "skill2go-61ISSLyPiIx5DRkIw04YZgl6iEH6sjjw.html"
+    shutil.copyfile(os.path.join(DIR, verification_name), os.path.join(out_dir, verification_name))
+
     print(f"\nСобрано страниц: {len(written)} -> {out_dir}")
     print(f"sitemap-video.xml: {video_count} роликов")
     print(f"robots: {'NOINDEX (стейджинг)' if args.noindex else 'индексируемый (прод)'}")
