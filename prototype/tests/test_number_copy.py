@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from pages_wave35 import number_page, word, ordinal, short_ord
+from pages_wave35 import number_page, age_page, AGES, word, ordinal, short_ord
 from public_copy import polish
 from public_copy_round4 import number_reviser
 
@@ -23,6 +23,17 @@ class NumberCopyTests(unittest.TestCase):
                     self.assertFalse(any(" floor</b>" in e for e in examples))
                 else:
                     self.assertEqual(len(examples),2)
+    def test_age_articles(self):
+        for n in AGES:
+            with self.subTest(age=n):
+                article = "an" if n in (8, 11, 18) else "a"
+                data = str(age_page(n))
+                self.assertIn(f"{article} {word(n)}-year-old boy", data)
+                self.assertIn(f"{article} {word(n)}-year-old girl", data)
+                other = "a" if article == "an" else "an"
+                self.assertNotIn(f"{other} {word(n)}-year-old boy", data)
+                self.assertNotIn(f"{other} {word(n)}-year-old girl", data)
+
     def test_ordinal_exceptions(self):
         for n,suffix in [(1,"1st"),(2,"2nd"),(3,"3rd"),(11,"11th"),(12,"12th"),(13,"13th"),(21,"21st"),(22,"22nd"),(23,"23rd"),(100,"100th")]:
             with self.subTest(n=n):
