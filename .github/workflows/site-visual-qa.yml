@@ -51,7 +51,7 @@ jobs:
           for i in {1..10}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           node qa/video_player_audit.cjs "$RUNNER_TEMP/visual-audit/video"
           node qa/editorial_copy_audit.cjs "$RUNNER_TEMP/visual-audit/editorial"
-          node qa/christmas_booking_audit.cjs
+          node qa/christmas_booking_audit.cjs "$RUNNER_TEMP/visual-audit/christmas-removal"
           node qa/quiz_copy_audit.cjs
           node qa/lead_modal_audit.cjs "$RUNNER_TEMP/visual-audit/lead-modal"
           node qa/seo_priority_audit.cjs "$RUNNER_TEMP/visual-audit/seo-priority"
