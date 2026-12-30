@@ -806,7 +806,7 @@ def wrap_page(alias: str, content: str, shapka: str, footer: str, meta: dict, no
     # body (аудит 85: stylesheet в body задерживал отрисовку и перестраивал стили)
     if alias != "index" and "foxi-hub-v2" not in content and not christmas_story:
         head += "\n" + ATMOS_SNIPPET
-    if christmas_story or alias == "index":
+    if christmas_story:
         head += "\n" + christmas_campaign.STYLE
     # Видимые хлебные крошки для страниц, чей BreadcrumbList живёт в seo_schema/
     # (курсы из SCHEMA_MAP). У лендингов из build_subpages крошки уже в контенте.
@@ -855,13 +855,6 @@ def main() -> None:
 
     # Главная — отдельный случай, уже полностью собрана (шапка+блоки+подвал).
     index_content = read("main_combined_v7.html")
-    # Кампания подключается как нативный HTML-блок движка, чтобы главный
-    # шаблон оставался читаемым и блок можно было переиспользовать отдельно.
-    index_content = index_content.replace(
-        '<!--#include virtual="block_christmas_cards.html" -->',
-        christmas_campaign.render_home(read("block_christmas_cards.html")),
-        1,
-    )
     index_meta = seo_meta.get("index", {})
     index_html = wrap_page("index", index_content, "", "", index_meta, args.noindex)
     index_path = os.path.join(out_dir, "index.html")
