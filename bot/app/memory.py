@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -45,6 +45,10 @@ class Lead:
     comment: str = ""
     email: str = ""
     city: str = ""
+    # Поля сохранённой анкеты из другой версии (например, phone_confirmed).
+    # Они не участвуют в текущей бизнес-логике и не дают прав доступа.
+    # Храним их для обратимого сохранения диалога без потери данных.
+    _persisted_extra_fields: dict = field(default_factory=dict, init=False, repr=False, compare=False)
 
     def missing_required(self) -> list[str]:
         required = {
@@ -240,7 +244,7 @@ class MemoryStore:
                 ON CONFLICT(platform, user_id)
                 DO UPDATE SET payload=excluded.payload, updated_at=CURRENT_TIMESTAMP
                 """,
-                (conv.platform, conv.user_id, json.dumps(asdict(conv), ensure_ascii=False)),
+                (conv.platform, conv.user_id, json.dumps(_conv_to_dict(conv), ensure_ascii=False)),
             )
 
     def reset(self, user_id: str, platform: str = "max") -> Conversation:
@@ -352,8 +356,24 @@ class MemoryStore:
         return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def _conv_to_dict(conv: Conversation) -> dict:
+    payload = asdict(conv)
+    lead_data = payload["lead"]
+    # Возвращаем неизвестные поля на прежнее место в JSON, не добавляя
+    # служебное поле или phone_confirmed в новые анкеты. Известные поля
+    # текущей модели всегда имеют приоритет.
+    extra = lead_data.pop("_persisted_extra_fields")
+    payload["lead"] = {**extra, **lead_data}
+    return payload
+
+
 def _conv_from_dict(d: dict) -> Conversation:
-    lead = Lead(**d.get("lead", {}))
+    lead_data = d.get("lead", {})
+    known = {f.name for f in fields(Lead) if f.init}
+    lead = Lead(**{key: value for key, value in lead_data.items() if key in known})
+    lead._persisted_extra_fields = {
+        key: value for key, value in lead_data.items() if key not in known
+    }
     return Conversation(
         platform=d.get("platform", "max"),
         user_id=d["user_id"],
