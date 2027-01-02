@@ -648,10 +648,15 @@ def _is_event_group(group: dict) -> bool:
 
 
 def is_event_group(group: dict, meta: dict | None = None) -> bool:
-    """При отсутствии метаданных распознаём явно названные мероприятия."""
+    """Распознаём мероприятия по названию и признаку CRM."""
+    caption = " ".join(str(value or "") for value in (
+        group.get("caption"), (meta or {}).get("title"),
+    ))
+    if re.search(r"кино[ -]?вечерин|муз[ -]?лото|пижам|мастер[ -]?класс|\bмк\b", caption, re.IGNORECASE):
+        return True
     if meta is not None and "for_events" in meta:
-        return bool(meta["for_events"])
-    caption = str((meta or {}).get("title") or group.get("caption") or "")
+        if meta["for_events"]:
+            return True
     return bool(re.search(
         r"квест|мероприяти|мастер[ -]?класс|праздник|фестиваль|"
         r"академи[яи]\s+\d{1,2}[./]", caption, re.IGNORECASE,

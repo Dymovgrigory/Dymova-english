@@ -105,7 +105,7 @@ def _group_card(g: dict, duration_min: int | None = None,
     # мероприятия и консультации остаются бесплатной записью.
     is_event = booking.is_event_group(g, meta)
     event_price = (meta or {}).get("cost_per_event") if is_event else None
-    online_trial_request = _online_trial_request(g, meta or {})
+    online_trial_request = not is_event and _online_trial_request(g, meta or {})
     price = (booking.trial_price_rub(duration_min)
              if settings.TRIAL_PAID and (course or level) and not is_event and not online_trial_request else None)
     return {
@@ -385,7 +385,8 @@ async def _create_paid_booking(req: "BookingRequest") -> JSONResponse:
             duration = None
     meta = await asyncio.to_thread(bb_store.group_meta_map)
     meta = meta.get(req.group_id) or {}
-    is_event = bool(meta.get("for_events"))
+    group = await asyncio.to_thread(bb_store.get_group, req.group_id) or {}
+    is_event = booking.is_event_group(group, meta)
     event_price = meta.get("cost_per_event") if is_event else None
     if req.kind == "enroll" and not is_event:
         # Запись в группу с оплатой абонемента: цена — серверная, из пульта.
