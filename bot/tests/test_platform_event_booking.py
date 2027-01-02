@@ -1,7 +1,14 @@
 from types import SimpleNamespace
 
+import pytest
+
 from app.platform import bb_store, booking, public_api
 from tests.test_platform_api import _seed, client  # noqa: F401
+
+
+@pytest.mark.parametrize("caption", ["Киновечеринка", "Кино-вечеринки", "Музлото", "МК по английскому", "Мастер-класс", "Пижамная вечеринка"])
+def test_activity_formats_are_events_even_without_crm_flag(caption):
+    assert booking.is_event_group({"caption": caption}, {"for_events": False})
 
 
 def test_individuals_hidden_using_group_metadata(client):
