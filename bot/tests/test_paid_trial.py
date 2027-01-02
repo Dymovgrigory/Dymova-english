@@ -188,6 +188,48 @@ def test_diagnostics_flow(client, monkeypatch):
     assert notified and "Диагностика" in notified[0]
 
 
+
+def test_diagnostics_saved_when_bigben_write_is_denied(client, monkeypatch):
+    from app import crm_store
+    from app.platform import public_api
+    from app.platform.bigben_v2 import BigBenError, get_bigben_v2
+
+    async def bigben_denied(**kwargs):
+        raise BigBenError("Недостаточно прав", status=403, code="insufficient_scope")
+
+    notified = []
+
+    async def notify(text):
+        notified.append(text)
+
+    monkeypatch.setattr(get_bigben_v2(), "create_lead", bigben_denied)
+    monkeypatch.setattr(public_api, "_notify_staff", notify)
+    crm_store.upsert_customer_for_identity("max", "known-parent", phone="+79003334455")
+    baseline = len(crm_store.list_callback_requests(kind="lead"))
+    payload = {
+        "parent_name": "Олег", "phone": "8 900 333-44-55",
+        "child_name": "Тим", "child_age": "7", "slot": "ср 17:00",
+        "idempotency_key": "diagnostics-first",
+    }
+    first = client.post("/api/platform/diagnostics", json=payload)
+    replay = client.post("/api/platform/diagnostics", json={
+        **payload, "phone": "8 900 555-66-77",
+    })
+    assert first.status_code == replay.status_code == 201
+    assert first.json()["ok"] and first.json()["lead_id"] is None
+    records = crm_store.list_callback_requests(kind="lead")
+    assert len(records) == baseline + 1
+    [record] = [item for item in records if item["contact"]["phone"] == "+79003334455"]
+    assert "ср 17:00" in record["reason"]
+    assert len(notified) == 1 and "заявка №" in notified[0]
+
+    new = client.post("/api/platform/diagnostics", json={
+        **payload, "slot": "пт 18:00", "idempotency_key": "diagnostics-second",
+    })
+    assert new.status_code == 201
+    assert len(crm_store.list_callback_requests(kind="lead")) == baseline + 2
+
+
 def test_diagnostics_slots_empty_by_default(client):
     r = client.get("/api/platform/diagnostics/slots")
     assert r.status_code == 200

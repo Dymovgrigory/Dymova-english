@@ -47,6 +47,33 @@ def test_auth_required(client):
     assert client.get("/admin/api/inbox", headers=AUTH).status_code == 200
 
 
+@pytest.mark.parametrize("delivered", [True, False])
+def test_send_max_contact_card_reports_actual_delivery(client, monkeypatch, delivered):
+    from app import admin_api
+
+    calls = []
+
+    class FakeMax:
+        async def send_contact_card(self, admin_id, contact_id, name):
+            calls.append((admin_id, contact_id, name))
+            return delivered and admin_id == "111"
+
+    monkeypatch.setattr(settings, "ADMIN_MAX_IDS", "111,222")
+    monkeypatch.setattr(admin_api, "get_max", FakeMax)
+    customer, _ = _dialog("max", "998877", "Анна")
+    url = f"/admin/api/customers/{customer}/max-contact-card"
+
+    assert client.post(url).status_code == 401
+    assert not calls
+    response = client.post(url, headers=AUTH)
+    assert calls == [("111", 998877, "Анна"), ("222", 998877, "Анна")]
+    if delivered:
+        assert response.status_code == 200
+        assert response.json() == {"ok": True, "sent": 1}
+    else:
+        assert response.status_code == 502
+
+
 def test_inbox_filters(client):
     cid1, conv1 = _dialog("max", "u1", "Анна")
     cid2, conv2 = _dialog("telegram", "tg:7", "Борис")

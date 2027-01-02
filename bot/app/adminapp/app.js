@@ -8,6 +8,7 @@ const TOKEN_KEY = "foxinburg-admin-token";
 const SESSION_KEY = "foxinburg-admin-session";
 const REQUEST_TIMEOUT_MS = 20000;
 const POLL_MS = 5000;
+const REQUESTS_BADGE_POLL_MS = 20000;
 
 // Сессия RBAC: {token, role, username, permissions}. Старый ключ с голым
 // токеном (super_admin) поддерживаем для обратной совместимости.
@@ -121,6 +122,8 @@ async function enter(value) {
   localStorage.setItem(SESSION_KEY, JSON.stringify(SESSION));
   localStorage.setItem(TOKEN_KEY, value);
   applyPermissions();
+  renderRequestsBadge(0);
+  requestsBadgeCheckedAt = -Infinity;
   $("gate").hidden = true;
   $("app").hidden = false;
   if (location.hash.replace(/^#\/?/, "")) {
@@ -129,6 +132,7 @@ async function enter(value) {
     showSection(hasPerm("stats") ? "dashboard" : "inbox");
   }
   startPolling();
+  void refreshRequestsBadge();
 }
 
 async function login(username, password) {
@@ -199,15 +203,15 @@ $("burger").addEventListener("click", () => {
 /* --- навигация ------------------------------------------------------------ */
 
 function showSection(name, options = {}) {
-  document.querySelectorAll(".nav-item[data-section]").forEach((el) =>
-    el.classList.toggle("nav-item--active", el.dataset.section === name));
   const sectionPerms = {
-    dashboard: "stats", inbox: "inbox", requests: "inbox", customers: "customers",
+    dashboard: "stats", inbox: "inbox", requests: "requests", customers: "customers",
     pipeline: "pipeline", broadcast: "broadcasts", insights: "stats",
     analytics: "analytics", kb: "kb", ai: "prompts", errors: "errors",
     users: "users", settings: "system", platform: "stats",
   };
   if (!hasPerm(sectionPerms[name] || "stats")) name = "inbox";
+  document.querySelectorAll(".nav-item[data-section]").forEach((el) =>
+    el.classList.toggle("nav-item--active", el.dataset.section === name));
   SECTION = name;
   ["dashboard", "inbox", "requests", "customers", "pipeline", "broadcast", "insights",
    "analytics", "kb", "ai", "errors", "users", "settings", "platform"].forEach((s) => {
@@ -264,7 +268,7 @@ function routeFromHash() {
   if (!section) return;
   if (section === "requests") {
     showSection("requests", { keepHash: true });
-    if (id) openRequest(id);
+    if (id && hasPerm("requests")) openRequest(id);
   } else if (section === "inbox") {
     showSection("inbox", { keepHash: true });
     if (id) openConversationById(id);
@@ -289,6 +293,7 @@ function startPolling() {
       if (INBOX.activeId) loadMessages(INBOX.activeId, { silent: true });
     }
     if (SECTION === "requests") loadRequests({ silent: true });
+    else void refreshRequestsBadge();
     if (SECTION === "dashboard") loadDashboard({ silent: true });
   }, POLL_MS);
 }
@@ -751,6 +756,9 @@ function schoolSectionHtml(d) {
 function customerCardHtml(c, notes, tasks, crm360) {
   const channels = (c.identities || []).map((i) =>
     `${channelPill(i.channel)} <span class="muted">${esc(i.external_id)}</span>`).join("<br>");
+  const canSendMaxContact = hasPerm("customers") && (c.identities || []).some(
+    (identity) => identity.channel === "max" && /^[0-9]+$/.test(String(identity.external_id))
+  );
   const tags = (c.tags || []).map((t) =>
     `<span class="tag">${esc(t.name)}<button data-untag="${esc(t.name)}" title="Снять тег">×</button></span>`).join("");
   const leadOptions = Object.entries(LEAD_LABELS)
@@ -799,6 +807,9 @@ function customerCardHtml(c, notes, tasks, crm360) {
     <div class="c360__section">
       <h4>Каналы</h4>
       ${channels || `<span class="muted">—</span>`}
+      ${canSendMaxContact ? `<div class="actions">
+        <button type="button" class="btn btn--ghost btn--sm" data-action="max-card">Отправить контакт в MAX</button>
+      </div>` : ""}
     </div>
     ${schoolSectionHtml(crm360)}
     <div class="c360__section">
@@ -903,7 +914,17 @@ document.addEventListener("click", async (event) => {
   if (!action) return;
   const card = action.closest("[data-customer]");
   const id = Number(card.dataset.customer);
-  if (action.dataset.action === "timeline") {
+  if (action.dataset.action === "max-card") {
+    action.disabled = true;
+    try {
+      await api(`/admin/api/customers/${id}/max-contact-card`, { method: "POST" });
+      toast("Карточка контакта отправлена администраторам в MAX. Откройте её и нажмите «Чат».");
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      action.disabled = false;
+    }
+  } else if (action.dataset.action === "timeline") {
     openTimeline(id);
   } else if (action.dataset.action === "archive") {
     if (!confirm("Отправить клиента в архив? Данные сохранятся.")) return;
@@ -1037,7 +1058,7 @@ const REQ_STATUS_LABELS = {
   new: "Новая", in_progress: "В работе", contacted: "Связались",
   waiting: "Ожидает", resolved: "Решена", cancelled: "Отменена",
 };
-const REQ_KIND_LABELS = { admin_request: "Администратор", lead: "Заявка с сайта" };
+const REQ_KIND_LABELS = { admin_request: "Администратор", lead: "Заявка" };
 const REQ_TABS = [
   ["new", "Новые"],
   ["in_progress", "В работе"],
@@ -1087,14 +1108,38 @@ function requestRowHtml(r) {
     </button>`;
 }
 
+let requestsBadgeCheckedAt = -Infinity;
+let requestsBadgeLoading = false;
+
+function renderRequestsBadge(count) {
+  const badge = $("nav-requests");
+  badge.hidden = !count;
+  badge.textContent = count || "";
+}
+
+async function refreshRequestsBadge() {
+  if (SECTION === "requests" || !hasPerm("requests") || requestsBadgeLoading) return;
+  const now = performance.now();
+  if (now - requestsBadgeCheckedAt < REQUESTS_BADGE_POLL_MS) return;
+  requestsBadgeCheckedAt = now;
+  requestsBadgeLoading = true;
+  const token = TOKEN;
+  try {
+    const counts = await api("/admin/api/requests/counts");
+    if (TOKEN === token && SECTION !== "requests") renderRequestsBadge(counts.new);
+  } catch (_) {
+    // Сбой счётчика не мешает работе с диалогами.
+  } finally {
+    requestsBadgeLoading = false;
+  }
+}
+
 async function loadRequests(options = {}) {
   try {
     const data = await api("/admin/api/requests?limit=200");
     REQUESTS.items = data.items || [];
     REQUESTS.counts = data.counts || {};
-    const newCount = REQUESTS.counts.new || 0;
-    $("nav-requests").hidden = !newCount;
-    $("nav-requests").textContent = newCount || "";
+    renderRequestsBadge(REQUESTS.counts.new);
     renderRequestTabs();
     renderRequestList();
   } catch (err) {

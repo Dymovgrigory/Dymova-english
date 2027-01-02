@@ -149,10 +149,10 @@ def _is_negated(low: str, position: int) -> bool:
 
 def detect_intent(text: str) -> str:
     low = text.lower().strip()
-    if detect_objection(low):
-        return OBJECTION
     if is_handoff_request(low):
         return HANDOFF
+    if detect_objection(low):
+        return OBJECTION
     # Способы оплаты (маткапитал, рассрочка) — вопрос о фактах, а не о цене.
     if "капитал" in low or "материнск" in low or "рассрочк" in low:
         return ABOUT

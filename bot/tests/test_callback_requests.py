@@ -136,6 +136,42 @@ def test_site_lead_creates_request_and_links_by_phone(client, monkeypatch):
     assert item["contact"]["fio_child"] == "" or "fio_child" in item["contact"]
 
 
+@pytest.mark.parametrize(
+    ("path", "channel"),
+    [("/api/lead", "web"), ("/api/miniapp/lead", "telegram")],
+)
+def test_lead_forms_save_and_notify_when_bigben_is_down(client, monkeypatch, path, channel):
+    sent = []
+
+    class BrokenBigBen:
+        async def create_lead(self, lead, source=""):
+            raise TimeoutError
+
+    class FakeMax:
+        async def send_message(self, admin_id, message):
+            if admin_id == "100":
+                raise RuntimeError("first recipient unavailable")
+            sent.append((admin_id, message))
+            return True
+
+    monkeypatch.setattr(settings, "ADMIN_MAX_IDS", "100,200")
+    monkeypatch.setattr(main_module, "get_bigben", lambda: BrokenBigBen())
+    monkeypatch.setattr(main_module, "get_max", lambda: FakeMax())
+    monkeypatch.setattr(main_module, "send_lead_email", lambda *_: False)
+    headers = {}
+    if channel == "telegram":
+        store = main_module.get_store()
+        conversation = store.get("tg:12345", platform="telegram")
+        conversation.registered = True
+        store.save(conversation)
+        headers[main_module.INIT_DATA_HEADER] = make_telegram_init_data(TG_TOKEN)
+    response = client.post(path, headers=headers, json={"fio_parent": "Тест", "phone": "+79990000001"})
+    assert response.status_code == 200 and response.json()["ok"]
+    items = crm_store.list_callback_requests(kind="lead")
+    assert len(items) == 1 and items[0]["channel"] == channel
+    assert sent and f"Заявка: #{items[0]['id']}" in sent[0][1]
+
+
 # --------- идемпотентный reply ---------
 
 
@@ -201,6 +237,7 @@ def test_requests_api_flow(client):
 
     listing = client.get("/admin/api/requests", headers=AUTH).json()
     assert listing["counts"]["new"] == 1
+    assert client.get("/admin/api/requests/counts", headers=AUTH).json() == listing["counts"]
     assert listing["items"][0]["id"] == req
     assert listing["items"][0]["customer_name"] == "Анна"
 
@@ -221,6 +258,8 @@ def test_requests_api_flow(client):
     status = client.post(f"/admin/api/requests/{req}/status",
                          headers=AUTH, json={"status": "resolved"})
     assert status.json()["request"]["status"] == "resolved"
+    counts = client.get("/admin/api/requests/counts", headers=AUTH).json()
+    assert (counts["new"], counts["resolved"]) == (0, 1)
 
     notes = client.post(f"/admin/api/requests/{req}/notes",
                         headers=AUTH, json={"notes": "Созвонились, ждём пробное"})
@@ -233,8 +272,9 @@ def test_requests_forbidden_for_role_without_permission(client):
     # marketing не имеет права requests.
     user_id = crm_store.admin_user_create("marketer", "secret-password", role="marketing")
     token = crm_store.session_create(user_id)
-    resp = client.get("/admin/api/requests", headers={"X-Admin-Token": token})
-    assert resp.status_code == 403
+    for url in ("/admin/api/requests", "/admin/api/requests/counts"):
+        assert client.get(url).status_code == 401
+        assert client.get(url, headers={"X-Admin-Token": token}).status_code == 403
 
 
 # --------- availability ---------

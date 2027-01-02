@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import logging
 
+from app.memory import Conversation
+
 from app import crm_store
 
 logger = logging.getLogger(__name__)
@@ -184,13 +186,34 @@ def ingest_handoff(platform: str, user_id: str, reason: str = "") -> int | None:
         return None
 
 
+def ingest_dialog_lead(conv: Conversation, source: str) -> int | None:
+    """Сохраняет заявку из диалога в админке независимо от BigBen."""
+    lead = conv.lead
+    return ingest_lead_request(
+        channel=conv.platform,
+        external_user_id=conv.user_id,
+        lead={
+            "fio_parent": lead.fio_parent or conv.client_name,
+            "fio_child": lead.fio_child,
+            "phone": lead.phone,
+            "birthday": lead.birthday,
+            "age": lead.age,
+            "course": lead.course,
+            "branch": lead.branch,
+            "comment": lead.comment,
+        },
+        source=source,
+    )
+
+
 def ingest_lead_request(
     channel: str,
     external_user_id: str = "",
     lead: dict | None = None,
     source: str = "",
-) -> int | None:
-    """Заявка из формы (сайт / мини-приложение) как заявка в CRM.
+    idempotency_key: str | None = None,
+) -> int | crm_store.CallbackRequestReceipt | None:
+    """Заявка из формы или чата как заявка в CRM.
 
     Клиент резолвится по идентичности канала, иначе — по телефону (склейка
     с уже известным клиентом), иначе заявка остаётся без привязки. reason —
@@ -223,7 +246,7 @@ def ingest_lead_request(
         contact = make_contact_snapshot(
             crm_store.get_customer(customer_id) if customer_id else None,
             extra={k: lead.get(k) for k in
-                   ("fio_parent", "fio_child", "phone", "birthday", "course", "branch")},
+                   ("fio_parent", "fio_child", "phone", "birthday", "age", "course", "branch")},
         )
         return crm_store.create_callback_request(
             customer_id=customer_id,
@@ -233,6 +256,7 @@ def ingest_lead_request(
             reason=summary or "Заявка на запись",
             contact=contact,
             source=source or channel,
+            idempotency_key=idempotency_key,
             last_message_id=crm_store.last_message_id(conversation_id) if conversation_id else None,
         )
     except Exception:

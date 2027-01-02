@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -266,7 +267,8 @@ def test_admin_balance_renderer_unknown_is_not_zero():
     if not shutil.which("node"):
         pytest.skip("Node is needed to execute the actual admin renderer")
     app_js = Path(__file__).parents[1] / "app/adminapp/app.js"
-    assert "app.js?v=20270102-bb-balance" in app_js.with_name("index.html").read_text(encoding="utf-8")
+    index_html = app_js.with_name("index.html").read_text(encoding="utf-8")
+    assert re.search(r'<script\s+src="app\.js\?v=[^"\s]+"></script>', index_html)
     source = app_js.read_text(encoding="utf-8")
     start = source.index("function schoolSectionHtml(")
     end = source.index("\nfunction customerCardHtml(", start)

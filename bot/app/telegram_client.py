@@ -30,6 +30,11 @@ _INITIAL_BACKOFF = 0.5
 # Потолок ожидания при flood control: дольше держать пользователя бессмысленно.
 _MAX_RETRY_AFTER = 30
 
+
+class TelegramPollingError(RuntimeError):
+    """Telegram не подтвердил получение очередной порции событий."""
+
+
 # Нажатия inline-кнопок приходят отдельным типом апдейта. Без callback_query
 # в этом списке ни одна кнопка бота в Telegram не работала вообще.
 ALLOWED_UPDATES = ["message", "edited_message", "callback_query"]
@@ -345,17 +350,19 @@ class TelegramClient:
         try:
             async with httpx.AsyncClient(**kwargs) as client:
                 resp = await client.post(f"{self.base}/getUpdates", data=data)
-            if resp.status_code != 200:
-                logger.warning("Telegram getUpdates error status=%s body=%s", resp.status_code, resp.text[:300])
-                return []
+        except httpx.HTTPError as exc:
+            raise TelegramPollingError(f"Сетевая ошибка Telegram: {type(exc).__name__}") from None
+        if resp.status_code != 200:
+            raise TelegramPollingError(f"Telegram getUpdates: HTTP {resp.status_code}")
+        try:
             payload = resp.json()
-            result = payload.get("result") if isinstance(payload, dict) else None
-            if isinstance(result, list):
+        except ValueError:
+            raise TelegramPollingError("Telegram getUpdates вернул не JSON") from None
+        if isinstance(payload, dict) and payload.get("ok") is True:
+            result = payload.get("result")
+            if isinstance(result, list) and all(isinstance(update, dict) for update in result):
                 return result
-            logger.warning("Telegram getUpdates unexpected payload: %s", payload)
-        except Exception:
-            logger.warning("Telegram get_updates failed", exc_info=True)
-        return []
+        raise TelegramPollingError("Telegram не подтвердил getUpdates или вернул неверный формат событий")
 
 
 _client: TelegramClient | None = None

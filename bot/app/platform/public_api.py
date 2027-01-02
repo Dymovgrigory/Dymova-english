@@ -11,12 +11,15 @@ import asyncio
 import logging
 import re
 from datetime import date, datetime, timedelta, timezone
+from hashlib import sha256
+from uuid import uuid4
 
 from fastapi import APIRouter, Query, Request
 from fastapi import Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from app import crm_ingest
 from app.config import settings
 from app.former_teachers import public_caption
 from app.platform import analytics, bb_store, booking, sync
@@ -469,43 +472,89 @@ async def diagnostics_slots() -> dict:
 
 @router.post("/diagnostics")
 async def create_diagnostics(req: DiagnosticsRequest) -> JSONResponse:
-    """Заявка на диагностику: лид в CRM + уведомление методисту и админам."""
-    from app.platform.bigben_v2 import BigBenError, get_bigben_v2
-    analytics.track("lead_created", source="site-diagnostics",
-                    meta={"filial_id": req.filial_id})
+    """Сохраняет заявку на диагностику в админке и передаёт её в BigBen."""
+    from app.platform.bigben_v2 import get_bigben_v2
+
     phone = booking.normalize_phone(req.phone)
     if not phone:
         return JSONResponse({"ok": False, "message": "Укажите корректный номер"},
                             status_code=400)
+    key = sha256((req.idempotency_key or uuid4().hex).encode()).hexdigest()
+    details = []
+    if req.slot:
+        details.append(f"Выбранное время: {req.slot}")
+    if req.filial_id:
+        details.append(f"ID филиала: {req.filial_id}")
+    if req.comment:
+        details.append(req.comment)
+    receipt = crm_ingest.ingest_lead_request(
+        channel="web",
+        lead={
+            "fio_parent": req.parent_name,
+            "phone": phone,
+            "fio_child": req.child_name,
+            "age": req.child_age,
+            "course": "Диагностика",
+            "comment": " | ".join(details),
+        },
+        source="site-diagnostics",
+        idempotency_key=f"diagnostics:{key}",
+    )
+
+    if receipt and receipt.replay:
+        return _diagnostics_created(lead_id=None)
+    request_id = receipt.request_id if receipt else None
+
     note = ["Запись на диагностику (сайт)"]
     if req.child_name:
         note.append(f"Ребёнок: {req.child_name}, {req.child_age}")
-    if req.slot:
-        note.append(f"Выбранное время: {req.slot}")
-    if req.comment:
-        note.append(req.comment)
-    client = get_bigben_v2()
+    note.extend(details)
+    lead_id = None
+    bigben_ok = False
     try:
-        lead = await client.create_lead(
-            name=req.parent_name, phone=phone, source="site-diagnostics",
-            comment=" | ".join(note)[:800],
-            idempotency_key=f"diag-{req.idempotency_key or ''}".strip("-") or None)
+        lead = await asyncio.wait_for(
+            get_bigben_v2().create_lead(
+                name=req.parent_name, phone=phone, source="site-diagnostics",
+                comment=" | ".join(note)[:800],
+                idempotency_key=f"diag-{req.idempotency_key}" if req.idempotency_key else None,
+            ),
+            timeout=5,
+        )
         lead_id = lead.get("id")
+        bigben_ok = True
     except BigBenError as exc:
-        logger.error("diagnostics: lead failed: %s %s", exc.code, exc.details)
+        logger.warning("diagnostics: BigBen не принял заявку, код %s", exc.code)
+    except TimeoutError:
+        logger.warning("diagnostics: BigBen не ответил за отведённое время")
+    except Exception:
+        logger.exception("diagnostics: не удалось передать заявку в BigBen")
+
+    if not (request_id or bigben_ok):
         return JSONResponse(
             {"ok": False,
              "message": "Не удалось отправить заявку. Позвоните нам, пожалуйста."},
-            status_code=502)
+            status_code=502,
+        )
+
+    analytics.track("lead_created", source="site-diagnostics",
+                    meta={"filial_id": req.filial_id})
+    tracking = f" (заявка №{request_id})" if request_id else f" (лид #{lead_id})"
     await _notify_staff(
-        f"🧪 Диагностика (лид #{lead_id})\n"
+        f"🧪 Диагностика{tracking}\n"
         f"Родитель: {req.parent_name}, {phone}\n"
         f"Ребёнок: {req.child_name or '—'} {req.child_age}\n"
         f"Время: {req.slot or 'не выбрано'}\n"
-        f"Филиал: {req.filial_id or '—'}")
-    return JSONResponse({"ok": True, "status": "created", "lead_id": lead_id,
-                         "message": "Заявка отправлена! Мы свяжемся с вами "
-                                    "для подтверждения времени."}, status_code=201)
+        f"Филиал: {req.filial_id or '—'}"
+    )
+    return _diagnostics_created(lead_id)
+
+
+def _diagnostics_created(lead_id: int | None) -> JSONResponse:
+    return JSONResponse(
+        {"ok": True, "status": "created", "lead_id": lead_id,
+         "message": "Заявка отправлена! Мы свяжемся с вами для подтверждения времени."},
+        status_code=201,
+    )
 
 
 async def _notify_staff(text: str) -> None:

@@ -948,7 +948,7 @@ async def _route(conv: Conversation, text: str, kb, intent: str) -> str:
             return bot_bridge.schedule_reply(text)
         except Exception:
             logger.exception("schedule: сбой ответа из read-model")
-            return ("Не смогла загрузить расписание — передам вопрос "
+            return ("Не смог загрузить расписание — передам вопрос "
                     "администратору, он подскажет точно.")
 
     # 3а. Домашка — единый тьютор (мини-приложение, виджет, мессенджеры).
