@@ -13,7 +13,15 @@
     filialId: "", teacher: "", level: "", day: "",
     loading: true, error: "",
     bookingFor: null, sending: false, done: null, alternatives: [],
-    paying: false, payInfo: null,
+    paying: false, payInfo: null, mode: "schedule",
+  };
+  const eventHolder = document.getElementById("fxb-events");
+  const scheduleHolder = rootEl.parentElement;
+  window.fxbScheduleShow = function (mode) {
+    state.mode = mode === "events" ? "events" : "schedule";
+    state.teacher = ""; state.level = ""; state.day = "";
+    if (eventHolder) (state.mode === "events" ? eventHolder : scheduleHolder).appendChild(rootEl);
+    render();
   };
 
   const css = document.createElement("style");
@@ -33,6 +41,10 @@
     .fxs-btn.secondary:hover{background:#f4f0fd;border-color:#7c3aed}
     .fxs-count{font-size:13px;color:#94a3b8;margin:0 0 16px}
     .fxs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+    @media(max-width:639px){.fxs-grid{grid-template-columns:minmax(0,1fr)} .fxs-card{min-width:0;overflow-wrap:anywhere}}
+    .fxs-tabs{display:flex;gap:8px;margin:0 0 16px}
+    .fxs-tabs button{flex:1;border:1px solid #c4b5fd;background:#fff;color:#5b21b6;border-radius:14px;padding:12px;font:inherit;font-weight:600;cursor:pointer}
+    .fxs-tabs button[aria-pressed=true]{background:#5b21b6;color:white}
     .fxs-card{background:#fff;border:1px solid #ececf4;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 24px rgba(15,23,42,.05);transition:transform .18s ease,box-shadow .18s ease}
     .fxs-card:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(15,23,42,.09)}
     .fxs-card h3{margin:0;font-size:16.5px;line-height:1.35;letter-spacing:-0.01em}
@@ -201,6 +213,7 @@
   function visibleGroups() {
     return state.groups
       .filter((g) => {
+        if (Boolean(g.is_event) !== (state.mode === "events")) return false;
         if (state.teacher && (g.teacher || "") !== state.teacher) return false;
         if (state.level && (g.level || "") !== state.level) return false;
         if (state.day !== "" && !lessonsFor(g.id).some((l) => lessonDay(l) === Number(state.day))) return false;
@@ -237,8 +250,9 @@
         <button class="fxs-btn" data-fxs="retry">Повторить</button></div>`;
       return;
     }
-    const teachers = [...new Set(state.groups.map((g) => g.teacher).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ru"));
-    const levels = [...new Set(state.groups.map((g) => g.level).filter(Boolean))]
+    const relevant = state.groups.filter((g) => Boolean(g.is_event) === (state.mode === "events"));
+    const teachers = [...new Set(relevant.map((g) => g.teacher).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ru"));
+    const levels = [...new Set(relevant.map((g) => g.level).filter(Boolean))]
       .sort((a, b) => { const r = (x) => { const g = state.groups.find((gg) => gg.level === x); return g ? g.level_rank : 99; }; return r(a) - r(b); });
     const dayNames = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
     const days = [1, 2, 3, 4, 5, 6, 0].map((d) => ({ v: d, label: dayNames[d][0].toUpperCase() + dayNames[d].slice(1) }));
@@ -266,7 +280,13 @@
             : (g.is_event ? "Записаться на мероприятие" : "Записаться на пробное"))
         : "Нет занятий";
       const dis = full || !next ? "disabled" : "";
-      const buttons = (!g.is_event && monthly)
+      const buttons = g.is_event
+        ? `<div class="fxs-btn-row">
+            ${g.event_price_rub === 0 ? `<button class="fxs-btn" data-fxs="book" data-kind="event" data-group="${g.id}" data-lesson="${next ? next.lesson_id : ""}" ${dis}>Записаться бесплатно</button>` : ""}
+            ${g.event_payment_available && g.event_price_rub > 0 ? `<button class="fxs-btn" data-fxs="book" data-kind="event" data-group="${g.id}" data-lesson="${next ? next.lesson_id : ""}" ${dis}>Оплатить · ${fmtPrice(g.event_price_rub)}</button>` : ""}
+            <button class="fxs-btn secondary" data-fxs="book" data-kind="event_request" data-group="${g.id}" data-lesson="${next ? next.lesson_id : ""}" ${dis}>Оставить заявку</button>
+          </div>`
+        : monthly
         ? `<div class="fxs-btn-row">
             <button class="fxs-btn" data-fxs="book" data-kind="enroll" data-group="${g.id}" data-lesson="${next ? next.lesson_id : ""}" ${dis}>В группу · ${fmtPrice(monthly)}/мес</button>
             <button class="fxs-btn secondary" data-fxs="book" data-kind="trial" data-group="${g.id}" data-lesson="${next ? next.lesson_id : ""}" ${dis}>${next ? (onlineTrial ? "Бесплатный пробный онлайн" : effPrice ? `Пробное · ${fmtPrice(effPrice)}` : "Пробное занятие") : "Нет занятий"}</button>
@@ -279,21 +299,26 @@
           <span>📍 ${esc(g.filial.caption || "")}</span>
           ${next ? `<span>🗓 Ближайшее: ${esc(fmtWhen(next))}</span>` : ""}
           ${period ? `<span>📅 ${esc(period)}</span>` : ""}
+          ${g.is_event && g.event_price_rub !== 0 && !g.event_payment_available ? "<span>Онлайн-оплата пока недоступна. Можно оставить заявку.</span>" : ""}
         </div>
         <div class="fxs-row">${slotsBadge(g)}${price}</div>
         ${buttons}
       </div>`;
     }).join("");
     rootEl.innerHTML = `
+      ${eventHolder ? "" : `<div class="fxs-tabs" role="group" aria-label="Раздел расписания">
+        <button data-fxs="mode-schedule" aria-pressed="${state.mode === "schedule"}">Расписание</button>
+        <button data-fxs="mode-events" aria-pressed="${state.mode === "events"}">Мероприятия</button>
+      </div>`}
       <div class="fxs-filters">
         <select class="${state.filialId ? "fxs-active" : ""}" data-fxs="filial" aria-label="Филиал">${opts(state.filials.map((f) => ({ v: f.id, label: f.caption })), state.filialId, "📍 Все филиалы")}</select>
         <select class="${state.teacher ? "fxs-active" : ""}" data-fxs="teacher" aria-label="Педагог">${opts(teachers.map((t) => ({ v: t, label: t })), state.teacher, "👩‍🏫 Все педагоги")}</select>
         <select class="${state.level ? "fxs-active" : ""}" data-fxs="level" aria-label="Уровень">${opts(levels.map((l) => ({ v: l, label: l })), state.level, "🎯 Все уровни")}</select>
         <select class="${state.day !== "" ? "fxs-active" : ""}" data-fxs="day" aria-label="День недели">${opts(days, state.day, "🗓 Любой день")}</select>
       </div>
-      <p class="fxs-count">${groups.length ? `Групп: ${groups.length}` : ""}</p>
+      <p class="fxs-count">${groups.length ? `${state.mode === "events" ? "Мероприятий" : "Групп"}: ${groups.length}` : ""}</p>
       ${groups.length ? `<div class="fxs-grid">${cards}</div>`
-        : `<div class="fxs-empty">По выбранным условиям групп не нашлось. Попробуйте изменить фильтры или напишите нам — подберём вариант.</div>`}
+        : `<div class="fxs-empty">${state.mode === "events" ? "Пока нет доступных мероприятий по выбранным условиям." : "По выбранным условиям групп не нашлось. Попробуйте изменить фильтры или напишите нам — подберём вариант."}</div>`}
       ${state.freshness && state.freshness.groups_synced_at
         ? `<div class="fxs-note">Данные о местах обновлены ${fmtAgo(state.freshness.groups_synced_at)}</div>` : ""}`;
   }
@@ -303,9 +328,10 @@
     const g = state.groups.find((x) => String(x.id) === String(groupId));
     const dates = lessonsFor(Number(groupId)).slice(0, 8);
     const lesson = state.lessons.find((l) => String(l.lesson_id) === String(lessonId)) || dates[0] || null;
-    state.bookingFor = { groupId, lessonId: lesson ? lesson.lesson_id : "", group: g, lesson, dates, kind: kind || "trial" };
+    state.bookingFor = { groupId, lessonId: lesson ? lesson.lesson_id : "", group: g, lesson, dates, kind: kind || "trial",
+      idempotencyKey: (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()) };
     state.done = (g && !g.is_event && g.online_trial_request === true && (kind || "trial") === "trial") ? "online_trial_request" : null;
-    state.alternatives = []; state.payInfo = null; state.paying = false;
+    state.alternatives = []; state.payInfo = null; state.paying = false; state.eventPaid = false;
     renderModal();
   }
 
@@ -320,6 +346,10 @@
         <h3>Первый пробный онлайн-урок — бесплатно</h3>
         <p class="fxs-sub">Оставьте заявку на сайте. Администратор согласует программу, формат и время; место подтверждается после согласования. Оплата сейчас не нужна.</p>
         <div class="fxs-actions"><a class="fxs-btn" style="text-decoration:none;text-align:center" href="https://dymova-english.ru/online-zanyatiya">Оставить заявку</a><button class="fxs-btn ghost" data-fxs="close">Закрыть</button></div></div>`;
+    } else if (state.done === "request_received" || state.done === "event_pending") {
+      ov.innerHTML = `<div class="fxs-modal"><div class="fxs-success"><h3>Заявка отправлена</h3>
+        <p class="fxs-sub">${state.eventPaid ? "Оплата подтверждена. " : ""}Администратор свяжется с вами и подтвердит участие в мероприятии.</p>
+        <button class="fxs-btn" data-fxs="close">Хорошо</button></div></div>`;
     } else if (state.done === "confirmed" || state.done === "duplicate") {
       const isEnroll = state.bookingFor && state.bookingFor.kind === "enroll" && group && !group.is_event;
       ov.innerHTML = `<div class="fxs-modal"><div class="fxs-success">
@@ -332,7 +362,7 @@
       const p = state.payInfo || {};
       ov.innerHTML = `<div class="fxs-modal" role="dialog" aria-modal="true" aria-label="Оплата">
         <h3>Оплата — ${fmtPrice(p.amount_rub)}</h3>
-        <p class="fxs-sub">Место зарезервировано за вами. Оплатите — и запись подтвердится автоматически, обычно это занимает несколько секунд.</p>
+        <p class="fxs-sub">${state.bookingFor.kind === "event" ? "После оплаты мы проверим платёж и подтвердим участие или передадим заявку администратору." : "Место зарезервировано за вами. Оплатите — и запись подтвердится автоматически, обычно это занимает несколько секунд."}</p>
         ${p.sbp_url ? `<a class="fxs-sbp" href="${esc(p.sbp_url)}" target="_blank" rel="noopener">Оплатить по СБП</a>` : ""}
         ${p.sbp_qr_svg ? `<div class="fxs-qr">${p.sbp_qr_svg}</div><div class="fxs-qrhint">Или наведите камеру телефона — откроется приложение банка</div>` : ""}
         ${p.payment_url ? `<a class="fxs-link" href="${esc(p.payment_url)}" target="_blank" rel="noopener">Оплатить картой онлайн</a>` : ""}
@@ -351,7 +381,7 @@
         <div class="fxs-actions"><button class="fxs-btn ghost" data-fxs="close">Закрыть</button></div></div>`;
     } else {
       const isEnroll = state.bookingFor.kind === "enroll" && group && !group.is_event;
-      const price = group && (group.is_event ? group.event_price_rub
+      const price = group && (group.is_event ? (state.bookingFor.kind === "event" ? group.event_price_rub : null)
         : isEnroll ? group.monthly_payment_rub : group.trial_price_rub);
       const dates = state.bookingFor.dates || [];
       const selId = String(state.bookingFor.lessonId);
@@ -359,8 +389,8 @@
         <label class="fxs-date"><input type="radio" name="lesson_id" value="${l.lesson_id}" ${String(l.lesson_id) === selId ? "checked" : ""}>
           <span>${esc(fmtWhen(l))}</span></label>`).join("");
       const today = new Date().toISOString().slice(0, 10);
-      ov.innerHTML = `<div class="fxs-modal" role="dialog" aria-modal="true" aria-label="Запись на пробное занятие">
-        <h3>${group && group.is_event ? "Запись на мероприятие" : isEnroll ? "Запись в группу" : "Запись на пробное занятие"}</h3>
+      ov.innerHTML = `<div class="fxs-modal" role="dialog" aria-modal="true" aria-label="Форма записи">
+        <h3>${state.bookingFor.kind === "event_request" ? "Заявка на мероприятие" : group && group.is_event ? "Запись на мероприятие" : isEnroll ? "Запись в группу" : "Запись на пробное занятие"}</h3>
         <p class="fxs-sub">${esc(group ? group.caption : "")}</p>
         ${price ? `<div class="fxs-payinfo">${group && group.is_event ? "Стоимость участия" : isEnroll ? "Абонемент за месяц" : "Стоимость пробного занятия"} — <b>${fmtPrice(price)}</b>. Оплата по СБП или картой онлайн, место закрепляется сразу после оплаты.</div>` : ""}
         <form id="fxs-form" novalidate>
@@ -379,7 +409,7 @@
             <div class="fxs-err">Укажите дату рождения</div></div>
           <div class="fxs-actions">
             <button type="button" class="fxs-btn ghost" data-fxs="close">Отмена</button>
-            <button type="submit" class="fxs-btn" ${state.sending ? "disabled" : ""}>${state.sending ? "Отправляем…" : price ? `Перейти к оплате · ${fmtPrice(price)}` : (group && group.is_event ? "Записаться на мероприятие" : "Записаться")}</button>
+            <button type="submit" class="fxs-btn" ${state.sending ? "disabled" : ""}>${state.sending ? "Отправляем…" : price ? `Перейти к оплате · ${fmtPrice(price)}` : state.bookingFor.kind === "event_request" ? "Отправить заявку" : (group && group.is_event ? "Записаться на мероприятие" : "Записаться")}</button>
           </div>
         </form></div>`;
       ov.querySelector("#fxs-form").addEventListener("submit", onSubmit);
@@ -419,6 +449,7 @@
       try {
         const { body } = await api(`/booking/${bookingId}`);
         if (body && (body.status === "confirmed" || body.status === "duplicate")) return "confirmed";
+        if (body && body.status === "needs_confirmation") return "needs_confirmation";
         if (body && body.status === "failed") return "failed";
       } catch (e) { /* повторяем */ }
     }
@@ -436,6 +467,8 @@
         state.done = "confirmed";
         renderModal();
         load();
+      } else if (res === "needs_confirmation") {
+        state.eventPaid = true; state.done = "event_pending"; renderModal(); load();
       }
     });
   }
@@ -466,6 +499,8 @@
             state.done = "confirmed";
             renderModal();
             load();
+          } else if (res === "needs_confirmation") {
+            state.eventPaid = true; state.done = "event_pending"; renderModal(); load();
           }
           // timeout: остаёмся на экране «проверяем оплату» — честно
         },
@@ -501,7 +536,7 @@
     if (!ok) return;
 
     state.sending = true; renderModal();
-    const idem = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+    const idem = state.bookingFor.idempotencyKey;
     const { status, body } = await api("/booking", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -515,6 +550,14 @@
       }),
     });
     state.sending = false;
+    if (body && body.status === "needs_confirmation") {
+      state.done = "event_pending"; renderModal(); return;
+    }
+    if (body && body.status === "request_received") {
+      state.done = "request_received";
+      renderModal();
+      return;
+    }
     if (body && body.status === "online_trial_request") {
       state.done = "online_trial_request";
       renderModal();
@@ -551,6 +594,8 @@
     const t = e.target.closest("[data-fxs]");
     if (!t) return;
     const act = t.getAttribute("data-fxs");
+    if (act === "mode-schedule") window.fxbScheduleShow("schedule");
+    if (act === "mode-events") window.fxbScheduleShow("events");
     if (act === "retry") load();
     if (act === "book") openBooking(t.getAttribute("data-group"), t.getAttribute("data-lesson"), t.getAttribute("data-kind"));
     if (act === "close") closeModal();

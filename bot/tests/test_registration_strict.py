@@ -127,8 +127,8 @@ async def test_phone_must_be_a_real_russian_number():
 
 
 @pytest.mark.asyncio
-async def test_registration_blocks_the_bot_until_it_is_finished():
-    """Пока регистрация не пройдена, бот не отвечает на вопросы по существу."""
+async def test_consultation_is_available_before_registration():
+    """Вопрос о цене не запускает обязательную анкету."""
     from app.ai_core import handle_message
     from app.memory import get_store
 
@@ -138,8 +138,9 @@ async def test_registration_blocks_the_bot_until_it_is_finished():
 
     reply = await handle_message(uid, "Сколько стоят занятия?")
 
+    assert store.get(uid).stage != STAGE_REGISTRATION
+    await handle_message(uid, "Хочу зарегистрироваться")
     assert store.get(uid).stage == STAGE_REGISTRATION
-    assert "8 200" not in reply
 
 
 @pytest.mark.asyncio

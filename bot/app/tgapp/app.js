@@ -32,7 +32,8 @@
   var bridge = tg || max;
   var PLATFORM = tg ? "telegram" : max ? "max" : "web";
   var REQUEST_TIMEOUT_MS = 15000;
-  var TABS = ["home", "programs", "schedule", "team", "chat"];
+  var TABS = ["home", "programs", "schedule", "events", "team", "chat"];
+  var TAB_LABELS = { home: "Дом", programs: "Курсы", schedule: "Расписание", events: "Мероприятия", team: "Педагоги", chat: "Фокси" };
 
   var state = {
     tab: "home",
@@ -155,6 +156,7 @@
       method: options.method || "GET",
       headers: headers,
       body: options.body,
+      keepalive: !!options.keepalive,
       signal: controller.signal,
     })
       .then(function (response) {
@@ -203,6 +205,9 @@
 
     if (name === "programs") renderCatalog();
     if (name === "team") renderTeam();
+    if ((name === "schedule" || name === "events") && typeof window.fxbScheduleShow === "function") {
+      window.fxbScheduleShow(name);
+    }
     if (name === "chat") greetInChat();
   }
 
@@ -212,6 +217,8 @@
     quiz: { title: "Тест уровня", build: buildQuiz },
     picker: { title: "Подбор курса", build: buildPicker },
     signup: { title: "Запись на занятия", build: buildSignup },
+    "signup-online": { title: "Запись онлайн", build: buildSignup },
+    "share-phone": { title: "Поделиться номером", build: buildSharePhone },
     diagnostic: { title: "Запись на диагностику", build: buildDiagnostic },
     mylessons: { title: "Мои занятия", build: buildMyLessons },
     homework: { title: "Помощь с домашкой", build: buildHomework },
@@ -664,6 +671,7 @@
       title: "Запись за 30 секунд",
       sub: "Оставьте контакты — администратор перезвонит и запишет на занятия.",
       directions: LEAD_DIRECTIONS,
+      online: state.sheet === "signup-online",
       submitLabel: "Оставить заявку",
       // Для записи на занятия обязательны: направление, филиал, имя и
       // дата рождения ребёнка, телефон и опыт занятий. Имя родителя — по желанию.
@@ -789,14 +797,15 @@
       '<div class="field"><span class="field__label">Филиал или онлайн <em>обязательно</em></span>' +
       '<div class="lead__branches" id="lf-branch-pills" role="radiogroup" aria-label="Филиал">' +
       branchOptions.map(function (o, i) {
+        var active = opts.online ? o.value === "Онлайн" : i === 0;
         return (
-          '<button type="button" class="lead__branch' + (i === 0 ? " is-active" : "") +
-          '" data-value="' + esc(o.value) + '" role="radio" aria-checked="' + (i === 0) + '">' +
+          '<button type="button" class="lead__branch' + (active ? " is-active" : "") +
+          '" data-value="' + esc(o.value) + '" role="radio" aria-checked="' + active + '">' +
           '<span class="lead__branch-name">' + esc(o.label) + "</span></button>"
         );
       }).join("") +
       "</div>" +
-      '<input id="lf-branch" type="hidden" name="branch" value="' + esc(branchOptions[0].value) + '" />' +
+      '<input id="lf-branch" type="hidden" name="branch" value="' + esc(opts.online ? "Онлайн" : branchOptions[0].value) + '" />' +
       "</div>" +
       '<div class="field"><span class="field__label">Какой курс интересует</span>' +
       '<select id="lf-course-kind" name="course_kind">' +
@@ -821,6 +830,8 @@
       "</div>" +
       '<label class="field"><span class="field__label">Телефон <em>обязательно</em></span>' +
       '<input id="lf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 999 000-00-00" required /></label>' +
+      '<button type="button" class="ghost" id="lf-share-phone">Поделиться номером</button>' +
+      '<p id="lf-share-status" class="status" role="status" hidden></p>' +
       '<label class="field"><span class="field__label">Ваше имя</span>' +
       '<input id="lf-parent" name="fio_parent" type="text" autocomplete="name" placeholder="Иванова Анна" /></label>' +
       '<label class="field"><span class="field__label">Комментарий</span>' +
@@ -861,6 +872,9 @@
     $("#lf-phone", box).addEventListener("input", function (event) {
       event.target.value = formatPhone(event.target.value);
     });
+    $("#lf-share-phone", box).addEventListener("click", function () {
+      sharePhone($("#lf-share-status", box), $("#lf-phone", box));
+    });
 
     $("#lead-form", box).addEventListener("submit", function (event) {
       event.preventDefault();
@@ -881,6 +895,73 @@
     if (digits.length > 7) out += "-" + digits.slice(7, 9);
     if (digits.length > 9) out += "-" + digits.slice(9, 11);
     return out;
+  }
+
+  // Запрос контакта вызывается только после нажатия пользователя.
+  function sharePhone(status, input) {
+    function message(text) {
+      if (status) { status.hidden = false; status.textContent = text; }
+    }
+    function manual() {
+      if (!input) { openSheet("share-phone"); return; }
+      input.focus();
+      message("Введите номер телефона вручную.");
+    }
+    function accept(phone, proof) {
+      if (!phone) { manual(); return; }
+      if (input) input.value = formatPhone(phone);
+      if (input) { message("Номер заполнен."); return; }
+      if (tg) { message("Номер передан школе."); return; }
+      postJSON("/api/miniapp/contact", {
+        phone: phone, proof: proof || null, guest_session_id: guestSession()
+      }).then(function (data) {
+        if (!data.ok) { manual(); return; }
+        message("Номер передан школе.");
+      }).catch(manual);
+    }
+    if (!bridge || typeof bridge.requestContact !== "function") { manual(); return; }
+    message("Ожидаем подтверждение…");
+    try {
+      if (tg) {
+        tg.requestContact(function (shared) {
+          if (!shared) { manual(); return; }
+          // Telegram доставляет контакт боту отдельным сообщением.
+          var attempts = 0;
+          function readContact() {
+            request("/api/miniapp/contact").then(function (data) {
+              if (data.phone) { accept(data.phone); return; }
+              if (++attempts < 6) setTimeout(readContact, 1000);
+              else manual();
+            }).catch(manual);
+          }
+          readContact();
+        });
+      } else {
+        Promise.resolve(max.requestContact()).then(function (contact) {
+          accept(contact && contact.phone, contact);
+        }).catch(manual);
+      }
+    } catch (e) { manual(); }
+  }
+
+  function buildSharePhone(box) {
+    box.innerHTML = '<form id="share-phone-form" class="form">' +
+      '<label class="field"><span class="field__label">Телефон</span>' +
+      '<input id="share-phone-input" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 999 000-00-00" required /></label>' +
+      '<button type="submit" class="lead__submit">Передать номер</button>' +
+      '<p id="share-phone-result" class="status" role="status" hidden></p></form>';
+    var input = $("#share-phone-input", box);
+    input.addEventListener("input", function () { input.value = formatPhone(input.value); });
+    $("#share-phone-form", box).addEventListener("submit", function (event) {
+      event.preventDefault();
+      var status = $("#share-phone-result", box);
+      postJSON("/api/miniapp/contact", { phone: input.value, guest_session_id: guestSession() })
+        .then(function (data) {
+          status.hidden = false;
+          status.textContent = data.ok ? "Номер передан школе." : (data.error || "Не удалось передать номер.");
+          if (data.ok) setTimeout(closeSheet, 1500);
+        }).catch(function () { status.hidden = false; status.textContent = "Нет связи. Попробуйте ещё раз."; });
+    });
   }
 
   function submitLead() {
@@ -1063,6 +1144,25 @@
     return state.guestManagerSession || "";
   }
 
+  function guestSession() {
+    var existing = guestManagerSession();
+    if (existing) return existing;
+    if (state.miniappSession) return state.miniappSession;
+    try { state.miniappSession = window.sessionStorage.getItem("foxi:session") || ""; }
+    catch (e) { /* хранилище может быть недоступно */ }
+    if (state.miniappSession) return state.miniappSession;
+    if (!window.crypto || !window.crypto.getRandomValues) return "";
+    var bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    var hex = Array.prototype.map.call(bytes, function (b) {
+      return b.toString(16).padStart(2, "0");
+    }).join("");
+    state.miniappSession = "miniapp-" + hex;
+    try { window.sessionStorage.setItem("foxi:session", state.miniappSession); }
+    catch (e) { /* сохраняем в памяти страницы */ }
+    return state.miniappSession;
+  }
+
   function pollChatMessages(cursorOnly) {
     var guest = guestManagerSession();
     if (guest) {
@@ -1108,14 +1208,15 @@
     var typing = addMessage("bot", "…");
     typing.classList.add("bubble--typing");
 
-    postJSON("/api/miniapp/chat", { text: text })
+    postJSON("/api/miniapp/chat", { text: text, guest_session_id: guestSession() }, 240000)
       .then(function (data) {
         typing.remove();
-        if (data.__status === 403) {
-          addMessage("bot", data.error || "Чат откроется после регистрации.");
+        if (data.guest_session_id) guestManagerSession(data.guest_session_id);
+        if (!data.ok || data.__status >= 400) {
+          addMessage("bot", data.error || "Не удалось отправить сообщение. Попробуйте ещё раз.");
           return;
         }
-        addMessage("bot", data.reply || "Не удалось получить ответ.");
+        if (data.reply) addMessage("bot", data.reply);
         // Ответ уже показан локально — двигаем курсор поллинга, чтобы через
         // несколько секунд он не приехал вторым пузырём.
         pollChatMessages(true);
@@ -1531,6 +1632,29 @@
   }
 
   function bind() {
+    // В CRM отправляем подпись элемента, которую видит клиент. Значения полей не записываем.
+    document.addEventListener("click", function (event) {
+      var target = event.target && event.target.closest && event.target.closest("button, a, [role='button']");
+      if (!target || target.id === "chat-manager-call" || target.hasAttribute("data-no-track")) return;
+      var label = (target.getAttribute("data-track") || target.getAttribute("aria-label") || target.textContent || "")
+        .replace(/\s+/g, " ").trim().slice(0, 120);
+      if (!label) return;
+      var section = state.sheet && SHEETS[state.sheet] ? SHEETS[state.sheet].title : TAB_LABELS[state.tab];
+      request("/api/miniapp/event", {
+        method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+        body: JSON.stringify({ action: label, section: section, guest_session_id: guestSession() })
+      })
+        .catch(function () {});
+    }, true);
+
+    on("#chat-share-phone", "click", function () {
+      var status = $("#chat-share-status");
+      if (!bridge || typeof bridge.requestContact !== "function") {
+        openSheet("share-phone");
+        return;
+      }
+      sharePhone(status, null);
+    });
     all("[data-tab-go]").forEach(function (button) {
       button.addEventListener("click", function () {
         goTab(button.dataset.tabGo);
@@ -1577,7 +1701,7 @@
       if (state.chatBusy) return;
       state.chatBusy = true;
       haptic("light");
-      postJSON("/api/miniapp/manager-call", { guest_session_id: guestManagerSession() })
+      postJSON("/api/miniapp/manager-call", { guest_session_id: guestSession() })
         .then(function (data) {
           if (!data.ok || data.__status >= 400) {
             addMessage("bot", data.error || "Не удалось отправить заявку. Попробуйте ещё раз.");
@@ -1662,7 +1786,12 @@
       console.warn("[foxi] часть обработчиков не подключилась", e);
     }
     renderPulse();
-    loadInfo();
+    loadInfo().then(function () {
+      var destination = window.location.hash.slice(1);
+      if (destination === "signup") openSheet("signup-online");
+      else if (SHEETS[destination]) openSheet(destination);
+      else if (TABS.indexOf(destination) >= 0) goTab(destination);
+    });
     mascot("greet");
   }
 

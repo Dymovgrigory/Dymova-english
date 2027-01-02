@@ -50,7 +50,7 @@ class TestStartRegistration:
         reply = start_registration(conv)
         assert conv.stage == STAGE_REGISTRATION
         assert conv.registration_step == "fio_parent"
-        assert "познакомимся" in reply
+        assert "оформить регистрацию" in reply
         assert "ФИО" in reply or "зовут" in reply.lower()
 
     def test_skips_already_filled_fields(self, _enable_registration):
@@ -167,7 +167,7 @@ class TestRegistrationSteps:
         assert conv.lead.phone == "+79991234567"
         assert done
         assert conv.registered is True
-        assert "открыты" in reply.lower() or REG_COMPLETE in reply
+        assert REG_COMPLETE in reply
 
     @pytest.mark.asyncio
     async def test_phone_rejected(self, _enable_registration):
@@ -191,11 +191,15 @@ class TestRegistrationSteps:
 
 class TestRegistrationIntegration:
     @pytest.mark.asyncio
-    async def test_handle_start_begins_registration(self, _enable_registration):
+    async def test_handle_start_offers_help_before_registration(self, _enable_registration):
         uid = "reg-int-start"
         get_store().reset(uid)
         reply = await handle_start(uid)
-        assert "познакомимся" in reply
+        assert "чем могу помочь" in reply.lower()
+        conv = get_store().get(uid)
+        assert conv.stage != STAGE_REGISTRATION
+        reply = await handle_message(uid, "Хочу зарегистрироваться")
+        assert "ФИО" in reply or "зовут" in reply.lower()
         conv = get_store().get(uid)
         assert conv.stage == STAGE_REGISTRATION
 
@@ -205,7 +209,7 @@ class TestRegistrationIntegration:
         get_store().reset(uid)
 
         # Start
-        reply = await handle_start(uid)
+        reply = await handle_message(uid, "Хочу зарегистрироваться")
         assert "ФИО" in reply or "зовут" in reply.lower()
 
         # Step 1: fio_parent
@@ -222,7 +226,7 @@ class TestRegistrationIntegration:
 
         # Step 4: phone → completes
         reply = await handle_message(uid, "89991234567")
-        assert "открыты" in reply.lower() or "возможности" in reply.lower()
+        assert REG_COMPLETE in reply
 
         conv = get_store().get(uid)
         assert conv.registered is True
@@ -237,12 +241,12 @@ class TestRegistrationIntegration:
         get_store().reset(uid)
 
         # Register first
-        await handle_start(uid)
+        await handle_message(uid, "Хочу зарегистрироваться")
         await handle_message(uid, "Сидорова Ольга")
         await handle_message(uid, "Даша")
         await handle_message(uid, "10 лет")
         reply = await handle_message(uid, "+79161234567")
-        assert "открыты" in reply.lower()
+        assert REG_COMPLETE in reply
 
         # Now bot should work normally
         reply = await handle_message(uid, "Какие курсы есть?")

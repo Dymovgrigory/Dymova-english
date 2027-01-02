@@ -99,10 +99,10 @@ def test_next_question_returns_exactly_one_question():
     assert question.count("?") <= 2  # допустима естественная пара «возраст + уровень»
 
 
-def test_opener_pairs_age_and_level():
-    """ТЗ разрешает связку из двух близких вопросов в первой реплике."""
+def test_opener_asks_one_question():
+    """Первый вопрос короткий и не требует знания уровня."""
     question = next_question(NeedProfile())
-    assert "лет" in question and "уровень" in question
+    assert "лет" in question and question.count("?") == 1
 
 
 def test_same_slot_is_never_asked_twice():
@@ -127,7 +127,7 @@ def test_questions_stop_after_the_limit():
 
 def test_mark_asked_records_both_slots_of_paired_opener():
     profile = NeedProfile()
-    mark_asked(profile, next_question(profile))
+    mark_asked(profile, next_question(profile, paired_opener=True))
     assert "who" in profile.asked_slots and "level" in profile.asked_slots
     assert profile.questions_asked == 1
 

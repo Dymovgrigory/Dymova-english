@@ -165,12 +165,13 @@ def test_catalog_stays_public_without_auth():
     assert "courses" in resp.json()
 
 
-def test_miniapp_chat_requires_identity():
+def test_miniapp_chat_accepts_guest_without_trusting_user_id():
     client = TestClient(main_module.app)
 
     resp = client.post("/api/miniapp/chat", json={"text": "привет"})
 
-    assert resp.status_code == 401
+    assert resp.status_code == 200
+    assert resp.json()["guest_session_id"].startswith("miniapp-")
 
 
 # --- админские ручки ------------------------------------------------------

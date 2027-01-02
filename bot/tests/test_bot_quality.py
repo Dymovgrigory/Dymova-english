@@ -181,7 +181,7 @@ def test_two_signup_sheets_exist():
     # отдельный лист, где уровень определяет методист, а не анкета.
     assert 'diagnostic: { title: "Запись на диагностику"' in js
     assert 'data-sheet="diagnostic"' in html
-    assert "Записаться на занятия" in html
+    assert "Записаться онлайн" in html
     assert "Методист определит уровень" in js
     assert "Подготовка к школе" in js and "Репетитор (1–4 классы)" in js
     # Кнопка подбора — «Оставить заявку», а не «Записаться на это».

@@ -129,7 +129,7 @@ class TestPending:
         assert conv.student_id == 11
         assert conv.registered is True
         assert conv.lead.fio_child == "Иванова Мария"
-        assert "нашёл" in reply.lower()
+        assert "чем могу помочь" in reply.lower()
         assert not identify.needs_gate(conv)
 
     def test_name_mismatch_makes_new_lead(self, _enabled, fresh_store):
@@ -174,19 +174,18 @@ class TestPending:
 
 class TestGating:
     @pytest.mark.asyncio
-    async def test_start_asks_contact(self, _enabled, fresh_store):
+    async def test_start_offers_help_without_forcing_contact(self, _enabled, fresh_store):
         reply = await handle_start("g-start")
-        assert "номером телефона" in reply
+        assert "чем могу помочь" in reply.lower()
         conv = get_store().get("g-start")
-        assert conv.identify_state == identify.STATE_AWAIT_CONTACT
+        assert conv.identify_state == ""
 
     @pytest.mark.asyncio
-    async def test_message_without_phone_is_gated(self, _enabled, fresh_store):
+    async def test_message_without_phone_can_be_answered(self, _enabled, fresh_store):
         reply = await handle_message("g-msg", "Сколько стоит английский?")
-        assert "номер" in reply.lower()
-        assert "стоим" not in reply.lower() or "номер" in reply.lower()
+        assert "поделитесь" not in reply.lower()
         conv = get_store().get("g-msg")
-        assert conv.identify_state == identify.STATE_AWAIT_CONTACT
+        assert conv.identify_state == ""
 
     @pytest.mark.asyncio
     async def test_phone_in_text_is_treated_as_contact(self, _enabled, fresh_store):
@@ -203,17 +202,20 @@ class TestGating:
         assert not identify.needs_gate(conv)
 
     @pytest.mark.asyncio
-    async def test_new_lead_goes_to_registration_with_phone_known(
+    async def test_new_phone_is_saved_without_forcing_registration(
         self, _enabled, fresh_store, monkeypatch
     ):
-        """После идентификации «новый лид» анкета начинается с ФИО родителя,
-        шаг телефона пропускается (раздел 2 спеки)."""
         monkeypatch.setattr(settings, "REGISTRATION_REQUIRED", True)
         reply = await handle_message("g-reg", "+7 925 111-22-33")
         conv = get_store().get("g-reg")
         assert conv.lead.phone == "+79251112233"
-        assert conv.registration_step == "fio_parent"
-        assert "зовут" in reply.lower() or "ФИО" in reply
+        assert conv.registration_step == ""
+        assert "получил" in reply.lower()
+        assert "в базе" not in reply.lower()
+
+        reply = await handle_message("g-reg", "Хочу зарегистрироваться")
+        assert get_store().get("g-reg").registration_step == "fio_parent"
+        assert "ФИО" in reply
 
 
 # --- Транспорт ---
@@ -299,7 +301,7 @@ class TestMaxTransport:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("signed", [True, False])
-    async def test_native_contact_proceeds_to_registration_only_when_signed(
+    async def test_native_contact_saved_only_when_signed(
         self, _enabled, fresh_store, monkeypatch, signed,
     ):
         token = "test-max-bot-token"
@@ -323,7 +325,8 @@ class TestMaxTransport:
         conv = get_store().get("998877")
         if signed:
             assert conv.lead.phone == "+79990000000"
-            assert conv.stage == main.registration.STAGE_REGISTRATION
+            assert conv.stage != main.registration.STAGE_REGISTRATION
+            assert "в базе" not in fake.sent[-1][1].lower()
         else:
             assert not conv.lead.phone
             assert fake.sent[-1][2][0][0]["type"] == "request_contact"

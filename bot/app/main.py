@@ -72,7 +72,7 @@ from app.llm_gateway import (
 )
 from app.max_client import callback_button, contact_button, get_max, link_button, read_shared_contact
 from app import miniapp_auth
-from app.memory import (Lead, STAGE_HANDOFF, get_store, active_homework_context,
+from app.memory import (Lead, STAGE_HANDOFF, STAGE_LEAD, get_store, active_homework_context,
                         set_active_homework_context, clear_active_homework_context)
 from app.slack import notify_slack
 from app.telegram_client import get_telegram
@@ -185,6 +185,21 @@ _BRANCH_CONTACTS = {
         "url": "tel:+79167323169",
     },
 }
+
+_CALLBACK_LABELS = {
+    "menu:courses": "Подобрать курс",
+    "menu:signup": "Записаться на пробное",
+    "menu:price": "Стоимость обучения",
+    "menu:branches": "Наши филиалы",
+    "menu:admin": "Позвать менеджера",
+    identify.SHARE_BUTTON_PAYLOAD: "Поделиться номером",
+}
+
+
+def _callback_label(payload: str) -> str:
+    if payload in _BRANCH_CONTACTS:
+        return _BRANCH_CONTACTS[payload]["name"]
+    return _CALLBACK_LABELS.get(payload, "Другая кнопка")
 
 
 def _homework_system_prompt() -> str:
@@ -462,21 +477,56 @@ async def api_chat_pending(session_id: str = "") -> dict:
     return {"messages": crm_ingest.pop_pending_web(session_id)}
 
 
+@app.post("/api/miniapp/event")
+async def miniapp_event(request: Request, data: dict) -> dict:
+    """Журнал видимых клиенту действий мини-приложения."""
+    identity = _identity_from_request(request)
+    if identity:
+        channel, user_id, name = identity.platform, identity.user_id, identity.display_name
+    else:
+        guest = str(data.get("guest_session_id") or "")
+        if not re.fullmatch(r"miniapp-[0-9a-f]{32}", guest):
+            return JSONResponse({"ok": False}, status_code=400)
+        channel, user_id, name = "web", f"web:{guest}", "Гость мини-приложения"
+    ip = request.client.host if request.client else "unknown"
+    if (_rate_limited("miniapp-event-ip", ip, 300, 60)
+            or _rate_limited("miniapp-event-user", f"{channel}:{user_id}", 180, 60)):
+        return JSONResponse({"ok": False}, status_code=429)
+    action = " ".join(str(data.get("action") or "").split())
+    section = " ".join(str(data.get("section") or "").split())
+    # В журнал попадают подписи элементов, без ссылок, ключей и содержимого полей.
+    if (not action or len(action) > 120 or len(section) > 80
+            or re.search(r"https?://|[A-Za-z0-9_]{32,}|[=<>]", action + " " + section, re.I)):
+        return JSONResponse({"ok": False}, status_code=400)
+    ctx = crm_ingest.ingest_activity(channel, user_id, action, section, name=name)
+    return {"ok": bool(ctx)}
+
+
+def _miniapp_guest_session(data: dict | None) -> str:
+    candidate = str((data or {}).get("guest_session_id") or "")
+    return (
+        candidate if re.fullmatch(r"miniapp-[0-9a-f]{32}", candidate)
+        else f"miniapp-{uuid.uuid4().hex}"
+    )
+
+
 @app.post("/api/miniapp/chat")
 async def miniapp_chat(request: Request, data: dict) -> dict:
     """Чат с Фокси внутри мини-приложения — тот же диалог, что и в мессенджере."""
-    identity = _identity_from_request(request, fallback_user_id=_miniapp_user_id(data))
-    if identity is None:
-        return JSONResponse(
-            {"ok": False, "error": "Нужна авторизация внутри Telegram или MAX"},
-            status_code=401,
-        )
+    identity = _identity_from_request(request)
+    guest_session_id = "" if identity else _miniapp_guest_session(data)
+    if identity:
+        platform, user_id, name = identity.platform, identity.user_id, identity.display_name
+        rate_key = user_id
+    else:
+        platform, user_id, name = "web", f"web:{guest_session_id}", "Гость мини-приложения"
+        rate_key = "miniapp-guest:" + (request.client.host if request.client else "unknown")
     text = str(data.get("text", "")).strip()
     if not text:
         return JSONResponse({"ok": False, "error": "Пустое сообщение"}, status_code=400)
     if len(text) > MAX_CHAT_TEXT_CHARS:
         return JSONResponse({"ok": False, "error": "Слишком длинное сообщение"}, status_code=413)
-    if _chat_rate_limited(identity.user_id):
+    if _chat_rate_limited(rate_key):
         return JSONResponse(
             {"ok": False, "error": "Слишком много сообщений подряд, попробуйте через минуту"},
             status_code=429,
@@ -485,18 +535,20 @@ async def miniapp_chat(request: Request, data: dict) -> dict:
     # хранилища, и админка не видела ни вопросов, ни ответов. Пишем входящее
     # ДО ответа: handoff внутри handle_message привяжется к диалогу.
     crm_ctx = crm_ingest.ingest_inbound(
-        identity.platform, identity.user_id, text,
+        platform, user_id, text,
         external_event_id=f"miniapp:{uuid.uuid4().hex}",
-        name=str(getattr(identity, "display_name", "") or ""),
+        name=name,
         first_name=str(getattr(identity, "first_name", "") or ""),
         last_name=str(getattr(identity, "last_name", "") or ""),
         username=str(getattr(identity, "username", "") or ""),
     )
-    reply = await handle_message(identity.user_id, text, platform=identity.platform)
+    if crm_ctx is None:
+        return JSONResponse({"ok": False, "error": "Не удалось сохранить сообщение. Попробуйте ещё раз."}, status_code=503)
+    reply = await handle_message(user_id, text, platform=platform)
     if reply:
         # Пустой ответ = AI на паузе/у менеджера: исходящее не пишем.
         crm_ingest.ingest_outbound(crm_ctx, reply, ai_model=settings.LLM_MODEL)
-    return {"ok": True, "reply": reply}
+    return {"ok": True, "reply": reply, "guest_session_id": guest_session_id}
 
 
 @app.get("/api/miniapp/messages")
@@ -537,6 +589,62 @@ async def miniapp_messages(request: Request, after_id: int = 0, limit: int = 50)
     }
 
 
+@app.get("/api/miniapp/contact")
+async def miniapp_get_contact(request: Request) -> dict:
+    """Телефон собственного диалога после передачи контакта Telegram."""
+    identity = _identity_from_request(request)
+    if identity is None:
+        return JSONResponse({"ok": False}, status_code=401)
+    conv = get_store().get(identity.user_id, platform=identity.platform)
+    return {"ok": True, "phone": conv.lead.phone}
+
+
+@app.post("/api/miniapp/contact")
+async def miniapp_share_contact(request: Request, data: dict) -> dict:
+    """Сохраняет добровольно переданный телефон в диалоге мини-приложения."""
+    identity = _identity_from_request(request)
+    guest = str(data.get("guest_session_id") or "")
+    if identity:
+        platform, user_id = identity.platform, identity.user_id
+    elif re.fullmatch(r"miniapp-[0-9a-f]{32}", guest):
+        platform, user_id = "web", f"web:{guest}"
+    else:
+        return JSONResponse({"ok": False, "error": "Введите номер в форме записи."}, status_code=401)
+    phone = re.sub(r"\D", "", str(data.get("phone") or ""))
+    if len(phone) == 11 and phone[0] == "8":
+        phone = "7" + phone[1:]
+    if len(phone) != 11 or phone[0] != "7":
+        return JSONResponse({"ok": False, "error": "Проверьте номер телефона."}, status_code=400)
+    proof = data.get("proof")
+    if proof:
+        if not identity or identity.platform != "max" or not isinstance(proof, dict):
+            return JSONResponse({"ok": False, "error": "Не удалось подтвердить контакт."}, status_code=400)
+        auth_date = str(proof.get("authDate") or "")
+        signed_phone = re.sub(r"\D", "", str(proof.get("phone") or ""))
+        check = f"authDate={auth_date}\nphone={signed_phone}\nuserId={identity.user_id}"
+        expected = hmac.new(settings.MAX_BOT_TOKEN.encode(), check.encode(), hashlib.sha256).hexdigest()
+        timestamp = int(auth_date) if auth_date.isdigit() and len(auth_date) <= 16 else 0
+        if timestamp > 10**12:
+            timestamp //= 1000
+        if (not settings.MAX_BOT_TOKEN or not -300 <= time.time() - timestamp <= 86400
+                or signed_phone != phone
+                or not hmac.compare_digest(expected, str(proof.get("hash") or ""))):
+            return JSONResponse({"ok": False, "error": "Не удалось подтвердить контакт."}, status_code=400)
+    ip = request.client.host if request.client else "unknown"
+    if _rate_limited("miniapp-contact", ip, _LEAD_RATE_LIMIT, _LEAD_RATE_WINDOW_SEC):
+        return JSONResponse({"ok": False, "error": "Попробуйте позже."}, status_code=429)
+    phone = "+" + phone
+    ctx = crm_ingest.ingest_inbound(platform, user_id, "Поделился номером телефона: " + phone,
+                                     external_event_id=f"miniapp-contact:{uuid.uuid4().hex}", phone=phone)
+    if ctx is None:
+        return JSONResponse({"ok": False, "error": "Не удалось сохранить номер."}, status_code=503)
+    if identity:
+        conv = get_store().get(user_id, platform=platform)
+        conv.lead.phone = phone
+        get_store().save(conv)
+    return {"ok": True}
+
+
 @app.post("/api/miniapp/manager-call")
 async def miniapp_manager_call(request: Request, data: dict | None = None) -> dict:
     """Кнопка «Позвать менеджера» в чате мини-приложения.
@@ -551,11 +659,7 @@ async def miniapp_manager_call(request: Request, data: dict | None = None) -> di
     if identity is None:
         # Гость получает отдельный веб-диалог. Неподписанные ID мессенджеров
         # не дают доступа к чужим профилям и переписке.
-        candidate = str((data or {}).get("guest_session_id") or "")
-        guest_session_id = (
-            candidate if re.fullmatch(r"miniapp-[0-9a-f]{32}", candidate)
-            else f"miniapp-{uuid.uuid4().hex}"
-        )
+        guest_session_id = _miniapp_guest_session(data)
         platform, user_id, display_name = "web", f"web:{guest_session_id}", "Гость мини-приложения"
         ip = request.client.host if request.client else "unknown"
         limited = _rate_limited("miniapp-guest-manager", ip, _LEAD_RATE_LIMIT, _LEAD_RATE_WINDOW_SEC)
@@ -567,8 +671,8 @@ async def miniapp_manager_call(request: Request, data: dict | None = None) -> di
             {"ok": False, "error": "Слишком много сообщений подряд, попробуйте через минуту"},
             status_code=429,
         )
-    crm_ctx = crm_ingest.ingest_inbound(
-        platform, user_id, "[кнопка: Позвать менеджера]",
+    crm_ctx = crm_ingest.ingest_activity(
+        platform, user_id, "Позвать менеджера", section="Чат",
         external_event_id=f"miniapp:{uuid.uuid4().hex}",
         name=display_name,
     )
@@ -694,25 +798,26 @@ def _max_contact_buttons() -> list[list[dict]]:
 
 def _start_buttons(user_id: str, platform: str) -> list[list[dict]]:
     conv = get_store().get(user_id, platform=platform)
-    if identify.needs_gate(conv) and not conv.lead.phone:
+    if not conv.lead.phone:
         return _max_contact_buttons() + _main_menu(user_id)
     return _main_menu(user_id)
 
 
 def _max_reply_buttons(user_id: str, text: str, reply: str) -> list[list[dict]]:
     conv = get_store().get(user_id, platform=PLATFORM)
-    if identify.needs_gate(conv) and not conv.lead.phone:
-        return _max_contact_buttons()
+    if conv.stage == STAGE_LEAD and conv.lead_step == "phone":
+        return _max_contact_buttons() + _link_button_rows(text, reply)
     return _link_button_rows(text, reply)
 
 
-async def _maybe_send_tg_contact_request(telegram, chat_id, user_id: str) -> None:
-    """Reply-клавиатура «Поделиться номером», если диалог ещё под гейтом."""
-    if not identify.needs_gate(get_store().get(user_id, platform=TELEGRAM_PLATFORM)):
+async def _maybe_send_tg_contact_request(telegram, chat_id, user_id: str, on_start: bool = False) -> None:
+    """Предлагает поделиться номером при записи или в начальном меню."""
+    conv = get_store().get(user_id, platform=TELEGRAM_PLATFORM)
+    if conv.lead.phone or not (on_start or (conv.stage == STAGE_LEAD and conv.lead_step == "phone")):
         return
     try:
-        await telegram.send_contact_request(
-            chat_id, "Нажмите кнопку ниже 👇", button_text=identify.SHARE_BUTTON_TEXT
+            await telegram.send_contact_request(
+            chat_id, "Если удобно, поделитесь номером для связи.", button_text=identify.SHARE_BUTTON_TEXT
         )
     except Exception:
         logger.exception("telegram: не удалось отправить кнопку запроса контакта")
@@ -814,6 +919,10 @@ async def _telegram_callback(update: dict, telegram) -> None:
         return
 
     user_id = f"tg:{chat_id}"
+    crm_ctx = crm_ingest.ingest_activity(
+        TELEGRAM_PLATFORM, user_id, _callback_label(payload),
+        external_event_id=f"callback:{callback_id}" if callback_id else None,
+    )
     if payload in _BRANCH_CONTACTS:
         info = _BRANCH_CONTACTS[payload]
         conv = get_store().get(user_id, platform=TELEGRAM_PLATFORM)
@@ -835,10 +944,6 @@ async def _telegram_callback(update: dict, telegram) -> None:
         return
     if payload == "menu:admin":
         # Кнопка «Позвать менеджера»: заявка админам + режим менеджера.
-        crm_ctx = crm_ingest.ingest_inbound(
-            TELEGRAM_PLATFORM, user_id, "[кнопка: menu:admin]",
-            external_event_id=str(update.get("update_id") or "") or None,
-        )
         reply = await _request_manager(user_id, TELEGRAM_PLATFORM)
         await _send_tg_logged(telegram, chat_id, reply, crm_ctx,
                               buttons=_telegram_menu_buttons(user_id) or None)
@@ -850,9 +955,8 @@ async def _telegram_callback(update: dict, telegram) -> None:
             chat_id,
             lambda: handle_message(user_id, text, platform=TELEGRAM_PLATFORM),
         )
-        await telegram.send_message(
-            chat_id, reply, buttons=_telegram_buttons(text, reply) or None
-        )
+        await _send_tg_logged(telegram, chat_id, reply, crm_ctx,
+                              buttons=_telegram_buttons(text, reply) or None)
         return
     logger.info("telegram: неизвестный callback payload=%s", payload[:64])
 
@@ -1009,12 +1113,15 @@ async def _process_telegram_update_unlocked(update: dict, telegram) -> None:
             user_id = f"tg:{chat_id}"
             crm_ctx = _telegram_inbound_ctx(update, message, user_id, "[контакт]")
             conv = get_store().get(user_id, platform=TELEGRAM_PLATFORM)
-            conv.add("user", "[поделился номером телефона]")
-            reply = identify.handle_contact(conv, str(contact["phone_number"]))
-            if not identify.needs_gate(conv) and not registration.is_registered(conv):
-                reply = f"{reply}\n\n{registration.start_registration(conv)}"
-            conv.add("assistant", reply)
-            get_store().save(conv)
+            if contact.get("user_id") and str(contact["user_id"]) != str(chat_id):
+                reply = "Пожалуйста, поделитесь своим номером телефона."
+            elif conv.stage in (STAGE_LEAD, registration.STAGE_REGISTRATION):
+                reply = await handle_message(user_id, str(contact["phone_number"]), platform=TELEGRAM_PLATFORM)
+            else:
+                conv.add("user", "[поделился номером телефона]")
+                reply = identify.handle_contact(conv, str(contact["phone_number"]))
+                conv.add("assistant", reply)
+                get_store().save(conv)
             await _send_tg_logged(telegram, chat_id, reply, crm_ctx)
             return
 
@@ -1047,7 +1154,7 @@ async def _process_telegram_update_unlocked(update: dict, telegram) -> None:
             _remember_deeplink(user_id, TELEGRAM_PLATFORM, text)
             reply = await handle_start(user_id, platform=TELEGRAM_PLATFORM)
             await _send_tg_logged(telegram, chat_id, reply, crm_ctx, buttons=_telegram_start_buttons(text, reply, user_id))
-            await _maybe_send_tg_contact_request(telegram, chat_id, user_id)
+            await _maybe_send_tg_contact_request(telegram, chat_id, user_id, on_start=True)
             return
 
         if low in ("/menu", "меню", "/app", "кабинет"):
@@ -1600,7 +1707,7 @@ async def _process_update_unlocked(update: dict, update_type: str, max_client) -
                 )
                 return
             conv = get_store().get(user_id, platform=PLATFORM)
-            if not conv.lead.phone or conv.stage == registration.STAGE_REGISTRATION:
+            if not conv.lead.phone or conv.stage in (STAGE_LEAD, registration.STAGE_REGISTRATION):
                 reply = await handle_message(user_id, contact_phone, platform=PLATFORM)
             else:
                 reply = "Спасибо, получил ваш контакт."
@@ -1694,9 +1801,10 @@ async def _process_update_unlocked(update: dict, update_type: str, max_client) -
         # ответы бота ниже логировались в тот же диалог (а не шли мимо).
         crm_ctx = None
         if user_id:
-            crm_ctx = crm_ingest.ingest_inbound(
-                PLATFORM, user_id, f"[кнопка: {payload}]",
-                external_event_id=str(callback_id or _extract_update_id(update) or "") or None,
+            crm_ctx = crm_ingest.ingest_activity(
+                PLATFORM, user_id, _callback_label(str(payload)),
+                external_event_id=f"callback:{callback_id or _extract_update_id(update)}"
+                if callback_id or _extract_update_id(update) else None,
             )
         if user_id and payload in _BRANCH_CONTACTS:
             conv = get_store().get(user_id)

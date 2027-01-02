@@ -28,7 +28,7 @@ def _enable_registration(monkeypatch):
 @pytest.mark.asyncio
 async def test_registration_answers_question_instead_of_looping(_enable_registration):
     uid = "stick-reg-offtopic"
-    await handle_message(uid, "привет", platform="web")
+    await handle_message(uid, "Хочу зарегистрироваться", platform="web")
     reply = await handle_message(uid, "Сколько стоит обучение?", platform="web")
     # Не голое переспрашивание имени: есть и ответ по существу, и возврат к анкете.
     assert reply != "Напишите, пожалуйста, ваше имя и фамилию 😊"
@@ -47,7 +47,7 @@ async def test_registration_offtopic_replies_differ(_enable_registration):
 @pytest.mark.asyncio
 async def test_registration_still_accepts_name(_enable_registration):
     uid = "stick-reg-name"
-    await handle_message(uid, "привет", platform="web")
+    await handle_message(uid, "Хочу зарегистрироваться", platform="web")
     reply = await handle_message(uid, "Иванова Мария", platform="web")
     assert "ребёнка" in reply.lower()
 
@@ -207,11 +207,10 @@ async def test_thanks_gets_short_human_reply():
 
 
 @pytest.mark.asyncio
-async def test_first_message_question_is_answered(_enable_registration):
+async def test_first_message_question_is_answered_without_registration(_enable_registration):
     reply = await handle_message("stick-first", "Сколько стоит английский для ребёнка 7 лет?", platform="web")
-    assert "Как вас зовут" in reply
-    # Не только анкета: есть и содержательная часть ответа.
-    assert len(reply) > len("Как вас зовут? (ФИО родителя)") + 40
+    assert "Как вас зовут" not in reply
+    assert len(reply) > 40
 
 
 # --- 10. «сыну 10 лет» не принимается за имя родителя ---

@@ -384,6 +384,8 @@ def test_event_full_payment(client, monkeypatch):
                                period_start="2026-10-05", period_end="2026-10-09",
                                for_events=True, cost_per_event=12000)
     monkeypatch.setattr(booking, "_fresh_group", lambda gid: _async_fresh(gid))
+    from app.platform.bigben_v2 import get_bigben_v2
+    monkeypatch.setattr(type(get_bigben_v2()), "configured", property(lambda self: True))
     # карточка: мероприятие с ценой участия
     r = client.get("/api/platform/groups")
     card = [g for g in r.json()["data"] if g["id"] == 21][0]
@@ -392,7 +394,7 @@ def test_event_full_payment(client, monkeypatch):
     # запись → инвойс на 12000 с описанием «Мероприятие»
     r = client.post("/api/platform/booking", json={
         "parent_name": "Анна", "phone": "+7 900 111-22-33",
-        "group_id": 21, "lesson_id": 77, "idempotency_key": "ev1"})
+        "group_id": 21, "lesson_id": 77, "idempotency_key": "ev1", "kind": "event"})
     assert r.status_code == 201
     body = r.json()
     assert body["widget"]["amount"] == 12000.0
@@ -402,7 +404,7 @@ def test_event_full_payment(client, monkeypatch):
 def test_free_event_simple_booking(client, monkeypatch):
     """Бесплатное мероприятие (cost_per_event=0) — запись без оплаты."""
     _seed(60)
-    bb_store.upsert_group_meta(1, for_events=True, cost_per_event=None)
+    bb_store.upsert_group_meta(1, for_events=True, cost_per_event=0)
     monkeypatch.setattr(booking, "_fresh_group", lambda gid: _async_fresh(gid))
     from app.platform.bigben_v2 import get_bigben_v2
     async def _lead(**kw):
@@ -414,9 +416,9 @@ def test_free_event_simple_booking(client, monkeypatch):
     monkeypatch.setattr(booking, "_schedule_reminders", lambda *a, **k: None)
     r = client.post("/api/platform/booking", json={
         "parent_name": "Анна", "phone": "+7 900 111-22-33",
-        "group_id": 1, "lesson_id": 55, "idempotency_key": "ev2"})
+        "group_id": 1, "lesson_id": 55, "idempotency_key": "ev2", "kind": "event"})
     assert r.status_code == 201
-    assert r.json()["status"] == "confirmed"
+    assert r.json()["status"] == "needs_confirmation"
 
 
 def test_fulfill_creates_student_card(client, monkeypatch):
