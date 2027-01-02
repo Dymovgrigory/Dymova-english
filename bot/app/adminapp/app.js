@@ -196,8 +196,27 @@ $("logout").addEventListener("click", () => {
   showGate("");
 });
 
+function setMobileMenu(open) {
+  document.querySelector(".sidebar").classList.toggle("sidebar--open", open);
+  $("sidebar-scrim").hidden = !open;
+  $("burger").setAttribute("aria-expanded", String(open));
+  document.body.classList.toggle("mobile-menu-open", open);
+}
+
 $("burger").addEventListener("click", () => {
-  document.querySelector(".sidebar").classList.toggle("sidebar--open");
+  setMobileMenu(!$("burger").getAttribute("aria-expanded").includes("true"));
+});
+$("sidebar-scrim").addEventListener("click", () => setMobileMenu(false));
+$("inbox-filters-toggle").addEventListener("click", () => {
+  const expanded = $("inbox-filters-toggle").getAttribute("aria-expanded") !== "true";
+  $("inbox-filters-toggle").setAttribute("aria-expanded", String(expanded));
+  $("inbox-filter-options").classList.toggle("inbox-filter-options--open", expanded);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") setMobileMenu(false);
+});
+window.matchMedia("(min-width: 761px)").addEventListener("change", (event) => {
+  if (event.matches) setMobileMenu(false);
 });
 
 /* --- навигация ------------------------------------------------------------ */
@@ -217,7 +236,7 @@ function showSection(name, options = {}) {
    "analytics", "kb", "ai", "errors", "users", "settings", "platform"].forEach((s) => {
     $(`page-${s}`).hidden = s !== name;
   });
-  document.querySelector(".sidebar").classList.remove("sidebar--open");
+  setMobileMenu(false);
   if (!options.keepHash) setHash("#/" + name);
   if (name === "dashboard") loadDashboard();
   if (name === "inbox") loadInbox();
