@@ -110,10 +110,10 @@ async function runForm(fixture, responseOk, compact) {
     getElementById(id){return id==="fxb-zayavka-modal"?modal:null;},
     addEventListener(n,cb){(handlers[n]||(handlers[n]=[])).push(cb);}
   };
-  const window={fxbTrackSiteLead(data){if(data.request_saved){leads++;return true;}return false;},FXBOnlineFunnel:{mark(n){marks.push(n);}}};
+  const window={fxbTrackLead(){leads++;},FXBOnlineFunnel:{mark(n){marks.push(n);}}};
   const fetch=(url,req)=>{
     calls.push({url,body:JSON.parse(req.body)});
-    return new Promise(resolve=>{response=()=>resolve({json:()=>Promise.resolve({ok:responseOk,request_saved:responseOk})});});
+    return new Promise(resolve=>{response=()=>resolve({json:()=>Promise.resolve({ok:responseOk})});});
   };
   const context={window,document,location:{pathname:"/online-zanyatiya"},fetch};
   vm.runInNewContext(fixture,context);

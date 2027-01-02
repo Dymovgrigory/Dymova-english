@@ -4839,7 +4839,7 @@ var fxbForm=document.querySelector('#fxbZform');
         body:JSON.stringify({fio_parent:name,fio_child:child,phone:phone,birthday:birth,course:subject,comment:comment,consent_personal_data:!!(consent&&consent.checked),source:'Сайт dymova-english.ru — '+(subject||'заявка')+' ('+page+')'})
       }).then(function(r){return r.json();}).then(function(data){
         if(submitBtn)submitBtn.disabled=false;
-        if(data&&data.ok){if(window.fxbTrackSiteLead)window.fxbTrackSiteLead(data);window.fxbZSuccess();}
+        if(data&&data.ok){if(window.fxbTrackLead)window.fxbTrackLead();window.fxbZSuccess();}
         else if(errBox){errBox.textContent=(data&&data.error)||'Не получилось отправить, попробуйте ещё раз или напишите в Max.';errBox.closest('.js-errorbox-all').style.display='block';}
       }).catch(function(){
         if(submitBtn)submitBtn.disabled=false;
@@ -4888,7 +4888,7 @@ var fxbForm=document.querySelector('#fxbZform');
       }).then(function(r){return r.json();}).then(function(data){
         submitBtn.disabled=false;
         if(data&&data.ok){
-          if(window.fxbTrackSiteLead)window.fxbTrackSiteLead(data);
+          if(window.fxbTrackLead)window.fxbTrackLead();
           enrollForm.hidden=true;
           var th=enrollForm.parentElement.querySelector('.fxb-enroll-thanks');
           if(th)th.hidden=false;

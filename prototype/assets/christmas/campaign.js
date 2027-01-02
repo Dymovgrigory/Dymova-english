@@ -398,7 +398,6 @@
         });
         const result = await response.json();
         if (!response.ok || !result.ok) throw new Error();
-        if (window.fxbTrackSiteLead) window.fxbTrackSiteLead(result);
         status.textContent = '';
         form.reset();
         form.hidden = true;

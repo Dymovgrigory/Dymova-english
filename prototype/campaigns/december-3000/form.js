@@ -43,7 +43,6 @@ form.addEventListener('submit', async event => {
       status.textContent = result.error || 'Не удалось отправить заявку. Попробуйте ещё раз.';
       return;
     }
-    if (window.fxbTrackSiteLead) window.fxbTrackSiteLead(result);
     form.reset();
     form.hidden = true;
     intro.hidden = true;
