@@ -243,7 +243,7 @@ class CopyTests(unittest.TestCase):
         original='<h1>Структура ЕГЭ по английскому 2026: разделы и задания</h1><a href="/ege-anglijskij" data-fxb-subject="Подготовка к ЕГЭ">Подробнее</a>'
         revise=r.reviser("blog-struktura-ege-anglijskij")
         new=public_copy.polish(original,revise)
-        self.assertIn("Структура ЕГЭ по английскому 2027: разделы и задания",new)
+        self.assertIn("Структура ЕГЭ по английскому 2027: 42 задания, 82 балла",new)
         self.assertIn('href="/ege-anglijskij" data-fxb-subject="Подготовка к ЕГЭ"',new)
         self.assertEqual(public_copy.polish(new,revise),new)
         self.assertIsNone(r.reviser("policy"))

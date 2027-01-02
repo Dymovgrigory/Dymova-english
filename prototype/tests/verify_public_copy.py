@@ -477,6 +477,17 @@ if __name__=="__main__":
         bad.append(("blog-vozrast-na-anglijskom","missing dialogue/online next step"))
     if '<title>Критерии оценивания ОГЭ по английскому 2027:' not in ctr_criteria:
         bad.append(("blog-kriterii-oge-anglijskij","stale search title"))
+    exam_search={
+        "blog-struktura-ege-anglijskij": ("Структура ЕГЭ по английскому 2027: 42 задания, 82 балла", "аудирование — 9 заданий (12 баллов)", "чтение — 9 заданий (12 баллов)", "грамматика и лексика — 18 заданий (18 баллов)", "письменная речь — 2 задания (20 баллов)", "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"),
+        "blog-struktura-oge-anglijskij": ("Структура ОГЭ по английскому 2027: 38 заданий, 68 баллов", "аудирование — 11 заданий (15 баллов)", "чтение — 8 заданий (13 баллов)", "грамматика и лексика — 15 заданий (15 баллов)", "письмо — 1 задание (10 баллов)", "https://fipi.ru/oge/demoversii-specifikacii-kodifikatory"),
+        "ege-anglijskij": ("Подготовка к ЕГЭ по английскому онлайн и в Долгопрудном", "по английскому онлайн и очно</h1>", "индивидуальные занятия онлайн по России", "2 500 ₽ за 60 минут", "Записаться на бесплатную диагностику", 'data-fxb-subject="Подготовка к ЕГЭ по английскому"'),
+        "blog": ("Структура ЕГЭ по английскому 2027: 42 задания, 82 балла", "Структура ОГЭ по английскому 2027: 38 заданий, 68 баллов"),
+    }
+    for route, expected in exam_search.items():
+        source=(root/route/"index.html").read_text()
+        for term in expected:
+            if term not in source:
+                bad.append((route,"missing current exam information: "+term))
     print("CTR practice and current exam search metadata checked")
     print("Rendered example headings checked on 26 letter pages")
     print("Rendered grammar examples checked on 100 number pages")
