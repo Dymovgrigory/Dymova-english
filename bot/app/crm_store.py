@@ -15,6 +15,7 @@ legacy-таблица остаётся состоянием для AI (memory.py
 from __future__ import annotations
 
 import contextlib
+from typing import NamedTuple
 import hmac
 import json
 import logging
@@ -2230,6 +2231,11 @@ _REQUEST_CLOSED = ("resolved", "cancelled")
 _REQUEST_EDITABLE = ("status", "manager", "notes", "priority")
 
 
+class CallbackRequestReceipt(NamedTuple):
+    request_id: int
+    replay: bool
+
+
 def create_callback_request(
     customer_id: int | None = None,
     conversation_id: int | None = None,
@@ -2240,21 +2246,30 @@ def create_callback_request(
     contact: dict | None = None,
     source: str = "",
     last_message_id: int | None = None,
-) -> int:
+    idempotency_key: str | None = None,
+) -> int | CallbackRequestReceipt:
     """Создаёт заявку с дедупликацией: открытая заявка того же диалога
     (или того же клиента того же вида, когда диалога нет) обновляется,
     а не плодит новую строку — иначе повторная эскалация засоряла бы список.
+    Для формы с явным ключом каждый новый ключ — новая заявка.
     """
     conn = get_conn()
     now = _now()
     with _tx(conn):
         existing = None
-        if conversation_id is not None:
+        if idempotency_key:
+            existing_key = conn.execute(
+                "SELECT value FROM crm_meta WHERE key = ?", (idempotency_key,),
+            ).fetchone()
+            if existing_key is not None:
+                return CallbackRequestReceipt(int(existing_key["value"]), replay=True)
+        elif conversation_id is not None:
             existing = conn.execute(
                 "SELECT id FROM callback_requests"
-                " WHERE conversation_id = ? AND status NOT IN ('resolved', 'cancelled')"
+                " WHERE conversation_id = ? AND kind = ?"
+                " AND status NOT IN ('resolved', 'cancelled')"
                 " ORDER BY id DESC LIMIT 1",
-                (conversation_id,),
+                (conversation_id, kind),
             ).fetchone()
         elif customer_id is not None:
             existing = conn.execute(
@@ -2290,7 +2305,14 @@ def create_callback_request(
                 source or "", now, now,
             ),
         )
-        return int(cur.lastrowid)
+        request_id = int(cur.lastrowid)
+        if idempotency_key:
+            conn.execute(
+                "INSERT INTO crm_meta(key, value) VALUES (?, ?)",
+                (idempotency_key, str(request_id)),
+            )
+            return CallbackRequestReceipt(request_id, replay=False)
+        return request_id
 
 
 def _callback_request_row(row: sqlite3.Row) -> dict:

@@ -472,16 +472,15 @@ async def test_telegram_get_updates_uses_proxy_and_parses_result(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_telegram_get_updates_non_200_returns_empty(monkeypatch):
+async def test_telegram_get_updates_non_200_reports_failure(monkeypatch):
     monkeypatch.setattr(settings, "TELEGRAM_BOT_TOKEN", "token", raising=False)
     monkeypatch.setattr(settings, "TELEGRAM_PROXY_URL", "", raising=False)
     FakeHttpxAsyncClient.next_response = FakeHttpxResponse(status_code=500, text="boom")
     monkeypatch.setattr(telegram_module.httpx, "AsyncClient", FakeHttpxAsyncClient)
 
     client = telegram_module.TelegramClient()
-    updates = await client.get_updates(offset=None, timeout=25)
-
-    assert updates == []
+    with pytest.raises(telegram_module.TelegramPollingError, match="HTTP 500"):
+        await client.get_updates(offset=None, timeout=25)
     assert "proxy" not in FakeHttpxAsyncClient.created_kwargs[-1]
 
 

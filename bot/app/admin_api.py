@@ -360,6 +360,12 @@ async def requests_list(request: Request, status: str = "", kind: str = "",
     }
 
 
+@router.get("/requests/counts")
+async def request_counts(request: Request) -> dict:
+    _authorize(request, "requests")
+    return crm_store.requests_counts()
+
+
 @router.get("/requests/{request_id}")
 async def request_detail(request: Request, request_id: int) -> dict:
     """Карточка заявки: клиент, диалог и свежие сообщения для контекста."""
@@ -472,6 +478,34 @@ async def customer_crm360(request: Request, customer_id: int) -> dict:
         "timeline": crm_store.customer_timeline(customer_id, limit=100),
         "freshness": bb_store.freshness(),
     }
+
+
+@router.post("/customers/{customer_id}/max-contact-card")
+async def customer_max_contact_card(request: Request, customer_id: int) -> dict:
+    actor = _authorize(request, "customers")
+    customer = _customer_or_404(customer_id)
+    contact_id = next((
+        int(identity["external_id"]) for identity in customer["identities"]
+        if identity["channel"] == "max" and str(identity["external_id"]).isdecimal()
+    ), None)
+    if contact_id is None:
+        raise HTTPException(status_code=400, detail="У клиента нет аккаунта MAX")
+    if not settings.admin_ids:
+        raise HTTPException(status_code=409, detail="Получатели в MAX не настроены")
+
+    client = get_max()
+    name = customer.get("name") or customer.get("first_name") or "Клиент"
+    sent = 0
+    for admin_id in settings.admin_ids:
+        try:
+            if await client.send_contact_card(admin_id, contact_id, name):
+                sent += 1
+        except Exception:
+            logger.exception("MAX: ошибка отправки карточки контакта")
+    crm_store.audit(actor, "max_contact_card", "customer", customer_id, after={"sent": sent})
+    if not sent:
+        raise HTTPException(status_code=502, detail="Не удалось отправить контакт администраторам в MAX")
+    return {"ok": True, "sent": sent}
 
 
 @router.patch("/customers/{customer_id}")

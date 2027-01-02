@@ -7,6 +7,7 @@ https://bigbencrm.sitehelp.me/upravlenie_shkoloy/integratsii/integratsiya_s_sayt
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 
 import httpx
@@ -31,8 +32,7 @@ class BigBenClient:
         self, lead: Lead, source: str, note: str = "", utm: dict | None = None
     ) -> bool:
         if not self.configured:
-            logger.warning("BigBen не настроен — заявка не отправлена (lead=%s)", lead.fio_parent)
-            return False
+            return await self._create_lead_via_public_api(lead, source, note, utm)
 
         params = {
             "key": settings.BIGBEN_API_KEY,
@@ -69,6 +69,40 @@ class BigBenClient:
         except Exception:
             logger.exception("BigBen запрос не удался")
             return False
+
+
+    async def _create_lead_via_public_api(
+        self, lead: Lead, source: str, note: str, utm: dict | None
+    ) -> bool:
+        from app.platform.bigben_v2 import BigBenError, get_bigben_v2
+
+        client = get_bigben_v2()
+        phone = lead.phone.strip()
+        if not client.configured or not phone:
+            logger.warning("BigBen: для отправки заявки нужен доступ к API и номер")
+            return False
+
+        details = []
+        if lead.fio_child and lead.fio_parent:
+            details.append(f"Ребёнок: {lead.fio_child}")
+        details.extend(filter(None, (note or _build_note(lead), lead.comment, _format_utm(utm))))
+        try:
+            await asyncio.wait_for(
+                client.create_lead(
+                    name=(lead.fio_parent.strip() or lead.fio_child.strip() or "Заявка")[:255],
+                    phone=phone,
+                    source=source[:255],
+                    comment=". ".join(details)[:800],
+                ),
+                timeout=5,
+            )
+        except TimeoutError:
+            logger.warning("BigBen: истекло время ожидания при отправке заявки")
+            return False
+        except BigBenError as exc:
+            logger.warning("BigBen: заявка не принята, status=%s code=%s", exc.status, exc.code)
+            return False
+        return True
 
 
 def _format_utm(utm: dict | None) -> str:

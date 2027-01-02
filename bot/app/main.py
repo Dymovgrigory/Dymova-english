@@ -70,7 +70,7 @@ from app.llm_gateway import (
     ROLE_VISION,
     get_gateway,
 )
-from app.max_client import callback_button, get_max, link_button
+from app.max_client import callback_button, contact_button, get_max, link_button, read_shared_contact
 from app import miniapp_auth
 from app.memory import (Lead, STAGE_HANDOFF, get_store, active_homework_context,
                         set_active_homework_context, clear_active_homework_context)
@@ -662,14 +662,22 @@ def _telegram_start_buttons(text: str, reply: str, user_id: str = "") -> list[li
     return _telegram_menu_buttons(user_id) or _telegram_buttons(text, reply) or None
 
 
+def _max_contact_buttons() -> list[list[dict]]:
+    return [[contact_button(identify.SHARE_BUTTON_TEXT)]]
+
+
 def _start_buttons(user_id: str, platform: str) -> list[list[dict]]:
-    """Стартовое меню. Если включена идентификация и номер ещё не известен,
-    первой строкой идёт «📞 Поделиться номером» (в MAX это callback —
-    нативного request_contact у MAX Bot API нет, номер просим текстом)."""
-    menu = _main_menu(user_id)
-    if identify.needs_gate(get_store().get(user_id, platform=platform)):
-        return [[callback_button(identify.SHARE_BUTTON_TEXT, identify.SHARE_BUTTON_PAYLOAD)]] + menu
-    return menu
+    conv = get_store().get(user_id, platform=platform)
+    if identify.needs_gate(conv) and not conv.lead.phone:
+        return _max_contact_buttons() + _main_menu(user_id)
+    return _main_menu(user_id)
+
+
+def _max_reply_buttons(user_id: str, text: str, reply: str) -> list[list[dict]]:
+    conv = get_store().get(user_id, platform=PLATFORM)
+    if identify.needs_gate(conv) and not conv.lead.phone:
+        return _max_contact_buttons()
+    return _link_button_rows(text, reply)
 
 
 async def _maybe_send_tg_contact_request(telegram, chat_id, user_id: str) -> None:
@@ -1545,6 +1553,36 @@ async def _process_update_unlocked(update: dict, update_type: str, max_client) -
         body = message.get("body") or {}
         text = str(body.get("text") or "").strip()
         attachments = body.get("attachments") or []
+        contact_phone = read_shared_contact(
+            attachments, user_id, settings.MAX_BOT_TOKEN,
+        ) if isinstance(attachments, list) and not group_chat.is_group_message(message) else None
+        if contact_phone is not None:
+            _remember_sender(user_id, sender)
+            crm_ctx = crm_ingest.ingest_inbound(
+                PLATFORM, user_id, "[контакт MAX]",
+                external_event_id=_extract_update_id(update),
+                external_message_id=_max_message_external_id(message),
+                name=str(sender.get("name") or ""),
+                username=str(sender.get("username") or ""),
+                phone=contact_phone,
+            )
+            if not contact_phone:
+                await _send_max_logged(
+                    max_client, user_id, "Не удалось получить номер из контакта MAX. "
+                    "Нажмите кнопку ниже или отправьте номер телефона текстом.",
+                    crm_ctx, buttons=_max_contact_buttons(),
+                )
+                return
+            conv = get_store().get(user_id, platform=PLATFORM)
+            if not conv.lead.phone or conv.stage == registration.STAGE_REGISTRATION:
+                reply = await handle_message(user_id, contact_phone, platform=PLATFORM)
+            else:
+                reply = "Спасибо, получил ваш контакт."
+            await _send_max_logged(
+                max_client, user_id, reply, crm_ctx,
+                buttons=_max_reply_buttons(user_id, contact_phone, reply) or None,
+            )
+            return
         image = next(
             (attachment for attachment in attachments
              if isinstance(attachment, dict) and attachment.get("type") == "image"),
@@ -1605,7 +1643,7 @@ async def _process_update_unlocked(update: dict, update_type: str, max_client) -
             )
             await _send_max_logged(max_client, user_id, reply, crm_ctx, buttons=_link_button_rows(text, reply) or None)
         elif low in ("/menu", "меню"):
-            await _send_max_logged(max_client, user_id, "Чем помочь? 😊", crm_ctx, buttons=_main_menu(user_id))
+            await _send_max_logged(max_client, user_id, "Чем помочь? 😊", crm_ctx, buttons=_start_buttons(user_id, PLATFORM))
         else:
             conv = get_store().get(user_id)
             reply = await _maybe_homework_followup(max_client, user_id, conv, text)
@@ -1615,7 +1653,8 @@ async def _process_update_unlocked(update: dict, update_type: str, max_client) -
                     user_id,
                     lambda: handle_message(user_id, text, platform=PLATFORM),
                 )
-            await _send_max_logged(max_client, user_id, reply, crm_ctx, buttons=_link_button_rows(text, reply) or None)
+            await _send_max_logged(max_client, user_id, reply, crm_ctx,
+                                   buttons=_max_reply_buttons(user_id, text, reply) or None)
         return
 
     if update_type == "message_callback":
@@ -1660,15 +1699,22 @@ async def _process_update_unlocked(update: dict, update_type: str, max_client) -
             reply = await _request_manager(user_id, PLATFORM)
             await _send_max_logged(max_client, user_id, reply, crm_ctx, buttons=_main_menu(user_id))
         elif user_id and payload == identify.SHARE_BUTTON_PAYLOAD:
-            # У MAX Bot API нет кнопки request_contact — просим номер текстом.
+            # Старые сообщения ещё содержат callback. После него выдаём новую кнопку.
             conv = get_store().get(user_id)
-            conv.identify_state = identify.STATE_AWAIT_CONTACT
-            get_store().save(conv)
-            await _send_max_logged(max_client, user_id, identify.ASK_PHONE_TEXT_MAX, crm_ctx)
+            if not conv.lead.phone:
+                conv.identify_state = identify.STATE_AWAIT_CONTACT
+                get_store().save(conv)
+            await _send_max_logged(
+                max_client, user_id,
+                "Поделитесь номером кнопкой ниже или отправьте номер телефона текстом.",
+                crm_ctx, buttons=_max_contact_buttons(),
+            )
         elif user_id and payload in _CALLBACK_TEXT:
-            reply = await handle_message(user_id, _CALLBACK_TEXT[payload])
+            text = _CALLBACK_TEXT[payload]
+            reply = await handle_message(user_id, text)
             if reply:  # пустой ответ — AI на паузе/у менеджера, молчим
-                await _send_max_logged(max_client, user_id, reply, crm_ctx)
+                await _send_max_logged(max_client, user_id, reply, crm_ctx,
+                                       buttons=_max_reply_buttons(user_id, text, reply) or None)
         return
 
 
@@ -1927,6 +1973,24 @@ async def miniapp_cabinet_child(request: Request, data: dict) -> dict:
             "children": cabinet.list_children(store, identity.platform, identity.user_id)}
 
 
+async def _send_form_lead_to_bigben(lead: Lead, source: str) -> bool:
+    try:
+        return bool(await asyncio.wait_for(get_bigben().create_lead(lead, source=source), timeout=5))
+    except Exception as exc:
+        logger.warning("BigBen: ошибка доставки заявки формы (%s)", type(exc).__name__)
+        return False
+
+
+async def _notify_form_lead_admins(message: str) -> bool:
+    sent = False
+    for admin_id in settings.admin_ids:
+        try:
+            sent = bool(await get_max().send_message(admin_id, message)) or sent
+        except Exception as exc:
+            logger.warning("MAX: ошибка уведомления о заявке формы (%s)", type(exc).__name__)
+    return sent
+
+
 @app.post("/api/miniapp/lead")
 async def miniapp_lead(request: Request, data: dict) -> dict:
     """Приём заявки из мини-приложения и отправка в BigBen CRM."""
@@ -1965,23 +2029,19 @@ async def miniapp_lead(request: Request, data: dict) -> dict:
     source = platform_label.get(
         identity.platform if identity else "", "Мини-приложение Фоксинбург"
     )
-    ok = await get_bigben().create_lead(lead, source=source)
-    request_id = None
-    if ok:
-        # Заявка из мини-приложения — сущность CRM (карточка «Заявки» в
-        # админке), а не только письмо админам: иначе её не отследить.
-        request_id = crm_ingest.ingest_lead_request(
-            channel=identity.platform if identity else "web",
-            external_user_id=identity.user_id if identity else "",
-            lead={
-                "fio_parent": lead.fio_parent, "fio_child": lead.fio_child,
-                "phone": lead.phone, "birthday": lead.birthday,
-                "course": lead.course, "branch": lead.branch,
-                "comment": lead.comment,
-            },
-            source=source,
-        )
-    if ok and identity is not None:
+    request_id = crm_ingest.ingest_lead_request(
+        channel=identity.platform if identity else "web",
+        external_user_id=identity.user_id if identity else "",
+        lead={
+            "fio_parent": lead.fio_parent, "fio_child": lead.fio_child,
+            "phone": lead.phone, "birthday": lead.birthday,
+            "course": lead.course, "branch": lead.branch,
+            "comment": lead.comment,
+        },
+        source=source,
+    )
+    bigben_ok = await _send_form_lead_to_bigben(lead, source)
+    if (request_id or bigben_ok) and identity is not None:
         # Заявка из кабинета — часть того же диалога: сохраняем, чтобы бот
         # в чате не спрашивал заново то, что человек уже заполнил.
         store = get_store()
@@ -1992,24 +2052,22 @@ async def miniapp_lead(request: Request, data: dict) -> dict:
         if lead.branch:
             conv.selected_branch = lead.branch
         store.save(conv)
-    if ok and settings.admin_ids:
-        admin_note = (
-            "Новая заявка из мини-приложения\n"
-            f"Родитель: {lead.fio_parent}\n"
-            f"Ребёнок: {lead.fio_child or '—'}\n"
-            f"Дата рождения: {lead.birthday or '—'}\n"
-            f"Телефон: {lead.phone}\n"
-            f"Филиал: {lead.branch or '—'}\n"
-            f"Интерес: {lead.course or data.get('interest_value', '') or data.get('interest_type', '')}\n"
-            f"Детали: {lead.comment or '—'}"
-        )
-        if request_id:
-            admin_note += f"\nЗаявка: #{request_id}"
-            if _admin_base_url():
-                admin_note += f"\n{_admin_base_url()}#/requests/{request_id}"
-        for admin_id in settings.admin_ids:
-            await get_max().send_message(admin_id, admin_note)
-    return {"ok": ok}
+    admin_note = (
+        "Новая заявка из мини-приложения\n"
+        f"Родитель: {lead.fio_parent}\n"
+        f"Ребёнок: {lead.fio_child or '—'}\n"
+        f"Дата рождения: {lead.birthday or '—'}\n"
+        f"Телефон: {lead.phone}\n"
+        f"Филиал: {lead.branch or '—'}\n"
+        f"Интерес: {lead.course or data.get('interest_value', '') or data.get('interest_type', '')}\n"
+        f"Детали: {lead.comment or '—'}"
+    )
+    if request_id:
+        admin_note += f"\nЗаявка: #{request_id}"
+        if _admin_base_url():
+            admin_note += f"\n{_admin_base_url()}#/requests/{request_id}"
+    max_ok = await _notify_form_lead_admins(admin_note)
+    return {"ok": bool(request_id or bigben_ok or max_ok)}
 
 
 @app.post("/api/lead")
@@ -2044,21 +2102,17 @@ async def site_lead(request: Request, data: dict) -> dict:
     if not lead.fio_parent or not lead.phone:
         return {"ok": False, "error": "Укажите имя и телефон"}
     source = str(data.get("source") or "Сайт dymova-english.ru")[:255]
-    ok = await get_bigben().create_lead(lead, source=source)
-    request_id = None
-    if ok:
-        # Заявка с сайта — сущность CRM: склеиваем с клиентом по телефону,
-        # чтобы админ видел заявку в карточке, а не только письмо в почте.
-        request_id = crm_ingest.ingest_lead_request(
-            channel="web",
-            lead={
-                "fio_parent": lead.fio_parent, "fio_child": lead.fio_child,
-                "phone": lead.phone, "birthday": lead.birthday,
-                "course": lead.course, "branch": lead.branch,
-                "comment": lead.comment,
-            },
-            source=source,
-        )
+    request_id = crm_ingest.ingest_lead_request(
+        channel="web",
+        lead={
+            "fio_parent": lead.fio_parent, "fio_child": lead.fio_child,
+            "phone": lead.phone, "birthday": lead.birthday,
+            "course": lead.course, "branch": lead.branch,
+            "comment": lead.comment,
+        },
+        source=source,
+    )
+    bigben_ok = await _send_form_lead_to_bigben(lead, source)
     admin_note = (
         "Новая заявка с сайта\n"
         f"Родитель: {lead.fio_parent}\n"
@@ -2074,11 +2128,9 @@ async def site_lead(request: Request, data: dict) -> dict:
         admin_note += f"\nЗаявка: #{request_id}"
         if _admin_base_url():
             admin_note += f"\n{_admin_base_url()}#/requests/{request_id}"
-    if ok and settings.admin_ids:
-        for admin_id in settings.admin_ids:
-            await get_max().send_message(admin_id, admin_note)
-    await asyncio.to_thread(send_lead_email, "Новая заявка с сайта Фоксинбург", admin_note)
-    return {"ok": ok}
+    max_ok = await _notify_form_lead_admins(admin_note)
+    email_ok = await asyncio.to_thread(send_lead_email, "Новая заявка с сайта Фоксинбург", admin_note)
+    return {"ok": bool(request_id or bigben_ok or max_ok or email_ok)}
 
 
 # Telegram Mini App: отдельная сборка под гайдлайны Telegram (тема клиента,

@@ -12,6 +12,7 @@ import logging
 import re
 from datetime import date
 
+from app import crm_ingest
 from app.bigben import BigBenClient
 from app.config import settings
 from app.intent import (
@@ -352,9 +353,14 @@ async def handle_registration_step(
 
 
 async def _submit_registration(conv: Conversation, bigben: BigBenClient) -> None:
-    """Submit registration data as a lead to BigBen CRM."""
+    """Сохраняет анкету в админке и передаёт её в BigBen."""
+    from app.admin_router import notify_admins_about_dialog
+    from app.max_client import get_max
+
     lead = conv.lead
-    source = "MAX-бот Фоксинбург — регистрация"
+    channel = {"max": "MAX", "telegram": "Telegram", "web": "Веб-чат"}
+    source = f"{channel.get(conv.platform, 'Бот')} Фоксинбург — регистрация"
+    request_id = crm_ingest.ingest_dialog_lead(conv, source)
     note = (
         f"Регистрация в боте. "
         f"Родитель: {lead.fio_parent}. "
@@ -363,14 +369,19 @@ async def _submit_registration(conv: Conversation, bigben: BigBenClient) -> None
         f"Телефон: {lead.phone}."
     )
     utm = {**(conv.utm or {})}
-    utm.setdefault("utm_source", "max")
+    utm.setdefault("utm_source", conv.platform)
     utm.setdefault("utm_medium", "bot")
 
     try:
-        await bigben.create_lead(lead, source=source, note=note, utm=utm)
-        logger.info("registration: lead submitted for user=%s", conv.user_id)
+        if not await bigben.create_lead(lead, source=source, note=note, utm=utm):
+            logger.warning("BigBen не принял заявку по анкете")
     except Exception:
-        logger.exception("registration: failed to submit lead for user=%s", conv.user_id)
+        logger.exception("Не удалось передать заявку по анкете в BigBen")
+
+    header = "🔔 Новая анкета в боте"
+    if request_id:
+        header += f" №{request_id}"
+    await notify_admins_about_dialog(get_max(), conv, header)
 
 
 def is_registered(conv: Conversation) -> bool:

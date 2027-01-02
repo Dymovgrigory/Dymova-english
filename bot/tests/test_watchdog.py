@@ -141,15 +141,18 @@ async def test_alert_says_proxy_is_needed_when_no_ip_reachable(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_silent_polling_raises_alarm(monkeypatch):
-    """API отвечает, но цикл long-polling встал — ровно тот баг с offset."""
+@pytest.mark.parametrize("polled_before", [False, True])
+async def test_silent_polling_raises_alarm(monkeypatch, polled_before):
+    """Успешный getMe не заменяет получение событий Telegram."""
     max_client = FakeMax()
     _patch_alerts(monkeypatch, max_client)
     _patch_probe(monkeypatch, ok=True)
     monkeypatch.setattr(settings, "WATCHDOG_POLL_SILENCE_MIN", 5, raising=False)
 
-    watchdog.record_poll_ok()
-    watchdog._state.last_poll_ok = time.time() - 20 * 60
+    stale_at = time.time() - 20 * 60
+    watchdog._state.started_at = stale_at
+    if polled_before:
+        watchdog._state.last_poll_ok = stale_at
 
     await watchdog.run_check_once()
     await watchdog.run_check_once()

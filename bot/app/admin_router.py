@@ -71,13 +71,20 @@ async def hand_off(max_client: MaxClient, conv: Conversation, reason: str = "") 
 
     crm_ingest.ingest_handoff(conv.platform, conv.user_id, reason)
 
+    header = "🔔 Требуется администратор"
+    if reason:
+        header += f" ({reason})"
+    return await notify_admins_about_dialog(max_client, conv, header)
+
+
+async def notify_admins_about_dialog(
+    max_client: MaxClient, conv: Conversation, header: str,
+) -> bool:
+    """Отправляет контекст в MAX администраторам без смены состояния диалога."""
     if not settings.admin_ids:
         logger.warning("ADMIN_MAX_IDS не настроен — некому передать диалог")
         return False
 
-    header = "🔔 Требуется администратор"
-    if reason:
-        header += f" ({reason})"
     message = (
         f"{header}\n\n"
         f"{_client_contact_block(conv)}\n"
@@ -86,6 +93,16 @@ async def hand_off(max_client: MaxClient, conv: Conversation, reason: str = "") 
     )
     ok_any = False
     for admin_id in settings.admin_ids:
-        ok = await max_client.send_message(admin_id, message)
-        ok_any = ok_any or ok
+        try:
+            ok = await max_client.send_message(admin_id, message)
+            ok_any = ok_any or ok
+        except Exception:
+            logger.exception("Не удалось отправить уведомление в MAX")
+        if conv.platform == "max" and conv.user_id.isdecimal():
+            try:
+                await max_client.send_contact_card(
+                    admin_id, int(conv.user_id), conv.client_name or conv.lead.fio_parent or "Клиент",
+                )
+            except Exception:
+                logger.exception("Не удалось отправить карточку контакта в MAX")
     return ok_any

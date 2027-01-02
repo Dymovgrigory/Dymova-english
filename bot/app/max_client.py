@@ -21,6 +21,7 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 import urllib.parse
 from typing import Optional
 
@@ -46,6 +47,42 @@ def link_button(text: str, url: str) -> dict:
 
 def callback_button(text: str, payload: str) -> dict:
     return {"type": "callback", "text": text, "payload": payload}
+
+
+def contact_button(text: str) -> dict:
+    return {"type": "request_contact", "text": text}
+
+
+_TEL_RE = re.compile(r"^TEL(?:;[^:\r\n]*)?:(.*)$", re.IGNORECASE | re.MULTILINE)
+
+
+def read_shared_contact(attachments: list, user_id: str, token: str) -> str | None:
+    """Номер из подписанной MAX визитки. None означает отсутствие контакта."""
+    has_contact = False
+    for attachment in attachments:
+        if not isinstance(attachment, dict) or attachment.get("type") != "contact":
+            continue
+        has_contact = True
+        payload = attachment.get("payload")
+        if not isinstance(payload, dict):
+            continue
+        vcard = payload.get("vcf_info")
+        signature = payload.get("hash")
+        if not token or not isinstance(vcard, str) or not isinstance(signature, str) or not signature.isascii():
+            continue
+        info = payload.get("max_info")
+        if isinstance(info, dict) and "user_id" in info and str(info["user_id"]) != user_id:
+            continue
+        vcard = vcard.replace(r"\r\n", "\r\n")
+        expected = hmac.new(token.encode(), vcard.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expected, signature):
+            continue
+        for match in _TEL_RE.finditer(vcard):
+            raw = match.group(1)
+            digits = "".join(char for char in raw if char in "0123456789")
+            if len(digits) == 10 or (len(digits) == 11 and digits[0] in "78"):
+                return f"+7{digits[-10:]}"
+    return "" if has_contact else None
 
 
 def keyboard(rows: list[list[dict]]) -> list[dict]:
@@ -315,6 +352,20 @@ class MaxClient:
     ) -> bool:
         ok, _external_id, _error = await self.send_message_ext(user_id, text, buttons)
         return ok
+
+    async def send_contact_card(
+        self, admin_id: str, contact_id: int, name: str,
+    ) -> bool:
+        body = {
+            "attachments": [{
+                "type": "contact",
+                "payload": {"name": name or "Клиент", "contact_id": contact_id},
+            }],
+        }
+        result, _error = await self._request_ext(
+            "POST", "/messages", params={"user_id": admin_id}, json_body=body,
+        )
+        return result is not None
 
     async def send_message_ext(
         self,

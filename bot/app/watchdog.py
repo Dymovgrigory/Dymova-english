@@ -39,6 +39,7 @@ class _State:
     consecutive_failures: int = 0
     last_alert_at: float | None = None
     last_poll_ok: float | None = None
+    started_at: float = field(default_factory=time.time)
     last_detail: str = ""
     alerting: bool = False
     reachable_ips: list[str] = field(default_factory=list)
@@ -129,12 +130,8 @@ def _poll_is_silent() -> bool:
     """
     if not (settings.TELEGRAM_POLLING and settings.TELEGRAM_BOT_TOKEN):
         return False
-    if _state.last_poll_ok is None:
-        # Ещё ни одного успешного цикла с момента старта — молчим, чтобы не
-        # ругаться на нормальный холодный запуск.
-        return False
     limit = max(1, int(settings.WATCHDOG_POLL_SILENCE_MIN)) * 60
-    return (time.time() - _state.last_poll_ok) > limit
+    return (time.time() - (_state.last_poll_ok or _state.started_at)) > limit
 
 
 def _cooldown_passed() -> bool:
@@ -191,7 +188,7 @@ async def run_check_once() -> None:
     if not result.ok:
         reason = f"API Telegram недоступен ({result.detail})"
     elif _poll_is_silent():
-        minutes = int((time.time() - (_state.last_poll_ok or 0)) / 60)
+        minutes = int((time.time() - (_state.last_poll_ok or _state.started_at)) / 60)
         reason = f"опрос Telegram молчит {minutes} мин — новые сообщения не забираются"
 
     _state.last_detail = reason or result.detail

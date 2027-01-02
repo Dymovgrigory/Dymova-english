@@ -1,4 +1,6 @@
 """Идентификация клиента по номеру телефона (спека approach-1, разделы 2/6)."""
+import hashlib
+import hmac
 import json
 
 import pytest
@@ -127,7 +129,7 @@ class TestPending:
         assert conv.student_id == 11
         assert conv.registered is True
         assert conv.lead.fio_child == "Иванова Мария"
-        assert "нашла" in reply.lower()
+        assert "нашёл" in reply.lower()
         assert not identify.needs_gate(conv)
 
     def test_name_mismatch_makes_new_lead(self, _enabled, fresh_store):
@@ -274,7 +276,7 @@ class TestMaxTransport:
         )
         assert fake.sent
         _uid, _text, buttons = fake.sent[-1]
-        assert buttons[0][0]["payload"] == identify.SHARE_BUTTON_PAYLOAD
+        assert buttons[0][0] == {"type": "request_contact", "text": identify.SHARE_BUTTON_TEXT}
 
     @pytest.mark.asyncio
     async def test_share_callback_asks_phone_text(self, _enabled, fresh_store):
@@ -289,7 +291,39 @@ class TestMaxTransport:
         }
         await main._process_update(update, "message_callback", fake)
         assert fake.answered
-        _uid, text, _buttons = fake.sent[-1]
+        _uid, text, buttons = fake.sent[-1]
         assert "номер телефона текстом" in text
+        assert buttons[0][0]["type"] == "request_contact"
         conv = get_store().get("m-share")
         assert conv.identify_state == identify.STATE_AWAIT_CONTACT
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("signed", [True, False])
+    async def test_native_contact_proceeds_to_registration_only_when_signed(
+        self, _enabled, fresh_store, monkeypatch, signed,
+    ):
+        token = "test-max-bot-token"
+        monkeypatch.setattr(settings, "MAX_BOT_TOKEN", token)
+        monkeypatch.setattr(settings, "REGISTRATION_REQUIRED", True)
+        vcard = "BEGIN:VCARD\r\nVERSION:3.0\r\nTEL;TYPE=cell:79990000000\r\nEND:VCARD\r\n"
+        payload = {"vcf_info": vcard, "max_info": {"user_id": 998877}}
+        if signed:
+            payload["hash"] = hmac.new(token.encode(), vcard.encode(), hashlib.sha256).hexdigest()
+        fake = FakeMaxClient()
+        await main._process_update(
+            {"message": {
+                "sender": {"user_id": 998877},
+                "body": {"mid": "contact-test", "text": "Мой контакт", "attachments": [
+                    {"type": "contact", "payload": payload},
+                ]},
+            }},
+            "message_created",
+            fake,
+        )
+        conv = get_store().get("998877")
+        if signed:
+            assert conv.lead.phone == "+79990000000"
+            assert conv.stage == main.registration.STAGE_REGISTRATION
+        else:
+            assert not conv.lead.phone
+            assert fake.sent[-1][2][0][0]["type"] == "request_contact"

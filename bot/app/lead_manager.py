@@ -15,7 +15,7 @@ from app.intent import extract_age, extract_birthday, extract_phone
 from app.knowledge.kb import KnowledgeBase
 from app.max_client import MaxClient
 from app.memory import Conversation, Lead, STAGE_DISCOVERY, STAGE_DONE, STAGE_LEAD
-from app import profile
+from app import crm_ingest, profile
 from app.slack import notify_slack
 
 logger = logging.getLogger(__name__)
@@ -243,7 +243,7 @@ async def step(
     # Согласие проверяем РАНЬШЕ отказа: «не буду ничего менять, отправляйте»
     # содержит «не буду», но означает ровно противоположное.
     if current == "confirm" and _is_yes(clean):
-        return await _submit(conv, bigben, max_client), True
+        return await _submit(conv, bigben, max_client)
 
     # Отказ работает на любом шаге, а не только на подтверждении: бросить
     # заполнение можно в любой момент, иначе анкета превращается в ловушку.
@@ -355,43 +355,50 @@ async def step(
     return _ask_next(conv), False
 
 
-async def _submit(conv: Conversation, bigben: BigBenClient, max_client: MaxClient) -> str:
-    from app.admin_router import hand_off
+async def _submit(
+    conv: Conversation, bigben: BigBenClient, max_client: MaxClient,
+) -> tuple[str, bool]:
+    from app.admin_router import notify_admins_about_dialog
 
     lead = conv.lead
     lead.course = conv.selected_course or lead.course
     lead.branch = lead.branch or conv.selected_branch
-    source = f"MAX-бот Фоксинбург — запись ({lead.course or 'диагностика'})"
+    channel = {"max": "MAX", "telegram": "Telegram", "web": "Веб-чат"}
+    source = f"{channel.get(conv.platform, 'Бот')} Фоксинбург — запись ({lead.course or 'диагностика'})"
+    request_id = crm_ingest.ingest_dialog_lead(conv, source)
 
-    ok = await bigben.create_lead(lead, source=source)
+    try:
+        bigben_ok = await bigben.create_lead(lead, source=source)
+    except Exception:
+        logger.exception("Не удалось передать заявку из диалога в BigBen")
+        bigben_ok = False
+
+    header = "🔔 Новая заявка на запись"
+    if request_id:
+        header += f" №{request_id}"
+    notified = await notify_admins_about_dialog(max_client, conv, header)
+    if not (request_id or bigben_ok or notified):
+        return (
+            "Пока не удалось отправить заявку. Данные остались в форме. "
+            "Напишите «да», чтобы повторить отправку, или позвоните нам "
+            "по номеру 8 993 923-23-09.",
+            False,
+        )
+
     conv.stage = STAGE_DONE
     conv.lead_submitted = True
     conv.lead_submitted_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
-    # уведомляем администратора о новой заявке (без переключения в режим handoff)
-    if max_client.configured:
-        try:
-            await hand_off(max_client, conv, reason="новая заявка с записи")
-        except Exception:
-            logger.exception("Не удалось уведомить администратора о заявке")
-        # hand_off переводит этап в handoff — возвращаем DONE, чтобы бот не молчал
-        conv.stage = STAGE_DONE
-
-    if ok:
+    if bigben_ok:
         await notify_slack(
-            "Новая заявка из MAX\n\n"
+            f"Новая заявка из {channel.get(conv.platform, 'бота')}\n\n"
             f"{profile.lead_summary(conv)}\n"
             f"Источник: {source}"
         )
-        return (
-            "Готово! ✅ Заявка отправлена, администратор свяжется с вами в "
-            "ближайшее время, чтобы подобрать удобное время диагностики. "
-            "Спасибо, что выбираете Фоксинбург! 🦊"
-        )
     return (
-        "Я сохранил вашу заявку и передал её администратору — он свяжется с "
-        "вами в ближайшее время. Если удобно, можете также позвонить нам: "
-        "8 993 923-23-09. Спасибо! 🦊"
+        "Готово! ✅ Заявку приняли. Администратор свяжется с вами, "
+        "чтобы подобрать время диагностики. Спасибо! 🦊",
+        True,
     )
 
 
