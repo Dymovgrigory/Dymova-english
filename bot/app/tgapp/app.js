@@ -1050,7 +1050,27 @@
    * курсор (см. sendChat). */
   var CHAT_POLL_MS = 5000;
 
+  function guestManagerSession(value) {
+    if (value) state.guestManagerSession = value;
+    if (!state.guestManagerSession) {
+      try { state.guestManagerSession = window.sessionStorage.getItem("foxi:manager-session") || ""; }
+      catch (e) { /* хранилище может быть недоступно */ }
+    }
+    if (value) {
+      try { window.sessionStorage.setItem("foxi:manager-session", value); }
+      catch (e) { /* сохраняем в памяти страницы */ }
+    }
+    return state.guestManagerSession || "";
+  }
+
   function pollChatMessages(cursorOnly) {
+    var guest = guestManagerSession();
+    if (guest) {
+      return request("/api/chat/pending?session_id=" + encodeURIComponent(guest))
+        .then(function (data) {
+          (data.messages || []).forEach(function (m) { addMessage("manager", m.text); });
+        }).catch(function () {});
+    }
     return request("/api/miniapp/messages?after_id=" + (state.chatLastId || 0))
       .then(function (data) {
         if (!data || !data.ok || !data.messages) return;
@@ -1557,12 +1577,13 @@
       if (state.chatBusy) return;
       state.chatBusy = true;
       haptic("light");
-      postJSON("/api/miniapp/manager-call")
+      postJSON("/api/miniapp/manager-call", { guest_session_id: guestManagerSession() })
         .then(function (data) {
-          if (data.__status === 403 || data.__status === 401) {
-            addMessage("bot", data.error || "Чат откроется после регистрации.");
+          if (!data.ok || data.__status >= 400) {
+            addMessage("bot", data.error || "Не удалось отправить заявку. Попробуйте ещё раз.");
             return;
           }
+          if (data.guest_session_id) guestManagerSession(data.guest_session_id);
           addMessage("bot", data.reply || "Передаю диалог менеджеру.");
           // Подтверждение уже на экране — двигаем курсор поллинга.
           pollChatMessages(true);

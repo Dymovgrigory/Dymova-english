@@ -150,8 +150,41 @@ def test_miniapp_manager_call(client, fake_max):
     assert len([m for m in fake_max.sent if m[0] == "admin-1"]) == 1
 
 
-def test_miniapp_manager_call_requires_auth(client):
-    assert client.post("/api/miniapp/manager-call").status_code == 401
+def test_miniapp_manager_call_without_auth_creates_request(client, fake_max):
+    response = client.post("/api/miniapp/manager-call")
+    assert response.status_code == 200
+    session_id = response.json()["guest_session_id"]
+    assert session_id.startswith("miniapp-")
+    conv = crm_store.find_conversation("web", f"web:{session_id}")
+    assert conv["ai_mode"] == "manager"
+    assert len(crm_store.list_callback_requests()) == 1
+    assert len([m for m in fake_max.sent if m[0] == "admin-1"]) == 1
+
+    crm_store.add_message(conv["id"], conv["customer_id"], "web", "out", "manager",
+                          "Здравствуйте! Чем помочь?", status="pending")
+    pending = client.get("/api/chat/pending", params={"session_id": session_id}).json()["messages"]
+    assert [message["text"] for message in pending] == ["Здравствуйте! Чем помочь?"]
+    assert not client.get("/api/chat/pending", params={"session_id": session_id}).json()["messages"]
+
+    repeat = client.post("/api/miniapp/manager-call", json={"guest_session_id": session_id})
+    assert repeat.status_code == 200
+    assert len(crm_store.list_callback_requests()) == 1
+    assert len([m for m in fake_max.sent if m[0] == "admin-1"]) == 1
+
+
+def test_miniapp_manager_call_does_not_accept_foreign_identity(client, fake_max):
+    response = client.post("/api/miniapp/manager-call", json={"guest_session_id": "tg:555"})
+    assert response.status_code == 200
+    assert response.json()["guest_session_id"] != "tg:555"
+    assert crm_store.find_conversation("telegram", "tg:555") is None
+
+
+def test_miniapp_manager_call_reports_failed_request_save(client, fake_max, monkeypatch):
+    monkeypatch.setattr(crm_ingest, "ingest_handoff", lambda *args: None)
+    response = client.post("/api/miniapp/manager-call")
+    assert response.status_code == 503
+    assert not response.json()["ok"]
+    assert not crm_store.list_callback_requests()
 
 
 # --------- авто-возврат бота через 15 минут тишины ---------
