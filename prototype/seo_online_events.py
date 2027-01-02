@@ -77,8 +77,8 @@ def _patch_form(fragment, *, compact, online=True):
             OPEN + "if(window.FXBOnlineFunnel)window.FXBOnlineFunnel.mark('form_open');")
     # Existing lead_submit/generate_lead callback is missing in stale static
     # fragments. Restore it after actual API success only; no new goal ID.
-    success_hook = ("if(data&&data.ok){var fxbAccepted=typeof window.fxbTrackSiteLead==='function'&&window.fxbTrackSiteLead(data);"
-                    + ("if(fxbAccepted&&window.FXBOnlineFunnel)window.FXBOnlineFunnel.mark('lead_ok');" if online else "")
+    success_hook = ("if(data&&data.ok){if(typeof window.fxbTrackLead==='function')window.fxbTrackLead();"
+                    + ("if(window.FXBOnlineFunnel)window.FXBOnlineFunnel.mark('lead_ok');" if online else "")
                     + "window.fxbZSuccess();}")
     fragment = _one(fragment, SUCCESS, success_hook)
     # Lock immediately before fetch and clear on both response/error. Keep

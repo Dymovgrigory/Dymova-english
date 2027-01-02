@@ -617,7 +617,7 @@ COMMON_WIDGETS = (
     # кликов и GA4 — по согласию fxb-consent. Порядок важен: этот файл должен
     # идти РАНЬШЕ foxi-consent.js, иначе тот успеет разослать announce()
     # сохранённого выбора до того, как мы подпишемся на событие.
-    '<script src="/wow/foxi-analytics.js?v=leadack1" defer></script>\n'
+    '<script src="/wow/foxi-analytics.js" defer></script>\n'
     '<script src="/wow/foxi-consent.js" defer></script>\n'
     # noscript-пиксель: робот Метрики / клиенты без JS видят счётчик
     # (без него code_status часто CS_ERR_UNKNOWN).
@@ -828,11 +828,6 @@ def wrap_page(alias: str, content: str, shapka: str, footer: str, meta: dict, no
     content = seo_diagnostic_bridge.inject(alias, content)
     content, footer = seo_online_events.prepare(alias, content, footer)
     content, footer = seo_online_events.prepare_general(alias, content, footer, skip=noindex or christmas_story)
-    # Seasonal story wrappers retain the legacy shared footer handler.
-    # Preserve its UI success, but require the same evidence for tracking.
-    if christmas_story and not noindex:
-        footer = footer.replace(seo_online_events.SUCCESS,
-            "if(data&&data.ok){if(window.fxbTrackSiteLead)window.fxbTrackSiteLead(data);window.fxbZSuccess();}")
     body = content if alias == "index" else ((shapka if not christmas_story else "") + "\n" + content + "\n" + footer)
     return (
         "<!DOCTYPE html>\n"
