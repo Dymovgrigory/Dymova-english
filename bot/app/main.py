@@ -2264,7 +2264,13 @@ async def site_lead(request: Request, data: dict) -> dict:
             admin_note += f"\n{_admin_base_url()}#/requests/{request_id}"
     max_ok = await _notify_form_lead_admins(admin_note)
     email_ok = await asyncio.to_thread(send_lead_email, "Новая заявка с сайта Фоксинбург", admin_note)
-    return {"ok": bool(request_id or bigben_ok or max_ok or email_ok)}
+    return {
+        "ok": bool(request_id or bigben_ok or max_ok or email_ok),
+        "request_saved": bool(request_id),
+        "crm_accepted": bool(bigben_ok),
+        "max_notified": bool(max_ok),
+        "email_notified": bool(email_ok),
+    }
 
 
 # Telegram Mini App: отдельная сборка под гайдлайны Telegram (тема клиента,
