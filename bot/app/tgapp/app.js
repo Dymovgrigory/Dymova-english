@@ -1217,6 +1217,8 @@
           return;
         }
         if (data.reply) addMessage("bot", data.reply);
+        else if (data.awaiting_manager) addMessage("bot", "Сообщение передано менеджеру. Автоответы сейчас на паузе.");
+        else addMessage("bot", "Не удалось получить ответ. Попробуйте ещё раз.");
         // Ответ уже показан локально — двигаем курсор поллинга, чтобы через
         // несколько секунд он не приехал вторым пузырём.
         pollChatMessages(true);

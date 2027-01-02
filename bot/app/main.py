@@ -548,7 +548,8 @@ async def miniapp_chat(request: Request, data: dict) -> dict:
     if reply:
         # Пустой ответ = AI на паузе/у менеджера: исходящее не пишем.
         crm_ingest.ingest_outbound(crm_ctx, reply, ai_model=settings.LLM_MODEL)
-    return {"ok": True, "reply": reply, "guest_session_id": guest_session_id}
+    return {"ok": True, "reply": reply, "awaiting_manager": not bool(reply),
+            "guest_session_id": guest_session_id}
 
 
 @app.get("/api/miniapp/messages")
