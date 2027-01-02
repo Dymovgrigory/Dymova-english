@@ -110,6 +110,12 @@ def make_city_page(slug, name_prep, name, shift):
                 url,
                 offer_name="Английский в группе (месяц занятий)",
                 price="9000",
+                course_mode="online",
+                area_served=[
+                    {"@type": "Country", "name": "Россия"},
+                    {"@type": "City", "name": name,
+                     "containedInPlace": {"@type": "Country", "name": "Россия"}},
+                ],
             ),
             B.breadcrumb_jsonld([
                 ("Главная", B.SITE + "/"),
