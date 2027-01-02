@@ -140,6 +140,39 @@ CREATE TABLE IF NOT EXISTS bookings (
 CREATE INDEX IF NOT EXISTS idx_bookings_phone ON bookings(phone);
 """
 
+# Read-only readiness contract for _SCHEMA and _migrate_bookings. Extra
+# columns/tables from older releases are allowed; required columns/indexes
+# must exist. _ensure_booking_columns has its own later, booking-only migration.
+_BOOKING_MIGRATION_COLUMNS = {"invoice_id", "amount_kopecks"}
+_GROUP_META_MIGRATION_COLUMNS = {"for_events", "cost_per_event", "title"}
+_REQUIRED_COLUMNS = {
+    "bb_filials": set("id caption city address active raw_json synced_at".split()),
+    "bb_groups": set(("id caption filial_id filial_caption auditory_id auditory_caption "
+                      "capacity occupied free_slots overbooked schedule_json updated_at "
+                      "raw_json synced_at").split()),
+    "bb_lessons": set(("id date starts_at ends_at group_id group_caption filial_id "
+                       "filial_caption raw_json synced_at").split()),
+    "bb_students": set("id fio phone email balance_kopecks raw_json synced_at".split()),
+    "bb_payments": set(("id student_id student_fio group_id amount_kopecks paid_at "
+                        "raw_json synced_at").split()),
+    "bb_group_meta": set(("group_id teacher period_start period_end monthly_payment "
+                         "synced_at").split()) | _GROUP_META_MIGRATION_COLUMNS,
+    "sync_runs": set(("id kind mode started_at finished_at status processed failed "
+                      "error").split()),
+    "bb_webhook_events": set(("id event account_id payload_json event_ts dedup_key "
+                              "status attempts last_error received_at processed_at").split()),
+    "bookings": set(("id created_at status parent_name phone child_name child_age "
+                     "comment source group_id lesson_id filial_id lead_id demo_lesson_id "
+                     "idempotency_key error confirmed_at").split()) | _BOOKING_MIGRATION_COLUMNS,
+}
+_REQUIRED_INDEXES = {
+    "idx_bb_groups_filial": ("bb_groups", ("filial_id",)),
+    "idx_bb_lessons_date": ("bb_lessons", ("date",)),
+    "idx_bb_lessons_group": ("bb_lessons", ("group_id", "date")),
+    "idx_bb_payments_paid": ("bb_payments", ("paid_at",)),
+    "idx_bookings_phone": ("bookings", ("phone",)),
+}
+
 _local = threading.local()
 _init_lock = threading.Lock()
 _write_lock = threading.RLock()
@@ -162,6 +195,31 @@ def _serialized_write(fn):
     return wrapped
 
 
+def _columns(conn: sqlite3.Connection, table: str) -> set[str]:
+    # All identifiers are constants defined above.
+    return {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
+
+
+def _schema_complete(conn: sqlite3.Connection) -> bool:
+    """Read-only metadata check; never takes SQLite's WAL writer slot."""
+    objects = {(r["type"], r["name"], r["tbl_name"]) for r in conn.execute(
+        "SELECT type, name, tbl_name FROM sqlite_master")}
+    for table, required in _REQUIRED_COLUMNS.items():
+        if ("table", table, table) not in objects or not required <= _columns(conn, table):
+            return False
+    for index, (table, columns) in _REQUIRED_INDEXES.items():
+        if ("index", index, table) not in objects:
+            return False
+        info = tuple(r["name"] for r in conn.execute(f"PRAGMA index_info({index})"))
+        if info != columns:
+            return False
+        definition = next((r for r in conn.execute(f"PRAGMA index_list({table})")
+                           if r["name"] == index), None)
+        if definition is None or definition["unique"] or definition["partial"]:
+            return False
+    return True
+
+
 def _db() -> sqlite3.Connection:
     conn = getattr(_local, "conn", None)
     if conn is None:
@@ -176,9 +234,19 @@ def _db() -> sqlite3.Connection:
                 try:
                     conn.row_factory = sqlite3.Row
                     conn.execute("PRAGMA busy_timeout=30000")
-                    conn.execute("PRAGMA journal_mode=WAL")
-                    conn.executescript(_SCHEMA)
-                    _migrate_bookings(conn)
+                    # An existing WAL database can be read while another
+                    # connection writes. Do not run DDL or BEGIN IMMEDIATE on
+                    # every newly created reader thread. Only initialize or
+                    # migrate when the read-only schema probe says it is needed.
+                    wal = conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+                    if not wal or not _schema_complete(conn):
+                        conn.execute("PRAGMA journal_mode=WAL")
+                        conn.executescript(_SCHEMA)
+                        _migrate_bookings(conn)
+                        if not _schema_complete(conn):
+                            # IF NOT EXISTS cannot fix a conflicting schema;
+                            # never mark that connection ready or destroy data.
+                            raise RuntimeError("BigBen read-model schema incomplete")
                 except BaseException:
                     # Failed first-open setup can also hold a writer lock.
                     conn.close()
@@ -189,11 +257,14 @@ def _db() -> sqlite3.Connection:
 
 def _migrate_bookings(conn: sqlite3.Connection) -> None:
     """Платное пробное: колонки инвойса (CREATE TABLE не меняет существующие)."""
-    # Claim the SQLite writer slot before checking columns. This keeps the
-    # check-and-ALTER sequence safe even when separate app processes start up.
+    # No-op migrations need no writer slot. If something is missing, claim
+    # it and recheck under that transaction: separate processes may race.
+    if (_BOOKING_MIGRATION_COLUMNS <= _columns(conn, "bookings")
+            and _GROUP_META_MIGRATION_COLUMNS <= _columns(conn, "bb_group_meta")):
+        return
     conn.execute("BEGIN IMMEDIATE")
-    cols = {r["name"] for r in conn.execute("PRAGMA table_info(bookings)")}
-    mcols = {r["name"] for r in conn.execute("PRAGMA table_info(bb_group_meta)")}
+    cols = _columns(conn, "bookings")
+    mcols = _columns(conn, "bb_group_meta")
     if "for_events" not in mcols:
         conn.execute("ALTER TABLE bb_group_meta ADD COLUMN for_events INTEGER NOT NULL DEFAULT 0")
     if "cost_per_event" not in mcols:
