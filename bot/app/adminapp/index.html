@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Фоксинбург — CRM</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23f59e0b'/></svg>" />
-  <link rel="stylesheet" href="app.css" />
+  <link rel="stylesheet" href="app.css?v=20270102-mobile" />
 </head>
 <body>
 
@@ -30,7 +30,8 @@
 
 <div class="app" id="app" hidden>
   <!-- Левая навигация -->
-  <aside class="sidebar">
+  <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
+  <aside class="sidebar" id="sidebar">
     <div class="sidebar__brand"><span class="brand-mark">F</span> Фоксинбург</div>
     <nav class="sidebar__nav" id="nav">
       <button class="nav-item nav-item--active" data-section="dashboard" data-perm="stats">
@@ -85,9 +86,10 @@
 
   <div class="main">
     <header class="topbar">
-      <button class="topbar__burger" id="burger" aria-label="Меню">☰</button>
+      <button class="topbar__burger" id="burger" aria-label="Меню" aria-controls="sidebar" aria-expanded="false">☰</button>
+      <div class="topbar__title">Фоксинбург</div>
       <div class="topbar__search">
-        <input type="search" id="global-search" placeholder="Поиск: клиенты и сообщения (Ctrl+K)" />
+        <input type="search" id="global-search" placeholder="Поиск клиентов и сообщений" aria-label="Поиск клиентов и сообщений" />
         <div class="search-results" id="search-results" hidden></div>
       </div>
       <div class="topbar__health" id="health-dots" title="Состояние каналов"></div>
@@ -113,7 +115,10 @@
     <section class="page page--inbox" id="page-inbox" hidden>
       <div class="inbox-list" id="inbox-col-list">
         <div class="inbox-filters">
-          <input type="search" id="inbox-search" placeholder="Имя, телефон, username" />
+          <input type="search" id="inbox-search" placeholder="Имя или телефон" aria-label="Поиск диалога" />
+          <button class="btn btn--ghost inbox-filters__toggle" id="inbox-filters-toggle" type="button"
+            aria-controls="inbox-filter-options" aria-expanded="false">Фильтры</button>
+          <div class="inbox-filter-options" id="inbox-filter-options">
           <div class="inbox-filters__row">
             <select id="inbox-channel">
               <option value="">Все каналы</option>
@@ -145,6 +150,7 @@
           <div class="inbox-filters__row">
             <input type="date" id="inbox-from" title="С даты" />
             <input type="date" id="inbox-to" title="По дату" />
+          </div>
           </div>
         </div>
         <div class="inbox-items" id="inbox-items"></div>
@@ -420,6 +426,6 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="app.js?v=20270102-requests-badge"></script>
+<script src="app.js?v=20270102-mobile"></script>
 </body>
 </html>
