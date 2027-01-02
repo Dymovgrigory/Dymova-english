@@ -314,7 +314,7 @@ def _branch_admin_buttons() -> list[list[dict]]:
     ]
 
 
-async def _notify_admins_for_telegram(conv, reason: str) -> None:
+async def _notify_admins_for_telegram(conv, reason: str) -> int | None:
     """Эскалация администраторам: заявка в CRM + уведомление в MAX/Slack.
 
     Вызывается из веток «запрос администратора» вместо admin_router.hand_off,
@@ -324,6 +324,8 @@ async def _notify_admins_for_telegram(conv, reason: str) -> None:
     # Дедупликация внутри create_callback_request не даст повторной эскалации
     # плодить заявки: открытая заявка диалога просто обновится.
     request_id = crm_ingest.ingest_handoff(conv.platform, conv.user_id, reason)
+    if request_id is None:
+        return None
     crm_conv = None
     try:
         crm_conv = crm_store.find_conversation(conv.platform, conv.user_id)
@@ -343,11 +345,15 @@ async def _notify_admins_for_telegram(conv, reason: str) -> None:
         buttons = [[link_button("Открыть заявку", f"{admin_base}#/requests/{request_id}")]]
     admin_client = get_max()
     for admin_id in settings.admin_ids:
-        await admin_client.send_message(admin_id, message, buttons=buttons)
+        try:
+            await admin_client.send_message(admin_id, message, buttons=buttons)
+        except Exception:
+            logger.exception("Не удалось отправить уведомление администратору")
     await notify_slack(f"MAX handoff ({reason})\n\n{profile.lead_summary(conv)}")
+    return request_id
 
 
-async def _request_manager(user_id: str, platform: str) -> str:
+async def _request_manager(user_id: str, platform: str, require_request: bool = False) -> str:
     """Кнопка «Позвать менеджера»: заявка + уведомление админов + режим менеджера.
 
     Повторное нажатие не спамит админов: диалог уже у менеджера — клиенту
@@ -358,10 +364,15 @@ async def _request_manager(user_id: str, platform: str) -> str:
     if crm_conv and crm_conv.get("ai_mode") == "manager":
         return "Менеджер уже подключён к диалогу и скоро ответит 🙌"
     conv = get_store().get(user_id, platform=platform)
+    previous_stage, previous_handoff = conv.stage, conv.handed_off
     conv.stage = STAGE_HANDOFF
     conv.handed_off = True
     get_store().save(conv)
-    await _notify_admins_for_telegram(conv, "кнопка «Позвать менеджера»")
+    request_id = await _notify_admins_for_telegram(conv, "кнопка «Позвать менеджера»")
+    if require_request and request_id is None:
+        conv.stage, conv.handed_off = previous_stage, previous_handoff
+        get_store().save(conv)
+        raise RuntimeError("Не удалось сохранить заявку")
     return (
         "Передаю диалог менеджеру 🙌 Он скоро ответит вам прямо здесь. "
         "Если передумаете — просто продолжайте писать, я на связи."
@@ -527,7 +538,7 @@ async def miniapp_messages(request: Request, after_id: int = 0, limit: int = 50)
 
 
 @app.post("/api/miniapp/manager-call")
-async def miniapp_manager_call(request: Request) -> dict:
+async def miniapp_manager_call(request: Request, data: dict | None = None) -> dict:
     """Кнопка «Позвать менеджера» в чате мини-приложения.
 
     Та же логика, что у кнопки меню в мессенджерах: заявка админам (MAX +
@@ -536,24 +547,39 @@ async def miniapp_manager_call(request: Request) -> dict:
     тишины.
     """
     identity = _identity_from_request(request)
+    guest_session_id = ""
     if identity is None:
-        return JSONResponse(
-            {"ok": False, "error": "Нужна авторизация внутри Telegram или MAX"},
-            status_code=401,
+        # Гость получает отдельный веб-диалог. Неподписанные ID мессенджеров
+        # не дают доступа к чужим профилям и переписке.
+        candidate = str((data or {}).get("guest_session_id") or "")
+        guest_session_id = (
+            candidate if re.fullmatch(r"miniapp-[0-9a-f]{32}", candidate)
+            else f"miniapp-{uuid.uuid4().hex}"
         )
-    if _chat_rate_limited(identity.user_id):
+        platform, user_id, display_name = "web", f"web:{guest_session_id}", "Гость мини-приложения"
+        ip = request.client.host if request.client else "unknown"
+        limited = _rate_limited("miniapp-guest-manager", ip, _LEAD_RATE_LIMIT, _LEAD_RATE_WINDOW_SEC)
+    else:
+        platform, user_id, display_name = identity.platform, identity.user_id, identity.display_name
+        limited = _chat_rate_limited(user_id)
+    if limited:
         return JSONResponse(
             {"ok": False, "error": "Слишком много сообщений подряд, попробуйте через минуту"},
             status_code=429,
         )
     crm_ctx = crm_ingest.ingest_inbound(
-        identity.platform, identity.user_id, "[кнопка: Позвать менеджера]",
+        platform, user_id, "[кнопка: Позвать менеджера]",
         external_event_id=f"miniapp:{uuid.uuid4().hex}",
-        name=str(getattr(identity, "display_name", "") or ""),
+        name=display_name,
     )
-    reply = await _request_manager(identity.user_id, identity.platform)
+    if crm_ctx is None:
+        return JSONResponse({"ok": False, "error": "Не удалось создать заявку. Попробуйте ещё раз."}, status_code=503)
+    try:
+        reply = await _request_manager(user_id, platform, require_request=True)
+    except RuntimeError:
+        return JSONResponse({"ok": False, "error": "Не удалось создать заявку. Попробуйте ещё раз."}, status_code=503)
     crm_ingest.ingest_outbound(crm_ctx, reply, ai_model=settings.LLM_MODEL)
-    return {"ok": True, "reply": reply}
+    return {"ok": True, "reply": reply, "guest_session_id": guest_session_id}
 
 
 # Больше 8 МБ фото задания быть не может, а вот OOM от «загрузки» на 2 ГБ —
