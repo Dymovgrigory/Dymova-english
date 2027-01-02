@@ -23,6 +23,7 @@ def test_guest_chat_keeps_messages_in_one_conversation(tmp_path, monkeypatch):
         session_id = first.json()["guest_session_id"]
         second = client.post("/api/miniapp/chat", json={"text": "Расписание", "guest_session_id": session_id})
         assert second.json()["guest_session_id"] == session_id
+        assert not second.json()["awaiting_manager"]
         conv = crm_store.find_conversation("web", f"web:{session_id}")
         assert conv is not None
         assert [m["text"] for m in crm_store.get_messages(conv["id"], limit=10)] == [
