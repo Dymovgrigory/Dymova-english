@@ -44,6 +44,7 @@ import oge_speaking_practice
 import seo_diagnostic_bridge
 import blog_rtb
 import christmas_campaign
+import startup_splash
 import argparse
 import json
 import os
@@ -552,7 +553,7 @@ def build_head(alias: str, title: str, description: str, canonical: str, noindex
     parts = [
         '<meta charset="UTF-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        PRELOADER_HEAD,
+        PRELOADER_HEAD if startup_splash.blocking_preloader_enabled(alias) else "",
         FONT_FACE_STYLE,
         '<link rel="preload" href="/assets/fonts/montserrat-cyrillic.woff2" as="font" type="font/woff2" crossorigin>',
         '<link rel="preload" href="/assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>',
@@ -594,7 +595,7 @@ def build_head(alias: str, title: str, description: str, canonical: str, noindex
 # курсор и CTA. three.js и GLB грузятся ПОСЛЕ load + requestIdleCallback.
 # (сессия 52: снимали по недоразумению — владелец вернул: «он не мешает».)
 # ВАЖНО: importmap обязан идти раньше первого <script type="module"> —
-# поэтому он вынесен в PRELOADER_BODY (самое начало <body>).
+# поэтому он вынесен в MASCOT_IMPORTMAP (самое начало <body>).
 # Чат-виджет Фокси (бот, POST /api/chat) — на всех страницах, правый нижний угол.
 # Cookie-согласие (wow/foxi-consent.js) — баннер с localStorage + событие
 # 'fxb-consent' (сессия 46). С 14.09.2026 согласием управляется не вся
@@ -616,7 +617,7 @@ COMMON_WIDGETS = (
     # кликов и GA4 — по согласию fxb-consent. Порядок важен: этот файл должен
     # идти РАНЬШЕ foxi-consent.js, иначе тот успеет разослать announce()
     # сохранённого выбора до того, как мы подпишемся на событие.
-    '<script src="/wow/foxi-analytics.js" defer></script>\n'
+    '<script src="/wow/foxi-analytics.js?v=leadack1" defer></script>\n'
     '<script src="/wow/foxi-consent.js" defer></script>\n'
     # noscript-пиксель: робот Метрики / клиенты без JS видят счётчик
     # (без него code_status часто CS_ERR_UNKNOWN).
@@ -689,11 +690,14 @@ PRELOADER_HEAD = (
     "};</script>"
 )
 
-PRELOADER_BODY = (
+MASCOT_IMPORTMAP = (
     '<script type="importmap">{"imports":{'
     '"three":"/mascot/vendor/three/build/three.module.min.js",'
     '"three/addons/":"/mascot/vendor/three/examples/jsm/"'
     "}}</script>\n"
+)
+
+PRELOADER_BODY = MASCOT_IMPORTMAP + (
     '<div id="fxb-splash" aria-hidden="true">'
     '<div class="fxb-splash-inner">'
     '<div class="fxb-splash-brand">Языковая школа <b>Фоксинбург</b></div>'
@@ -824,11 +828,19 @@ def wrap_page(alias: str, content: str, shapka: str, footer: str, meta: dict, no
     content = seo_diagnostic_bridge.inject(alias, content)
     content, footer = seo_online_events.prepare(alias, content, footer)
     content, footer = seo_online_events.prepare_general(alias, content, footer, skip=noindex or christmas_story)
+    # Seasonal story wrappers retain the legacy shared footer handler.
+    # Preserve its UI success, but require the same evidence for tracking.
+    if christmas_story and not noindex:
+        footer = footer.replace(seo_online_events.SUCCESS,
+            "if(data&&data.ok){if(window.fxbTrackSiteLead)window.fxbTrackSiteLead(data);window.fxbZSuccess();}")
     body = content if alias == "index" else ((shapka if not christmas_story else "") + "\n" + content + "\n" + footer)
     return (
         "<!DOCTYPE html>\n"
         '<html lang="ru">\n<head>\n' + head + "\n</head>\n<body>\n"
-        + ("" if christmas_story else PRELOADER_BODY) + "\n" + body + "\n"
+        + ("" if christmas_story else (
+            PRELOADER_BODY if startup_splash.blocking_preloader_enabled(alias)
+            else MASCOT_IMPORTMAP
+        )) + "\n" + body + "\n"
         + ("" if christmas_story else WOW_SNIPPET) + COMMON_WIDGETS + "\n"
         + seo_online_events.snippet(alias)
         + (MOTION_SNIPPET + "\n" if alias == "index" else "")

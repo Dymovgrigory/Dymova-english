@@ -84,7 +84,23 @@
   // Call only after a lead endpoint confirms success. No form values are sent.
   window.fxbTrackLead = function () {
     try { if (typeof window.ym === "function") { window.ym(YM_ID, "reachGoal", "lead_submit"); } } catch (err) {}
-    try { if (typeof window.gtag === "function") { window.gtag("event", "generate_lead"); } } catch (err) {}
+    try { if (consentAccepted() && typeof window.gtag === "function") { window.gtag("event", "generate_lead"); } } catch (err) {}
+  };
+
+  // Website lead form acknowledgement: legacy ok alone cannot prove durable intake.
+  // Only fixed labels are shared, never response values, ids or form fields.
+  window.fxbTrackSiteLead = function (ack) {
+    if (!ack || ack.ok !== true) { return false; }
+    var accepted = ack.request_saved === true || ack.crm_accepted === true;
+    function event(name) {
+      try { if (typeof window.ym === "function") window.ym(YM_ID, "reachGoal", name); } catch (_) {}
+      try { if (consentAccepted() && typeof window.gtag === "function") window.gtag("event", name); } catch (_) {}
+    }
+    event("form_submitted");
+    if (accepted) window.fxbTrackLead();
+    if (ack.crm_accepted === true) event("lead_crm_accepted");
+    if (!accepted && (ack.max_notified === true || ack.email_notified === true)) event("lead_notification_only");
+    return accepted;
   };
 
   var accepted = consentAccepted();

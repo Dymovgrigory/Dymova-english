@@ -39,3 +39,7 @@ jobs:
         run: |
           python -B prototype/tests/test_parent_lessons.py
           python -B prototype/tests/test_parent_lessons.py "$RUNNER_TEMP/site"
+      - name: Verify online-only geo course schemas and mixed-location regressions
+        run: |
+          python -B prototype/tests/test_geo_course_schema.py
+          python -B prototype/tests/test_geo_course_schema.py "$RUNNER_TEMP/site"

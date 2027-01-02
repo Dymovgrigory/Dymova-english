@@ -274,7 +274,7 @@ class TestFreeOnlineTrial(unittest.TestCase):
                               build.read("block_shapka.html"),build.read("block_footer.html"),{},False)
         self.assertNotIn("/wow/foxi-atmos.js",final)
         self.assertEqual(final.count(seo_online_events.MODAL),1)
-        self.assertEqual(final.count("window.fxbTrackLead()"),1)
+        self.assertEqual(final.count("window.fxbTrackSiteLead(data)"),1)
     def test_four_age_landings_preserve_structured_data_and_form(self):
         import pages_wave44 as wave
         import re
@@ -294,7 +294,7 @@ class TestFreeOnlineTrial(unittest.TestCase):
             final=build.wrap_page(alias,raw,build.read("block_shapka.html"),build.read("block_footer.html"),{},False)
             self.assertNotIn("/wow/foxi-atmos.js",final,alias)
             self.assertEqual(final.count(seo_online_events.MODAL),1,alias)
-            self.assertEqual(final.count("window.fxbTrackLead()"),1,alias)
+            self.assertEqual(final.count("window.fxbTrackSiteLead(data)"),1,alias)
     def test_eight_single_age_landings_keep_content_schema_and_application(self):
         import pages_wave39 as wave
         import website_online_single_age as editorial
@@ -321,7 +321,7 @@ class TestFreeOnlineTrial(unittest.TestCase):
             final=build.wrap_page(alias,raw,build.read("block_shapka.html"),build.read("block_footer.html"),{},False)
             self.assertNotIn("/wow/foxi-atmos.js",final,alias)
             self.assertEqual(final.count(seo_online_events.MODAL),1,alias)
-            self.assertEqual(final.count("window.fxbTrackLead()"),1,alias)
+            self.assertEqual(final.count("window.fxbTrackSiteLead(data)"),1,alias)
     def test_editorial_h1_keeps_explicit_original_search_title(self):
         import json
         import re
@@ -377,7 +377,7 @@ class TestFreeOnlineTrial(unittest.TestCase):
             final=build.wrap_page(alias,raw,build.read("block_shapka.html"),build.read("block_footer.html"),{},False)
             self.assertNotIn("/wow/foxi-atmos.js",final,alias)
             self.assertEqual(final.count(seo_online_events.MODAL),1,alias)
-            self.assertEqual(final.count("window.fxbTrackLead()"),1,alias)
+            self.assertEqual(final.count("window.fxbTrackSiteLead(data)"),1,alias)
             self.assertNotIn("Мария Прокудина",raw,alias)
             self.assertNotIn("Кальченко",raw,alias)
     def test_twelve_editorial_articles_preserve_quiz_ad_and_seo(self):
@@ -408,7 +408,7 @@ class TestFreeOnlineTrial(unittest.TestCase):
                 self.assertLess(content.index('class="fxb-chk"'),content.index('class="fxb-related"'),alias)
             final=blog_rtb.inject(alias,build.wrap_page(alias,content,build.read("block_shapka.html"),build.read("block_footer.html"),meta[alias],False))
             self.assertEqual(final.count(seo_online_events.MODAL),1,alias)
-            self.assertEqual(final.count("window.fxbTrackLead()"),1,alias)
+            self.assertEqual(final.count("window.fxbTrackSiteLead(data)"),1,alias)
             self.assertNotIn("/wow/foxi-atmos.js",final,alias)
             self.assertEqual(final.count('id="'+blog_rtb.RENDER_ID+'"'),1,alias)
     def test_edited_trial_pricing_preserve_offer_and_application(self):
@@ -424,7 +424,7 @@ class TestFreeOnlineTrial(unittest.TestCase):
             final=build.wrap_page(alias,raw,build.read("block_shapka.html"),build.read("block_footer.html"),{},False)
             self.assertNotIn("/wow/foxi-atmos.js",final,alias)
             self.assertEqual(final.count(seo_online_events.MODAL),1,alias)
-            self.assertEqual(final.count("window.fxbTrackLead()"),1,alias)
+            self.assertEqual(final.count("window.fxbTrackSiteLead(data)"),1,alias)
         trial=build.read(aliases["probnoe-zanyatie"])
         self.assertEqual(trial.count('type="application/ld+json"'),4)
         self.assertEqual(trial.count('data-fxb-subject="Запись на пробное занятие"'),3)
@@ -467,7 +467,7 @@ class TestOnlineForm(unittest.TestCase):
             self.assertEqual(out.count(seo_online_events.FORM),1)
             self.assertEqual(out.count('ym-hide-content" id="fxb-zayavka-modal"'),1)
             self.assertEqual(out.count('ym-disable-submit" id="fxbZform"'),1)
-            self.assertEqual(out.count("window.fxbTrackLead()"),1)
+            self.assertEqual(out.count("window.fxbTrackSiteLead(data)"),1)
             self.assertEqual(out.count("mark('form_open')"),1)
             self.assertEqual(out.count("mark('lead_ok')"),1)
             self.assertIn("if(fxbOnlineSending)return;",out)
@@ -492,7 +492,7 @@ class TestOnlineForm(unittest.TestCase):
             new,f2=seo_online_events.prepare(alias,source,footer)
             stripped=new.replace(seo_online_events.GEO_LINK_MARKED,seo_online_events.GEO_LINK).replace(
                 "if(window.FXBOnlineFunnel)window.FXBOnlineFunnel.mark('form_open');","").replace(
-                "if(window.FXBOnlineFunnel)window.FXBOnlineFunnel.mark('lead_ok');","")
+                "if(fxbAccepted&&window.FXBOnlineFunnel)window.FXBOnlineFunnel.mark('lead_ok');","")
             self.assertEqual(stripped,old,alias)
             self.assertEqual(f2,seo_online_events._remove_footer_modal(footer),alias)
             self.assertEqual(new.count(seo_online_events.GEO_LINK_MARKED),1,alias)
@@ -520,7 +520,7 @@ class TestOnlineForm(unittest.TestCase):
             self.assertEqual(out.count(seo_online_events.MODAL),1)
             self.assertEqual(out.count(seo_online_events.FORM),1)
             self.assertEqual(out.count(seo_online_events.SUCCESS),0)
-            self.assertEqual(out.count("window.fxbTrackLead()"),2 if alias=="diagnostika" else 1)
+            self.assertEqual(out.count("window.fxbTrackSiteLead(data)"),1)
             self.assertEqual(out.count('ym-hide-content" id="fxb-zayavka-modal"'),1)
             self.assertEqual(out.count('ym-disable-submit" id="fxbZform"'),1)
             self.assertNotIn("mark('lead_ok')",out)
@@ -548,13 +548,13 @@ class TestDiagnosticBridge(unittest.TestCase):
     def test_hide_home_and_internal_diagnostic_form_without_behavior_change(self):
         home=build.read("main_combined_v7.html")
         changed=seo_diagnostic_bridge.inject("index",home)
-        self.assertEqual(changed.count("window.fxbTrackLead()"),home.count("window.fxbTrackLead()"))
+        self.assertEqual(changed.count("window.fxbTrackSiteLead(data)"),home.count("window.fxbTrackSiteLead(data)"))
         self.assertIn('ym-hide-content ym-disable-submit" id="fxbEnrollForm"',changed)
         self.assertIn('ym-hide-content" id="fxb-zayavka-modal"',changed)
         self.assertIn('ym-disable-submit" id="fxbZform"',changed)
         diag=build.read("page_diagnostika.html")
         output=seo_diagnostic_bridge.inject("diagnostika",diag)
-        self.assertEqual(output.count("window.fxbTrackLead()"),diag.count("window.fxbTrackLead()"))
+        self.assertEqual(output.count("window.fxbTrackSiteLead(data)"),diag.count("window.fxbTrackSiteLead(data)"))
         self.assertEqual(output.count(seo_diagnostic_bridge.ONLINE_BRIDGE),1)
         self.assertIn('ym-hide-content ym-disable-submit" id="fxd-form"',output)
         self.assertEqual(seo_diagnostic_bridge.inject("other",diag),diag)

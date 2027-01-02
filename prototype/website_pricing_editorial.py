@@ -23,6 +23,15 @@ def _body(tag,html,pattern):
     return m.group(1)
 
 def render(legacy):
+    # The My Level textbook sets are purchased separately; leave other courses
+    # and included materials as before. Also correct already-editorial sources.
+    legacy = legacy.replace(
+        "Учебники и материалы входят в стоимость, отдельно покупать ничего не надо.",
+        "Учебные материалы входят в стоимость, за исключением комплектов учебников My Level: их приобретают отдельно.",
+    ).replace("<h3>Материалы включены</h3>", "<h3>Учебные материалы</h3>").replace(
+        ">Без доплат</span><h2>Что входит в стоимость",
+        ">Условия</span><h2>Что входит в стоимость",
+    )
     if "foxi-pricing-v2" in legacy:return legacy
     if legacy.count(MODAL)!=1:raise ValueError("Expected a single pricing modal")
     old,modal=legacy.split(MODAL)
@@ -60,6 +69,6 @@ def render(legacy):
     return '<div id="fxb-page" class="foxi-hub-v2 foxi-pricing-v2">'+CSS+PRICE_CSS+f'''<main class="fh"><section class="fh-hero"><div class="fh-wrap"><div class="fh-hero-grid"><div><span class="fh-label">Все программы · Фоксинбург</span><h1>Цены на занятия <span>без скрытых доплат</span></h1><p class="fh-lead">Выберите программу и формат. Можно платить ежемесячно или за учебный год со скидкой. Диагностика уровня бесплатна.</p><div class="fh-facts"><div class="fh-fact"><strong>0 ₽</strong><span>диагностика</span></div><div class="fh-fact"><strong>0 ₽</strong><span>первый онлайн-урок</span></div><div class="fh-fact"><strong>1 125 ₽</strong><span>очное пробное</span></div></div><div class="fh-actions">{primary}<a class="fh-button fh-button-secondary" href="#fxb-prices">Посмотреть цены</a></div></div><aside class="fh-pricing-summary"><span class="fh-proof-tag">Английский · мини-группа</span><h2>Два способа оплаты</h2><div class="fh-pricing-summary-row"><strong class="fh-price-number">9 000 ₽</strong><span>помесячно</span></div><div class="fh-pricing-summary-row"><strong class="fh-price-number">8 200 ₽</strong><span>в месяц при оплате за учебный год</span></div><p class="fh-note">2 раза в неделю по 60 минут, группа до 7 человек. Цены других программ ниже.</p></aside></div><div style="margin-top:28px"><ul class="fh-pricing-menu">{nav}</ul></div></div></section>
 <section class="fh-section fh-tinted"><div class="fh-wrap"><div class="fh-free-box"><div><h3>Первый пробный онлайн-урок бесплатно</h3><p>Очный пробный урок — 1 125 ₽ (60 минут). Диагностика уровня — бесплатно.</p></div><a class="fh-button fh-button-primary" href="/online-zanyatiya">Узнать об онлайн-занятиях</a></div></div></section>
 {"".join(sections)}
-<section class="fh-section"><div class="fh-wrap">{heading("Без доплат","Что входит в стоимость")}<div class="fh-proof-grid">{"".join(benefits)}</div></div></section>
+<section class="fh-section"><div class="fh-wrap">{heading("Условия","Что входит в стоимость")}<div class="fh-proof-grid">{"".join(benefits)}</div></div></section>
 <section class="fh-section fh-tinted"><div class="fh-wrap">{heading("Оплата","Как платить и как сэкономить")}<div class="fh-proof-grid fh-payment-grid">{"".join(payments)}</div></div></section>
 <section class="fh-final" id="fxb-cta"><div class="fh-wrap fh-final-layout"><div><h2>Начните с бесплатной диагностики</h2><p>Определим уровень, подберём группу и назовём точную цену.</p></div><div class="fh-actions">{action("Оставить заявку","Цены — диагностика",True,"Финальный блок")}<a class="fh-contact" href="https://max.ru/id611904726658_bot" target="_blank" rel="noopener">Написать в Max</a></div></div></section></main></div>'''+MODAL+modal
