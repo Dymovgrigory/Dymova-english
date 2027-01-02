@@ -462,6 +462,8 @@ async def customer_crm360(request: Request, customer_id: int) -> dict:
         "bb_student": (
             {"id": student["id"], "fio": student["fio"],
              "balance_kopecks": student["balance_kopecks"],
+             "balance_known": student["balance_known"],
+             "balance_synced_at": student["balance_synced_at"],
              "email": student["email"]} if student else None),
         "bookings": bb_store.list_bookings_by_phone(phone) if phone else [],
         "bb_payments": (

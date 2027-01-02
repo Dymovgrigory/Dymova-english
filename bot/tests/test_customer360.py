@@ -66,6 +66,8 @@ def test_crm360_linked_full_picture(client):
     data = r.json()
     assert data["bb_student"]["id"] == 42
     assert data["bb_student"]["balance_kopecks"] == 320000
+    assert data["bb_student"]["balance_known"] is True
+    assert data["bb_student"]["balance_synced_at"]
     assert len(data["bb_payments"]) == 1
     assert data["bb_payments"][0]["amount_kopecks"] == 650000
     assert len(data["bookings"]) == 1
@@ -76,3 +78,16 @@ def test_crm360_unknown_customer_404(client):
     r = client.get("/admin/api/customers/9999/crm360",
                    headers={"X-Admin-Token": "admintoken"})
     assert r.status_code == 404
+
+
+def test_crm360_unknown_balance_is_not_stale_or_zero(client):
+    cid = _customer_id()
+    bb_store.upsert_student({"id": 42, "phone": "89251112233", "balance_kopecks": -12500})
+    bb_store.upsert_student({"id": 42, "phone": "89251112233", "balance_kopecks": None})
+    r = client.get(f"/admin/api/customers/{cid}/crm360",
+                   headers={"X-Admin-Token": "admintoken"})
+    assert r.status_code == 200
+    student = r.json()["bb_student"]
+    assert student["balance_kopecks"] is None
+    assert not student["balance_known"]
+    assert student["balance_synced_at"] is None

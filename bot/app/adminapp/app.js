@@ -716,9 +716,15 @@ function schoolSectionHtml(d) {
   const st = { pending: "в обработке", confirmed: "подтверждена", failed: "ошибка" };
   let html = `<div class="c360__section"><h4>Школа (BigBen)</h4>`;
   if (d.bb_student) {
+    const balanceKnown = d.bb_student.balance_known === true &&
+      Number.isSafeInteger(d.bb_student.balance_kopecks);
+    const balance = balanceKnown ? rub(d.bb_student.balance_kopecks) +
+      (d.bb_student.balance_synced_at ?
+        ` <span class="muted">по данным на ${esc(fmtTime(d.bb_student.balance_synced_at))}</span>` : "") :
+      "Нет данных";
     html += `<dl class="kv">
       <dt>Ученик</dt><dd>${esc(d.bb_student.fio)} <span class="muted">#${d.bb_student.id}</span></dd>
-      <dt>Баланс</dt><dd>${rub(d.bb_student.balance_kopecks)}</dd>
+      <dt>Баланс</dt><dd>${balance}</dd>
     </dl>`;
   } else {
     html += `<div class="muted">Ученик с таким телефоном в BigBen не найден</div>`;
@@ -738,7 +744,7 @@ function schoolSectionHtml(d) {
        <div class="note__meta">${esc(fmtTime(p.paid_at || p.created_at))}</div></div>`).join("");
   }
   const fresh = d.freshness && d.freshness.students && d.freshness.students.last_synced_at;
-  if (fresh) html += `<div class="muted">Данные школы обновлены ${esc(fmtTime(fresh))}</div>`;
+  if (fresh) html += `<div class="muted">Список учеников обновлён ${esc(fmtTime(fresh))}</div>`;
   return html + `</div>`;
 }
 

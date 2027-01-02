@@ -18,6 +18,7 @@ from __future__ import annotations
 import asyncio
 import time
 import logging
+import sqlite3
 from datetime import datetime, timedelta, timezone
 
 from app.config import settings
@@ -40,20 +41,36 @@ def _last_success(kind: str) -> str | None:
     return rows[0]["finished_at"] if rows else None
 
 
+class _PartialWriteError(Exception):
+    def __init__(self, processed: int, cause: Exception) -> None:
+        self.processed = processed
+        self.cause = cause
+        super().__init__(type(cause).__name__)
+
+
+async def _upsert_items(items: list[dict], upsert) -> int:
+    processed = 0
+    for item in items:
+        try:
+            await asyncio.to_thread(upsert, item)
+        except Exception as exc:
+            # Each row is committed independently. Keep accurate progress in
+            # the failed run; its next incremental still starts from last ok.
+            raise _PartialWriteError(processed, exc) from exc
+        processed += 1
+    return processed
+
+
 async def sync_filials() -> int:
     client = get_bigben_v2()
     items = await client.filials()
-    for it in items:
-        await asyncio.to_thread(bb_store.upsert_filial, it)
-    return len(items)
+    return await _upsert_items(items, bb_store.upsert_filial)
 
 
 async def sync_groups(updated_since: str | None = None) -> int:
     client = get_bigben_v2()
     items = await client.groups(updated_since=updated_since)
-    for it in items:
-        await asyncio.to_thread(bb_store.upsert_group, it)
-    return len(items)
+    return await _upsert_items(items, bb_store.upsert_group)
 
 
 async def sync_lessons(updated_since: str | None = None) -> int:
@@ -61,17 +78,13 @@ async def sync_lessons(updated_since: str | None = None) -> int:
     today = datetime.now(timezone.utc).date()
     date_to = (today + timedelta(days=settings.BIGBEN_LESSONS_WINDOW_DAYS)).isoformat()
     items = await client.lessons(today.isoformat(), date_to, updated_since=updated_since)
-    for it in items:
-        await asyncio.to_thread(bb_store.upsert_lesson, it)
-    return len(items)
+    return await _upsert_items(items, bb_store.upsert_lesson)
 
 
 async def sync_students(updated_since: str | None = None) -> int:
     client = get_bigben_v2()
     items = await client.students(updated_since=updated_since)
-    for it in items:
-        await asyncio.to_thread(bb_store.upsert_student, it)
-    return len(items)
+    return await _upsert_items(items, bb_store.upsert_student)
 
 
 async def sync_payments() -> int:
@@ -79,9 +92,7 @@ async def sync_payments() -> int:
     today = datetime.now(timezone.utc).date()
     date_from = (today - timedelta(days=92)).isoformat()
     items = await client.payments(date_from=date_from, date_to=today.isoformat())
-    for it in items:
-        await asyncio.to_thread(bb_store.upsert_payment, it)
-    return len(items)
+    return await _upsert_items(items, bb_store.upsert_payment)
 
 
 _KINDS = {
@@ -96,26 +107,54 @@ _INCREMENTAL_KINDS = ("groups", "lessons", "students")
 
 async def run_sync(kind: str, mode: str) -> dict:
     """Один прогон синхронизации сущности. Возвращает статистику."""
-    run_id = await asyncio.to_thread(bb_store.sync_run_start, kind, mode)
+    try:
+        run_id = await asyncio.to_thread(bb_store.sync_run_start, kind, mode)
+    except Exception as exc:
+        # Do not run an untracked sync. One unavailable journal write must
+        # not cancel independent entities (especially payments) in run_all.
+        logger.exception("sync %s: не удалось записать начало прогона", kind)
+        return {"kind": kind, "mode": mode, "status": "failed", "processed": 0,
+                "failed": 1, "error": f"journal_start: {type(exc).__name__}"}
     processed, failed, error = 0, 0, ""
     try:
         fn = _KINDS[kind]
         if mode == "incremental" and kind in _INCREMENTAL_KINDS:
-            processed = await fn(updated_since=_last_success(kind))
+            processed = await fn(updated_since=await asyncio.to_thread(_last_success, kind))
         elif mode == "incremental":
             processed = await fn()
         else:
             processed = await fn() if kind not in _INCREMENTAL_KINDS else await fn(None)
         status = "ok"
+    except _PartialWriteError as exc:
+        processed = exc.processed
+        failed, error, status = 1, repr(exc.cause), "failed"
+        logger.exception("sync %s: ошибка записи после %d строк", kind, processed)
     except BigBenError as exc:
         failed, error, status = 1, f"{exc.code}: {exc}", "failed"
         logger.warning("sync %s: %s", kind, error)
     except Exception as exc:
         failed, error, status = 1, repr(exc), "failed"
         logger.exception("sync %s: неожиданная ошибка", kind)
-    await asyncio.to_thread(
-        bb_store.sync_run_finish, run_id,
-        status=status, processed=processed, failed=failed, error=error)
+    for attempt in range(2):
+        try:
+            await asyncio.to_thread(
+                bb_store.sync_run_finish, run_id,
+                status=status, processed=processed, failed=failed, error=error)
+            break
+        except Exception as exc:
+            locked = (isinstance(exc, sqlite3.OperationalError)
+                      and ("locked" in str(exc).lower() or "busy" in str(exc).lower()))
+            if locked and attempt == 0:
+                # Idempotent UPDATE of the same run, retry only transient
+                # lock contention once after the transaction is cleaned up.
+                await asyncio.sleep(0.05)
+                continue
+            logger.exception("sync %s: не удалось завершить журнал прогона", kind)
+            # Never claim successful completion without a committed journal.
+            status, failed = "failed", max(1, failed)
+            journal_error = f"journal_finish: {type(exc).__name__}"
+            error = f"{journal_error}; {error}" if error else journal_error
+            break
     return {"kind": kind, "mode": mode, "status": status,
             "processed": processed, "failed": failed, "error": error}
 

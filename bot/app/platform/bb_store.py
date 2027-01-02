@@ -150,7 +150,15 @@ def _serialized_write(fn):
     @wraps(fn)
     def wrapped(*args, **kwargs):
         with _write_lock:
-            return fn(*args, **kwargs)
+            try:
+                return fn(*args, **kwargs)
+            finally:
+                # SQLite keeps an implicit transaction open after a failed
+                # statement (even a caught duplicate). Never return a worker
+                # connection with an unfinished write: it locks other writers.
+                conn = getattr(_local, "conn", None)
+                if conn is not None and conn.in_transaction:
+                    conn.rollback()
     return wrapped
 
 
@@ -165,11 +173,16 @@ def _db() -> sqlite3.Connection:
                 path = Path(settings.DB_PATH)
                 path.parent.mkdir(parents=True, exist_ok=True)
                 conn = sqlite3.connect(str(path), timeout=30, check_same_thread=False)
-                conn.row_factory = sqlite3.Row
-                conn.execute("PRAGMA busy_timeout=30000")
-                conn.execute("PRAGMA journal_mode=WAL")
-                conn.executescript(_SCHEMA)
-                _migrate_bookings(conn)
+                try:
+                    conn.row_factory = sqlite3.Row
+                    conn.execute("PRAGMA busy_timeout=30000")
+                    conn.execute("PRAGMA journal_mode=WAL")
+                    conn.executescript(_SCHEMA)
+                    _migrate_bookings(conn)
+                except BaseException:
+                    # Failed first-open setup can also hold a writer lock.
+                    conn.close()
+                    raise
                 _local.conn = conn
     return conn
 
@@ -258,16 +271,32 @@ def upsert_lesson(item: dict) -> None:
     _db().commit()
 
 
+def _known_balance(item: dict) -> int | None:
+    # BigBen sends integer kopecks. bool, strings, fractions, null, missing,
+    # and out-of-range values are not financial observations.
+    value = item.get("balance_kopecks")
+    return value if type(value) is int and -2**63 <= value < 2**63 else None
+
+
 @_serialized_write
 def upsert_student(item: dict) -> None:
+    balance = _known_balance(item)
+    # Do not write nonstandard JSON (NaN, infinity) into a column queried
+    # by SQLite JSON functions. An invalid source payload fails the run.
+    raw_json = json.dumps(item, ensure_ascii=False, allow_nan=False)
+    # Keep the previous numeric cache on unknown observations. The existing
+    # NOT NULL column requires a placeholder for a new unknown student; it is
+    # never a balance without the corresponding valid value in raw_json.
     _db().execute(
         "INSERT INTO bb_students (id, fio, phone, email, balance_kopecks, raw_json, synced_at)"
         " VALUES (?,?,?,?,?,?,?)"
         " ON CONFLICT(id) DO UPDATE SET fio=excluded.fio, phone=excluded.phone,"
-        " email=excluded.email, balance_kopecks=excluded.balance_kopecks,"
+        " email=excluded.email,"
+        " balance_kopecks=CASE WHEN ? THEN excluded.balance_kopecks ELSE bb_students.balance_kopecks END,"
         " raw_json=excluded.raw_json, synced_at=excluded.synced_at",
         (item["id"], item.get("fio", ""), item.get("phone", ""), item.get("email", ""),
-         item.get("balance_kopecks", 0), json.dumps(item, ensure_ascii=False), _now()),
+         balance if balance is not None else 0, raw_json, _now(),
+         balance is not None),
     )
     _db().commit()
 
@@ -317,6 +346,21 @@ def list_lessons(date_from: str, date_to: str, group_id: int | None = None) -> l
         (date_from, date_to))
 
 
+def _student_balance_view(row: dict) -> dict:
+    # Legacy rows may contain a default zero, text coerced by SQLite or a
+    # stale numeric value. The latest raw observation is the validity source.
+    try:
+        raw = json.loads(row.get("raw_json") or "{}")
+    except (TypeError, ValueError):
+        raw = {}
+    value = _known_balance(raw) if isinstance(raw, dict) else None
+    known = (value is not None and type(row.get("balance_kopecks")) is int
+             and value == row["balance_kopecks"])
+    return {**row, "balance_kopecks": value if known else None,
+            "balance_known": known,
+            "balance_synced_at": row.get("synced_at") if known else None}
+
+
 def find_student_by_phone(phone: str) -> dict | None:
     rows = find_students_by_phone(phone)
     return rows[0] if rows else None
@@ -330,7 +374,7 @@ def find_students_by_phone(phone: str) -> list[dict]:
     if not digits:
         return []
     return [
-        dict(r) for r in _rows("SELECT * FROM bb_students")
+        _student_balance_view(r) for r in _rows("SELECT * FROM bb_students")
         if "".join(c for c in (r["phone"] or "") if c.isdigit()).endswith(digits)
     ]
 
@@ -524,10 +568,13 @@ def sync_run_start(kind: str, mode: str) -> int:
 
 @_serialized_write
 def sync_run_finish(run_id: int, *, status: str, processed: int, failed: int = 0, error: str = "") -> None:
-    _db().execute(
+    conn = _db()
+    cur = conn.execute(
         "UPDATE sync_runs SET finished_at=?, status=?, processed=?, failed=?, error=? WHERE id=?",
         (_now(), status, processed, failed, error[:500], run_id))
-    _db().commit()
+    if cur.rowcount != 1:
+        raise RuntimeError("Sync journal row is missing")
+    conn.commit()
 
 
 def last_sync_runs(limit: int = 20) -> list[dict]:
@@ -611,10 +658,10 @@ def create_booking(*, parent_name: str, phone: str, child_name: str, child_age: 
 
 def list_active_students(limit: int = 5000) -> list[dict]:
     """Ученики, у которых есть хотя бы одна активная группа (raw_json.active_groups)."""
-    return _rows(
+    return [_student_balance_view(row) for row in _rows(
         "SELECT * FROM bb_students "
         "WHERE json_array_length(json_extract(raw_json, '$.active_groups')) > 0 LIMIT ?",
-        (limit,))
+        (limit,))]
 
 
 def has_payment_since(student_id: int, since_iso_date: str) -> bool:
