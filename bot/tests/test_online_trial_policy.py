@@ -62,11 +62,10 @@ class TestOnlineTrialPolicy(unittest.TestCase):
                 book.assert_not_awaited()
                 track.assert_not_called()
 
-    def test_offline_enrollment_and_event_paths_unchanged(self):
+    def test_offline_trial_and_enrollment_paths_unchanged(self):
         for caption,kind,meta in (
             ("Get Involved A1+","trial",{}),
             ("Online Get Involved B1","enroll",{}),
-            ("Онлайн мероприятие","trial",{1:{"for_events":True}}),
         ):
             with patch.object(settings,"TRIAL_PAID",True), \
                  patch.object(api.bb_store,"get_group",return_value=group(caption)), \

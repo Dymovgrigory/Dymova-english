@@ -438,8 +438,8 @@ def sales_allowed(profile: NeedProfile) -> bool:
 # в тот же слот не звучал копией предыдущей реплики.
 _QUESTIONS: dict[str, tuple[str, ...]] = {
     "who": (
-        "Подскажите, для кого подбираете занятия — и сколько лет ученику?",
-        "А занятия для ребёнка или для себя? Если для ребёнка, сколько ему лет?",
+        "Сколько лет ученику?",
+        "Для кого подбираете занятия?",
     ),
     "purpose": (
         "А какая сейчас основная задача — подтянуть школьную программу, "
@@ -467,7 +467,7 @@ _PAIRED_OPENER = (
 )
 
 
-def next_question(profile: NeedProfile, paired_opener: bool = True) -> str | None:
+def next_question(profile: NeedProfile, paired_opener: bool = False) -> str | None:
     """Один следующий вопрос — или None, если спрашивать больше нечего.
 
     Ровно один: список из пяти вопросов подряд выглядит как CRM-форма, а не

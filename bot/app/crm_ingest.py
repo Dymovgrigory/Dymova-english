@@ -76,6 +76,33 @@ def ingest_inbound(
         return None
 
 
+def ingest_activity(channel: str, external_user_id: str, action: str,
+                    section: str = "", external_event_id: str | None = None,
+                    name: str = "") -> dict | None:
+    """Записывает нажатие в историю без отправки сообщения клиенту."""
+    try:
+        event_id = None
+        if external_event_id:
+            event_id, duplicate = crm_store.record_inbound_event(
+                channel, external_event_id, {"action": action, "section": section},
+            )
+            if duplicate:
+                return None
+        customer_id = crm_store.upsert_customer_for_identity(channel, external_user_id, name=name)
+        conversation_id = crm_store.get_or_create_conversation(customer_id, channel, external_user_id)
+        message_id, _ = crm_store.add_message(
+            conversation_id, customer_id, channel, "activity", "customer_activity", action,
+            payload={"section": section},
+        )
+        if event_id:
+            crm_store.mark_event_processed(event_id)
+        return {"event_id": event_id, "customer_id": customer_id,
+                "conversation_id": conversation_id, "message_id": message_id, "channel": channel}
+    except Exception:
+        logger.exception("crm: ошибка записи действия клиента")
+        return None
+
+
 def ingest_outbound(
     ctx: dict | None,
     text: str,

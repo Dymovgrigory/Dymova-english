@@ -563,40 +563,33 @@ async def _handle_message_locked(user_id: str, text: str, platform: str) -> str:
     if _crm_ai_silenced(platform, user_id):
         store.save(conv)
         return ""
-    # Решение о гейте принимаем ДО захвата сущностей: иначе номер, присланный
-    # этим же сообщением, _capture_entities уже сохранит в lead.phone, и гейт
-    # молча пропустит диалог без собственно идентификации.
-    gated = identify.needs_gate(conv)
     _capture_entities(conv, text)
 
-    # Гейт идентификации (спека approach-1, раздел 6): пока клиент не
-    # поделился номером, по существу не отвечаем.
-    if gated:
-        pending_reply = identify.handle_pending(conv, text)
-        if pending_reply is not None:
-            reply = pending_reply
-        elif conv.lead.phone:
-            # Номер прислали текстом — обрабатываем как поделившийся контакт.
-            reply = identify.handle_contact(conv, conv.lead.phone)
-        else:
-            reply = identify.gate_reply(conv)
-        if not identify.needs_gate(conv) and not registration.is_registered(conv):
-            # Идентификация завершилась новым лидом — сразу открываем анкету
-            # (шаг «телефон» она пропустит: номер уже известен).
-            reply = f"{reply}\n\n{registration.start_registration(conv)}"
+    # Консультация доступна без номера. Контакт обрабатываем отдельно,
+    # если человек прислал его без вопроса.
+    phone = I.extract_phone(text)
+    phone_only = bool(phone and "?" not in text and len(re.findall(r"[а-яёa-z]+", text.lower())) <= 3)
+    if phone_only and conv.stage == STAGE_LEAD and conv.lead_step != "phone":
+        reply = lead_manager.start(conv)
+    elif phone_only and conv.stage not in (STAGE_LEAD, registration.STAGE_REGISTRATION):
+        reply = identify.handle_contact(conv, phone) if settings.IDENTIFICATION_REQUIRED else identify.NEW_LEAD_REPLY
+    elif conv.identify_state in (identify.STATE_AWAIT_CHILD_NAME, identify.STATE_AWAIT_CHILD_CHOICE) and (
+        "?" not in text and I.detect_intent(text) == I.QUESTION
+    ):
+        reply = identify.handle_pending(conv, text)
+    else:
+        reply = None
+    if reply is not None:
         conv.add("assistant", reply)
         store.save(conv)
-        convlog.log_turn(user_id, text, reply, "", conv.stage, "identify_gate")
+        convlog.log_turn(user_id, text, reply, "", conv.stage, "contact")
         return reply
 
     await _update_need(conv, text)
     intent = await _detect_intent(conv, text)
     _remember_dialogue_state(conv, text, intent)
 
-    if not registration.is_registered(conv):
-        started = conv.stage != registration.STAGE_REGISTRATION
-        # start_registration склеивает приветствие и первый вопрос анкеты.
-        welcome = registration.start_registration(conv) if started else ""
+    if conv.stage == registration.STAGE_REGISTRATION and not conv.registered:
         result = "registration"
         if intent == I.HANDOFF:
             # Просьба позвать человека важнее анкеты: передаём диалог,
@@ -625,25 +618,14 @@ async def _handle_message_locked(user_id: str, text: str, platform: str) -> str:
                     answer = f"{answer}\n\n{prompt}"
                     conv.reg_nudges += 1
             reply = answer
-            if started:
-                # Из приветствия убираем вопрос анкеты — он уже стоит после
-                # ответа (или подавлен лимитом напоминаний). Голое «Вернёмся
-                # к анкете.» без вопроса перед ответом — мусор, тоже режем.
-                greeting_only = welcome
-                prompt = registration.current_prompt(conv)
-                if prompt and greeting_only.endswith(prompt):
-                    greeting_only = greeting_only[: -len(prompt)].rstrip()
-                if greeting_only.strip() == registration.REG_RESUME.strip():
-                    greeting_only = ""
-                reply = f"{greeting_only}\n\n{answer}" if greeting_only else answer
             reply = await _review(conv, text, reply)
             result = "registration_offtopic"
-        elif started:
-            reply = welcome
         else:
-            reply, _done = await registration.handle_registration_step(
+            reply, done = await registration.handle_registration_step(
                 conv, text, get_bigben()
             )
+            if done:
+                conv.stage = STAGE_DISCOVERY
         conv.add("assistant", reply)
         store.save(conv)
         convlog.log_turn(user_id, text, reply, intent, conv.stage, result)
@@ -1076,8 +1058,8 @@ async def _route(conv: Conversation, text: str, kb, intent: str) -> str:
             )
             smart.mark_asked(conv.need, question)
             return (
-                "Конечно, подскажу. Чтобы не отправлять вам общий прайс, "
-                f"уточню одну вещь. {question}"
+                "Стоимость зависит от программы и формата занятий. "
+                f"{question}"
             )
         if not kb.search(text, limit=1) and not get_llm().enabled:
             # Без LLM и без совпадений в базе знаний ответить нечем — handoff.
@@ -1220,18 +1202,6 @@ async def handle_start(user_id: str, platform: str = "max") -> str:
     """Ответ на команду /start или событие bot_started."""
     store = get_store()
     conv = store.get(user_id, platform=platform)
-    if identify.needs_gate(conv):
-        # Сначала идентификация по номеру: кнопку «Поделиться номером»
-        # дорисовывает транспорт (main.py) рядом с этим ответом.
-        reply = identify.start_prompt(conv)
-        conv.add("assistant", reply)
-        store.save(conv)
-        return reply
-    if not registration.is_registered(conv):
-        reply = registration.start_registration(conv)
-        conv.add("assistant", reply)
-        store.save(conv)
-        return reply
     if conv.is_returning():
         # Помнить надо по-человечески: «мы обсуждали занятия для Маши», а не
         # «я помню ваш прошлый диалог» — и уж точно не с датой и временем.
@@ -1248,8 +1218,8 @@ async def handle_start(user_id: str, platform: str = "max") -> str:
     reply = (
         "Здравствуйте! Я Фокси, консультант языковой школы «Фоксинбург» в "
         "Долгопрудном.\n\n"
-        "Расскажите, для кого ищете занятия — и что для вас сейчас важнее "
-        "всего?"
+        "Чем могу помочь? Расскажу о программах, ценах и расписании "
+        "или помогу записаться на занятие."
     )
     conv.add("assistant", reply)
     store.save(conv)

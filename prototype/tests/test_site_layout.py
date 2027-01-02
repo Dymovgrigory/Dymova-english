@@ -5,6 +5,11 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from site_layout import enhance, RESET, GRID, LINK, STYLE, PROTECTED
 
 class LayoutTest(unittest.TestCase):
+    def test_business_community_is_not_in_homepage(self):
+        homepage = (Path(__file__).resolve().parents[1] / 'main_combined_v7.html').read_text(encoding='utf-8')
+        self.assertNotIn('business.foxinburg.ru', homepage)
+        self.assertNotIn('id="fxb-bl"', homepage)
+
     def test_reset_cannot_outweigh_components(self):
         s='<html><head></head><body><main id="fxb-page"><style>.fxb-where div{padding:18px 20px}#fxb-page *{box-sizing:border-box;margin:0;padding:0}</style><div class="fxb-where"><div>Адрес</div></div></main></body></html>'
         out=enhance(s)
@@ -31,6 +36,8 @@ def verify(root):
     total=reset=0
     for f in Path(root).rglob('*.html'):
         s=f.read_text(encoding='utf-8')
+        assert 'business.foxinburg.ru' not in s,f
+        assert 'id="fxb-bl"' not in s,f
         if 'id="fxb-page"' not in s:continue
         assert LINK in s,f
         total+=1

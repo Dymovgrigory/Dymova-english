@@ -142,7 +142,8 @@ def test_miniapp_manager_call(client, fake_max):
     assert len(crm_store.list_callback_requests()) == 1
     # Подтверждение записано в историю — мини-апп заберёт его поллингом.
     msgs = crm_store.get_messages(conv["id"], limit=10)
-    assert [m["direction"] for m in msgs] == ["in", "out"]
+    assert [m["direction"] for m in msgs] == ["activity", "out"]
+    assert msgs[0]["text"] == "Позвать менеджера"
 
     resp2 = client.post("/api/miniapp/manager-call",
                         headers={main_module.INIT_DATA_HEADER: init_data})

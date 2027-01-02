@@ -855,6 +855,14 @@ def confirm_booking(booking_id: int, *, lead_id: int | None,
 
 
 @_serialized_write
+def mark_booking_needs_confirmation(booking_id: int, *, lead_id: int | None) -> None:
+    _db().execute(
+        "UPDATE bookings SET status='needs_confirmation', lead_id=?, error=? WHERE id=?",
+        (lead_id, "Участника мероприятия должен добавить менеджер", booking_id))
+    _db().commit()
+
+
+@_serialized_write
 def fail_booking(booking_id: int, error: str) -> None:
     _db().execute(
         "UPDATE bookings SET status='failed', error=? WHERE id=?",

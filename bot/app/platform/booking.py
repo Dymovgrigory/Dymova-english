@@ -311,12 +311,16 @@ async def fulfill_trial(booking_id: int, *, idem: str, fresh: dict) -> BookingRe
         return BookingResult(booking_id, "duplicate",
                              lead_id=row.get("lead_id"),
                              demo_lesson_id=row.get("demo_lesson_id"))
+    if row.get("status") == "needs_confirmation":
+        return BookingResult(booking_id, "needs_confirmation", lead_id=row.get("lead_id"))
     group_id = row["group_id"]
     lesson_id = row["lesson_id"]
     client = get_bigben_v2()
 
     kind = row.get("kind") or "trial"
-    if kind == "enroll":
+    if kind == "event":
+        note_parts = [f"Запись на мероприятие: {fresh.get('caption', group_id)}"]
+    elif kind == "enroll":
         note_parts = [f"Запись в группу (абонемент оплачен): {fresh.get('caption', group_id)}"]
     else:
         note_parts = [f"Запись на пробное: {fresh.get('caption', group_id)}"]
@@ -407,6 +411,11 @@ async def fulfill_trial(booking_id: int, *, idem: str, fresh: dict) -> BookingRe
     if is_event:
         logger.warning("booking %s: мероприятие, но нет student_id — только лид",
                        booking_id)
+        # Для мероприятия демо-урок создавать нельзя. Лид передан менеджеру
+        # для добавления участника вручную.
+        bb_store.mark_booking_needs_confirmation(booking_id, lead_id=lead_id)
+        return BookingResult(booking_id, "needs_confirmation", lead_id=lead_id,
+                             error="Участие подтвердит менеджер")
 
     # --- Пробное занятие: демо-урок (от ученика, если есть карточка; иначе от лида) ---
     try:
@@ -632,10 +641,21 @@ def booking_admin_text(booking_id: int, *, amount_rub: float | None = None) -> s
 
 def _is_event_group(group: dict) -> bool:
     try:
-        meta = bb_store.group_meta_map().get(group.get("id")) or {}
-        return bool(meta.get("for_events"))
+        meta = bb_store.group_meta_map().get(group.get("id"))
+        return is_event_group(group, meta)
     except Exception:
         return False
+
+
+def is_event_group(group: dict, meta: dict | None = None) -> bool:
+    """При отсутствии метаданных распознаём явно названные мероприятия."""
+    if meta is not None and "for_events" in meta:
+        return bool(meta["for_events"])
+    caption = str((meta or {}).get("title") or group.get("caption") or "")
+    return bool(re.search(
+        r"квест|мероприяти|мастер[ -]?класс|праздник|фестиваль|"
+        r"академи[яи]\s+\d{1,2}[./]", caption, re.IGNORECASE,
+    ))
 
 
 async def handle_payment_confirmed(invoice_id: str, *, source: str) -> None:
@@ -673,7 +693,8 @@ async def handle_payment_confirmed(invoice_id: str, *, source: str) -> None:
         logger.exception("billing: не удалось уведомить админов (инвойс %s)",
                          invoice_id)
     if res is not None:
-        status_line = ("запись подтверждена в CRM автоматически"
+        status_line = ("участие требует подтверждения менеджером"
+                       if res.status == "needs_confirmation" else "запись подтверждена в CRM автоматически"
                        if res.status in ("confirmed", "duplicate")
                        else f"ВНИМАНИЕ: запись НЕ подтверждена ({res.error}) — "
                             f"свяжитесь с клиентом")

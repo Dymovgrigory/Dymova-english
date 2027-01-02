@@ -394,7 +394,7 @@ function convRowHtml(item) {
           <span class="conv__name">${esc(name)}</span>
           <span class="conv__time">${esc(fmtTime(item.last_message_at))}</span>
         </span>
-        <span class="conv__last">${esc(item.last_message_text || "")}</span>
+        <span class="conv__last">${esc(activityPreview(item.last_message_text, item.last_sender_type))}</span>
         <span class="conv__meta">
           ${channelPill(item.channel)} ${aiPill(item.ai_mode)}
           ${item.manager ? `<span class="pill pill--mgr" title="Кто ведёт диалог">Ведёт: ${esc(item.manager)}</span>` : ""}
@@ -535,7 +535,34 @@ function updateAiButton(mode, pausedUntil) {
 
 /* --- сообщения ------------------------------------------------------------ */
 
+const CALLBACK_LABELS = {
+  "menu:courses": "Подобрать курс", "menu:signup": "Записаться на пробное",
+  "menu:price": "Стоимость обучения", "menu:branches": "Наши филиалы",
+  "menu:admin": "Позвать менеджера", "share:phone": "Поделиться номером",
+  "contact:lihachevsky": "Филиал на Лихачевском",
+  "contact:raketostroiteley": "Филиал на Ракетостроителей",
+};
+
+function customerActivityLabel(msg) {
+  if (msg.sender_type === "customer_activity") return msg.text || "Действие клиента";
+  const legacy = (msg.text || "").match(/^\[кнопка:\s*([^\]]+)\]$/i);
+  if (!legacy) return "";
+  return CALLBACK_LABELS[legacy[1].trim()] ||
+    (legacy[1].includes(":") ? "Другая кнопка" : legacy[1].trim());
+}
+
+function activityPreview(text, senderType) {
+  const action = customerActivityLabel({ text, sender_type: senderType });
+  return action ? `Нажал «${action}»` : (text || "");
+}
+
 function messageHtml(msg) {
+  const activity = customerActivityLabel(msg);
+  if (activity) {
+    return `<div class="bubble bubble--activity" data-mid="${msg.id}">
+      <div class="bubble__meta"><b>Действие клиента</b><span>${esc(fmtTime(msg.created_at))}</span></div>
+      Нажал «${esc(activity)}»</div>`;
+  }
   const baseWho = { customer: "Клиент", ai: "AI", manager: "Менеджер", system: "Система" }[msg.sender_type] || msg.sender_type;
   // У сообщения менеджера показываем, кто именно писал (несколько менеджеров
   // видят все чаты — важно, кто ведёт диалог).
@@ -1002,6 +1029,8 @@ async function openTimeline(customerId) {
 function timelineItemHtml(item) {
   const when = esc(fmtTime(item.ts));
   if (item.type === "message") {
+    const activity = customerActivityLabel(item);
+    if (activity) return `<div class="tl-item tl-item--activity"><div class="tl-item__meta">${when} · Действие клиента</div>Нажал «${esc(activity)}»</div>`;
     const who = { customer: "Клиент", ai: "AI", manager: "Менеджер", system: "Система" }[item.sender_type] || item.sender_type;
     return `<div class="tl-item tl-item--message"><div class="tl-item__meta">${when} · ${esc(who)}</div>${esc(item.text)}</div>`;
   }
@@ -1236,6 +1265,8 @@ function renderRequestDetail(data) {
   const statusOptions = Object.entries(REQ_STATUS_LABELS).map(([key, label]) =>
     `<option value="${key}" ${r.status === key ? "selected" : ""}>${label}</option>`).join("");
   const history = messages.map((m) => {
+    const activity = customerActivityLabel(m);
+    if (activity) return `<div class="tl-item tl-item--activity"><div class="tl-item__meta">${esc(fmtTime(m.created_at))} · Действие клиента</div>Нажал «${esc(activity)}»</div>`;
     const who = { customer: "Клиент", ai: "AI", manager: "Менеджер", system: "Система" }[m.sender_type] || m.sender_type;
     return `<div class="tl-item tl-item--message">
       <div class="tl-item__meta">${esc(fmtTime(m.created_at))} · ${esc(who)}</div>${esc(m.text)}</div>`;
@@ -1271,7 +1302,7 @@ function renderRequestDetail(data) {
       <dl class="kv">
         <dt>Причина</dt><dd>${esc(r.reason || "—")}</dd>
         ${r.source ? `<dt>Источник</dt><dd>${esc(r.source)}</dd>` : ""}
-        <dt>Последнее сообщение</dt><dd>${lastIn ? esc(lastIn.text) : "—"}</dd>
+        <dt>Последнее сообщение</dt><dd>${lastIn ? esc(activityPreview(lastIn.text, lastIn.sender_type)) : "—"}</dd>
       </dl>
     </div>
     <div class="c360__section">
@@ -1425,7 +1456,7 @@ async function runGlobalSearch() {
     (customers.items || []).forEach((c) => rows.push(
       `<button class="sr" data-open-customer="${c.id}"><b>${esc(c.name || "Без имени")}</b> <span class="muted">${esc(c.phone || "")} · клиент</span></button>`));
     (messages.items || []).forEach((item) => rows.push(
-      `<button class="sr" data-conv="${item.id}"><b>${esc(item.customer_name || item.external_user_id)}</b> <span class="muted">${esc((item.last_message_text || "").slice(0, 80))}</span></button>`));
+      `<button class="sr" data-conv="${item.id}"><b>${esc(item.customer_name || item.external_user_id)}</b> <span class="muted">${esc(activityPreview(item.last_message_text, item.last_sender_type).slice(0, 80))}</span></button>`));
     box.innerHTML = rows.length ? rows.join("") : `<div class="empty">Ничего не найдено</div>`;
     box.hidden = false;
   } catch (err) {

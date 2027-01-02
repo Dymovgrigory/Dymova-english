@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+import time
 from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 from uuid import uuid4
@@ -22,12 +23,28 @@ from pydantic import BaseModel, Field
 from app import crm_ingest
 from app.config import settings
 from app.former_teachers import public_caption
-from app.platform import analytics, bb_store, booking, sync
-from app.platform.bigben_v2 import BigBenError
+from app.platform import analytics, bb_store, billing, booking, sync
+from app.platform.bigben_v2 import BigBenError, get_bigben_v2
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/platform", tags=["platform"])
+_event_request_hits: dict[str, list[float]] = {}
+
+
+def _event_request_limited(host: str) -> bool:
+    now = time.monotonic()
+    if len(_event_request_hits) >= 10000 and host not in _event_request_hits:
+        for key in list(_event_request_hits):
+            if not _event_request_hits[key] or now - _event_request_hits[key][-1] >= 600:
+                del _event_request_hits[key]
+        if len(_event_request_hits) >= 10000:
+            return True
+    hits = [stamp for stamp in _event_request_hits.get(host, []) if now - stamp < 600]
+    if len(hits) >= 5:
+        return True
+    _event_request_hits[host] = hits + [now]
+    return False
 
 
 def _age_from_caption(caption: str) -> tuple[int | None, int | None]:
@@ -52,6 +69,12 @@ def _is_kindergarten(caption: str, filial_caption: str) -> bool:
 
 def _is_individual(caption: str) -> bool:
     return booking.is_individual(caption)
+
+
+def _is_public_group(group: dict, meta: dict) -> bool:
+    return (not _is_kindergarten(group.get("caption", ""), group.get("filial_caption", ""))
+            and not _is_individual(group.get("caption", ""))
+            and not _is_individual((meta or {}).get("title", "")))
 
 
 _ONLINE_TRIAL_URL = "https://dymova-english.ru/online-zanyatiya"
@@ -80,7 +103,7 @@ def _group_card(g: dict, duration_min: int | None = None,
     level = cefr or booking.derive_level(caption)
     # Платное пробное — только для учебных групп (распознанный курс/уровень);
     # мероприятия и консультации остаются бесплатной записью.
-    is_event = bool((meta or {}).get("for_events"))
+    is_event = booking.is_event_group(g, meta)
     event_price = (meta or {}).get("cost_per_event") if is_event else None
     online_trial_request = _online_trial_request(g, meta or {})
     price = (booking.trial_price_rub(duration_min)
@@ -106,6 +129,8 @@ def _group_card(g: dict, duration_min: int | None = None,
         "monthly_payment_rub": _monthly_payment(meta),
         "is_event": is_event,
         "event_price_rub": event_price,
+        "event_payment_available": bool(is_event and event_price and
+                                        billing.get_provider().configured and get_bigben_v2().configured),
         "period_start": (meta or {}).get("period_start") or (period[0] if period else None),
         "period_end": (meta or {}).get("period_end") or (period[1] if period else None),
         "schedule": _json.loads(g.get("schedule_json") or "[]"),
@@ -156,7 +181,8 @@ async def groups(filial_id: int | None = Query(default=None),
     metas = await asyncio.to_thread(bb_store.group_meta_map)
     return {"data": [_group_card(g, durations.get(g["id"]),
                                  periods.get(g["id"]),
-                                 metas.get(g["id"], {})) for g in items]}
+                                 metas.get(g["id"], {})) for g in items
+                     if _is_public_group(g, metas.get(g["id"], {}))]}
 
 
 @router.get("/schedule")
@@ -178,8 +204,7 @@ async def schedule(
     cards = {g["id"]: _group_card(g, durations.get(g["id"]), periods.get(g["id"]),
                                   metas.get(g["id"], {}))
              for g in groups
-             if not _is_kindergarten(g.get("caption", ""), g.get("filial_caption", ""))
-             and not _is_individual(g.get("caption", ""))}
+             if _is_public_group(g, metas.get(g["id"], {}))}
     out_lessons = []
     for les in lessons:
         gid = les.get("group_id")
@@ -220,18 +245,58 @@ class BookingRequest(BaseModel):
     lesson_id: int = Field(gt=0)
     comment: str = Field(default="", max_length=800)
     source: str = Field(default="site", max_length=64)
-    kind: str = Field(default="trial", pattern="^(trial|enroll)$")
+    kind: str = Field(default="trial", pattern="^(trial|enroll|event|event_request)$")
     idempotency_key: str | None = Field(default=None, max_length=64)
 
 
 @router.post("/booking")
 async def create_booking(req: BookingRequest, request: Request) -> JSONResponse:
+    group = await asyncio.to_thread(bb_store.get_group, req.group_id)
+    meta = (await asyncio.to_thread(bb_store.group_meta_map)).get(req.group_id)
+    is_event = bool(group and booking.is_event_group(group, meta))
+    meta = meta or {}
+    if req.kind in ("event", "event_request") or is_event:
+        if not group or not is_event or req.kind not in ("event", "event_request"):
+            return JSONResponse({"ok": False, "message": "Выберите мероприятие в разделе «События»."}, status_code=400)
+        lessons = await asyncio.to_thread(bb_store.list_lessons, date.today().isoformat(),
+                                          (date.today() + timedelta(days=settings.BIGBEN_LESSONS_WINDOW_DAYS)).isoformat(), req.group_id)
+        if not any(lesson["id"] == req.lesson_id for lesson in lessons):
+            return JSONResponse({"ok": False, "message": "Дата мероприятия недоступна."}, status_code=400)
+        if req.kind == "event_request":
+            phone = booking.normalize_phone(req.phone)
+            if not phone:
+                return JSONResponse({"ok": False, "message": "Укажите корректный телефон."}, status_code=400)
+            host = request.client.host if request.client else "unknown"
+            if _event_request_limited(host):
+                return JSONResponse({"ok": False, "message": "Слишком много заявок. Попробуйте позже."}, status_code=429)
+            key = "event-request-" + sha256(
+                f"{req.group_id}:{req.lesson_id}:{phone}:{req.idempotency_key or uuid4().hex}".encode()
+            ).hexdigest()
+            receipt = await asyncio.to_thread(crm_ingest.ingest_lead_request, "site", "", {
+                "fio_parent": req.parent_name, "phone": phone, "fio_child": req.child_name,
+                "birthday": req.child_birthdate, "course": "Мероприятие: " + group.get("caption", ""),
+                "branch": group.get("filial_caption", ""),
+                "comment": f"Заявка на участие, урок #{req.lesson_id}. {req.comment}",
+            }, req.source, key)
+            if receipt is None:
+                return JSONResponse({"ok": False, "message": "Не удалось сохранить заявку."}, status_code=503)
+            request_id = getattr(receipt, "request_id", receipt)
+            if not getattr(receipt, "replay", False):
+                await _notify_staff(f"Заявка на мероприятие #{request_id}: {group.get('caption', '')}\n{req.parent_name}, {phone}")
+            return JSONResponse({"ok": True, "status": "request_received", "request_id": request_id}, status_code=201)
+        price = meta.get("cost_per_event")
+        if price is None:
+            return JSONResponse({"ok": False, "message": "Стоимость не указана. Оставьте заявку."}, status_code=400)
+        if price > 0 and not (billing.get_provider().configured and get_bigben_v2().configured):
+            return JSONResponse({"ok": False, "message": "Онлайн-оплата временно недоступна. Оставьте заявку."}, status_code=503)
+        analytics.track("booking_started", source=req.source or "site", meta={"group_id": req.group_id})
+        if not price:
+            return await _create_free_booking(req)
+        return await _create_paid_booking(req)
     # The first free online trial needs human confirmation (eligibility and
     # actual group/slot). Do not quote, create an invoice, book or notify here.
     # Do not trust source/comment/kind from the browser as proof of modality.
     if req.kind == "trial":
-        group = await asyncio.to_thread(bb_store.get_group, req.group_id)
-        meta = (await asyncio.to_thread(bb_store.group_meta_map)).get(req.group_id) or {}
         if group and _online_trial_request(group, meta):
             return JSONResponse({
                 "ok": False, "status": "online_trial_request",
@@ -252,16 +317,18 @@ async def _create_free_booking(req: "BookingRequest") -> JSONResponse:
         group_id=req.group_id, lesson_id=req.lesson_id,
         comment=req.comment, source=req.source,
         idempotency_key=req.idempotency_key,
-        child_birthdate=req.child_birthdate)
-    if result.status == "confirmed":
+        child_birthdate=req.child_birthdate, kind=req.kind)
+    if result.status in ("confirmed", "needs_confirmation"):
         analytics.track("booking_completed", source=req.source or "site",
                         meta={"group_id": req.group_id, "booking_id": result.booking_id})
         analytics.track("lead_created", source=req.source or "site",
                         meta={"lead_id": result.lead_id})
         await _notify_booking(req, result)
         return JSONResponse({
-            "ok": True, "status": "confirmed", "booking_id": result.booking_id,
-            "message": "Вы записаны на пробное занятие! Мы свяжемся с вами для подтверждения.",
+            "ok": True, "status": result.status, "booking_id": result.booking_id,
+            "message": ("Заявка принята. Администратор подтвердит участие." if result.status == "needs_confirmation" else
+                        "Вы записаны на мероприятие!" if req.kind == "event" else
+                        "Вы записаны на пробное занятие! Мы свяжемся с вами для подтверждения."),
         }, status_code=201)
     if result.status == "duplicate":
         return JSONResponse({
@@ -286,7 +353,8 @@ async def _notify_booking(req: BookingRequest, result: booking.BookingResult) ->
     """Полная карточка заявки менеджеру (MAX-админы + методист в TG)."""
     try:
         text = (booking.booking_admin_text(result.booking_id)
-                + "\nЗапись подтверждена в CRM автоматически")
+                + ("\nУчастие требует подтверждения менеджером" if result.status == "needs_confirmation"
+                   else "\nЗапись подтверждена в CRM автоматически"))
     except Exception:
         logger.exception("booking: не удалось собрать текст заявки")
         text = (f"📝 Запись на пробное (#{result.booking_id})\n"
@@ -351,7 +419,7 @@ async def _create_paid_booking(req: "BookingRequest") -> JSONResponse:
             price_rub=int(event_price),
             description=f"Мероприятие: {(bb_store.get_group(req.group_id) or {}).get('caption', '')}",
             idempotency_key=req.idempotency_key,
-            child_birthdate=req.child_birthdate)
+            child_birthdate=req.child_birthdate, kind="event")
     elif booking.trial_price_rub(duration) is None:
         # Цена не определена (консультации/нестандарт) — бесплатная запись.
         return await _create_free_booking(req)

@@ -298,6 +298,7 @@ h1, h2, h3 { margin: 0 0 8px; }
 .bubble--in { align-self: flex-start; }
 .bubble--out { align-self: flex-end; background: var(--accent-soft); border-color: #fcd34d; }
 .bubble--manager { align-self: flex-end; background: #eef2ff; border-color: #c7d2fe; }
+.bubble--activity { align-self: center; background: var(--panel); border-style: dashed; color: var(--muted); font-size: 0.9rem; }
 .bubble__meta { display: flex; gap: 8px; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
 .bubble__status { font-size: 11px; color: var(--muted); margin-top: 4px; text-align: right; }
 .bubble__status--failed { color: var(--bad); }
